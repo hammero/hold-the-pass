@@ -5681,7 +5681,7 @@ function snd(f,d,type,v,f2){if(!AC||muted)return;try{const t=AC.currentTime,o=AC
 /* ---------- save: progress kept on this device ---------- */
 const SAVE_KEY='htp_save_v1';
 let SV={gold:0,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,kills:0,bestKills:0,totalGold:0};
-try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(r){SV=Object.assign(SV,r,{bow:Object.assign({dmg:0,spd:0,crit:0},r.bow||{})});if(!SV.v2){SV.v2=1;if(SV.lvl>=2)SV.lvl=3;SV.l2wins=SV.wins||0}}}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(r){SV=Object.assign(SV,r,{bow:Object.assign({dmg:0,spd:0,crit:0},r.bow||{})});if(!SV.v3){SV.v3=1;SV.v2=1;SV.lvl=1;SV.l2wins=SV.l2wins||0}}}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
 function resetSave(){SV={gold:0,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,kills:0,bestKills:0,totalGold:0};save()}
 
@@ -6221,7 +6221,8 @@ $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
 $('btnCmMusic').onclick=()=>{musicOn=!musicOn;$('btnCmMusic').textContent='Music: '+(musicOn?'on':'off');$('btnMusic').textContent='Music: '+(musicOn?'on':'off')};
 $('btnCmSound').onclick=()=>{muted=!muted;$('btnCmSound').textContent='Effects: '+(muted?'off':'on');$('btnSound').textContent='Effects: '+(muted?'off':'on')};
-$('btnReset').onclick=()=>{const b=$('btnReset');if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='Tap again to erase everything';return}resetSave();campHud();hide('ovCampMenu');state='camp';toast('Progress reset','#ff8a5a')};
+function wireReset(id){const b=$(id);b.onclick=()=>{if(b.dataset.k!=='1'){b.dataset.k='1';b.textContent='Tap again to erase everything';clearTimeout(b._t);b._t=setTimeout(()=>{b.dataset.k='';b.textContent='Reset progress'},4000);return}b.dataset.k='';b.textContent='Reset progress';resetSave();if(CP&&typeof campHud==='function')campHud();hide('ovCampMenu');if(state==='cmenu')state='camp';toast('Progress reset','#ff8a5a')}}
+wireReset('btnReset');
 /* ---------- the village: palisade, areas, villagers, animals, practice range, records, chest ---------- */
 const VCOL=[],VNPC=[],ANIM=[],DUMMY=[],CARR=[],CTX=[];let campMoon=null,chestLid=null,chestHeap=null,chestGlow=null,dog=null;
 const PRAC={x0:-21.5,x1:-13.5,z0:-6.6,z1:-3,cd:0,sold:1};
