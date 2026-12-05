@@ -5189,7 +5189,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=420,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=105,WALLGAP=45,PAN=4.6;
-const VERSION='1.3';
+const VERSION='Beta 0.2';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -5239,7 +5239,7 @@ const GP={};for(const k in GL)GP[k]=GL[k].map(p=>({p:new Path2D(p.d),s:p.s}));
 /* ---------- three setup ---------- */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 let LOWQ=false;try{LOWQ=localStorage.getItem('htp_low')==='1'}catch(e){}
-const PQ={cap:TOUCH?1.5:2,fr:0};
+const PQ={cap:2,fr:0};
 const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!TOUCH,powerPreference:'high-performance'});
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 R.shadowMap.enabled=true;R.shadowMap.type=TOUCH?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
@@ -5964,7 +5964,7 @@ const heart=f=>`<svg width="16" height="15" viewBox="0 0 24 22"><path d="M12 21S
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function statRows(){return[['Gold',G.gold],['Damage',dmg()],['Attack speed',baseRate().toFixed(1)+'/s'],['Crit chance',(crit()*100).toFixed(1)+'%']]}
 function hud(){
-  const tt=G.tut?'Tutorial':G.lvlEnd?'Clear!':G.bossPhase?'Warlord':G.lvl<3?fmt(Math.max(0,LT[G.lvl]-G.t)):fmt(G.t);if($('time').textContent!==tt)$('time').textContent=tt;
+  const tt=G.tut?'Tutorial':G.lvlEnd?'Clear!':G.bossPhase?'Warlord':fmt(Math.max(0,LT[G.lvl]-G.t));if($('time').textContent!==tt)$('time').textContent=tt;
   const k=G.camp+'|'+G.hp+'|'+G.gold;
   if(k!==hudK){hudK=k;$('goldTxt').textContent=G.gold;$('campTxt').textContent=G.camp;$('hearts').innerHTML=Array.from({length:HPMAX},(_,i)=>heart(i<G.hp)).join('')}
   const owned=POW.filter(p=>G.pw[p.id]>0),pk=owned.map(p=>p.id+G.pw[p.id]).join();
@@ -6156,7 +6156,7 @@ function enterCamp(result){
   clearMeshes();G=null;state='camp';$('hud').hidden=true;$('tut').hidden=true;$('pows').innerHTML='';document.body.classList.remove('tut');$('campHud').hidden=false;campHud();
   CP.x=0;CP.z=result?-23:4;CP.ang=result?PI:0;if(dog){dog.x=CP.x+1;dog.z=CP.z+1}CP.closed=null;CP.near=null;CP.bub=null;CP.joy=null;CP.cam0=false;CP.result=result||null;
   const bram=NPCS.find(n=>n.t.id==='bow');if(result&&bram)setTimeout(()=>{if(state==='camp')bubble(bram,say(result==='win'?bram.t.win:bram.t.lose))},900)}
-function startBattle(){if(state!=='camp')return;state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,Math.min(3,SV.lvl))})}
+function startBattle(){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,Math.min(3,SV.lvl))})}
 function campHud(){$('chestTxt').textContent=SV.gold.toLocaleString('en-US')}
 function bubble(n,txt){CP.bub={n,txt,t:0}}
 /* walking, talking, camera */
@@ -6165,7 +6165,7 @@ function campUpdate(dt){
   if(state==='camp'){if(CP.joy){mx=CP.joy.vx;mz=CP.joy.vy}if(keys.l)mx-=1;if(keys.r)mx+=1;if(keys.u)mz-=1;if(keys.d)mz+=1;const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}}
   const sp=5.2,ac=Math.min(1,dt*9);CP.vx=(CP.vx||0)+(mx*sp-(CP.vx||0))*ac;CP.vz=(CP.vz||0)+(mz*sp-(CP.vz||0))*ac;if(Math.hypot(CP.vx,CP.vz)<.05&&!mx&&!mz)CP.vx=CP.vz=0;
   const ox=CP.x,oz=CP.z;let nx=CP.x+CP.vx*dt,nz=CP.z+CP.vz*dt;
-  const ok=(x,z)=>insideV(x,z)||corridor(x,z);
+  const ok=(x,z)=>(insideV(x,z)||corridor(x,z))&&!blockedAt(x,z);
   if(!ok(nx,nz)){if(ok(nx,CP.z))nz=CP.z;else if(ok(CP.x,nz))nx=CP.x;else{nx=CP.x;nz=CP.z}}
   for(const c of[{x:0,z:0,r:1.05},...TENTS.map(t=>t.col),...NPCS.map(n=>({x:n.x,z:n.z,r:.5})),...VCOL]){if(c.r!==undefined){const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz);if(d<c.r+.35){const k=(c.r+.35)/(d||1);nx=c.x+dx*k;nz=c.z+dz*k}}
     else{const m=.35;if(nx>c.x0-m&&nx<c.x1+m&&nz>c.z0-m&&nz<c.z1+m){const px=Math.min(nx-(c.x0-m),(c.x1+m)-nx),pz=Math.min(nz-(c.z0-m),(c.z1+m)-nz);if(px<pz)nx=nx-(c.x0-m)<(c.x1+m)-nx?c.x0-m:c.x1+m;else nz=nz-(c.z0-m)<(c.z1+m)-nz?c.z0-m:c.z1+m}}}
@@ -6227,6 +6227,9 @@ const VCOL=[],VNPC=[],ANIM=[],DUMMY=[],CARR=[],CTX=[];let campMoon=null,chestLid
 const PRAC={x0:-21.5,x1:-13.5,z0:-6.6,z1:-3,cd:0,sold:1};
 const BOARD={x:3.4,z:-8.6},CHEST={x:-3.4,z:-8.6};
 const CONE6=new THREE.ConeGeometry(1,1,6);
+const OBS=TENTS.map(t=>[t.x,t.z,t.s*1.02]);
+const blockedAt=(x,z)=>OBS.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]);
+function pushOut(v){for(const o of OBS){const dx=v.x-o[0],dz=v.z-o[1],d=Math.hypot(dx,dz);if(d<o[2]){const k=d>1e-4?o[2]/d:1;v.x=o[0]+(d>1e-4?dx*k:o[2]);v.z=o[1]+(d>1e-4?dz*k:0)}}}
 const insideV=(x,z)=>(x/25.6)**2+(z/24.1)**2<=1;
 const corridor=(x,z)=>(Math.abs(x)<1.9&&z<-21&&z>BRIDGE.z1-.4)||(Math.abs(x)<BRIDGE.hw&&z<=BRIDGE.z1+.1&&z>BRIDGE.z0-1);
 const col=(x,z,r)=>VCOL.push({x,z,r}),colBox=(x0,x1,z0,z1)=>VCOL.push({x0,x1,z0,z1});
@@ -6276,7 +6279,7 @@ function buildVillage(K,KF){
   for(const s of[-1,1])K.add(CYL6,'#5a3d25',.04,.8,.04,19.5+s*.5,.35,-6.6,.3,0,0).add(CYL6,'#5a3d25',.04,.8,.04,19.5+s*.5,.35,-6.2,-.3,0,0);K.add(RB2,'#b89d72',1.6,.08,.3,19.5,.75,-6.4);col(19.5,-6.4,.8);
   for(const[x,y,z,s]of[[21.6,.25,-8.2,.5],[22.2,.25,-8.5,.5],[21.9,.72,-8.35,.44],[21.4,.25,-7.6,.45]])K.add(RB2,'#8a6238',s,s,s,x,y,z,0,rnd()*.4,0).add(RB2,'#5e4024',s*1.02,s*.12,s*1.02,x,y,z);col(21.8,-8.2,.9);
   // living tents, second fire, laundry
-  for(const[x,z,s,c]of[[-19.5,6.5,1.05,'#d8b27a'],[-16,14.8,1,'#e6c690'],[-21.2,12.2,1.1,'#cfa56c'],[-11,17,1,'#d8b27a'],[-8.6,12.6,.95,'#e6c690']])smallTent(K,x,z,s,c,['#9b2c24','#2f62b5','#2f6b3a'][rint(3)],-13.5,10.5);
+  for(const[x,z,s,c]of[[-19.5,6.5,1.05,'#d8b27a'],[-16,14.8,1,'#e6c690'],[-21.2,12.2,1.1,'#cfa56c'],[-11,17,1,'#d8b27a'],[-8.6,12.6,.95,'#e6c690']])OBS.push([x,z,s*1.02]),smallTent(K,x,z,s,c,['#9b2c24','#2f62b5','#2f6b3a'][rint(3)],-13.5,10.5);
   campfireAt(K,KF,-13.5,10.3,true);
   for(const[x,z,a]of[[-13.5,12,0],[-11.8,9.6,1.2],[-15.2,9.4,-1.2]])K.add(CYL,'#5a3d25',.14,1.1,.14,x,.14,z,0,a,H2);
   K.add(CYL,'#5a3d25',.05,1.8,.05,-21,.9,2.4).add(CYL,'#5a3d25',.05,1.8,.05,-17,.9,2.4).add(CYL6,'#c8b48a',.008,4,.008,-19,1.75,2.4,0,0,H2);
@@ -6303,8 +6306,8 @@ function buildVillage(K,KF){
     kid:['Are you the archer? You look smaller up close.','I\'m going to be an archer! Or a goat.','Bet you can\'t catch me!'],
     laundry:['If a barbarian steps on my laundry, I\'m going out there myself.','Everything smells like smoke. Everything.']};
   const ring=(cx,cz,r,n,off)=>Array.from({length:n},(_,i)=>{const a=(i+off)/n*PI*2;return[cx+Math.cos(a)*r,cz+Math.sin(a)*r,0]});
-  [{o:{...SOL,beard:'#6b4a2e',item:'spear'},x:3.4,z:-23.4,ang:-H2,act:'idle',lines:lines.guard},
-   {o:{...SOL,beard:null,item:'spear'},x:-3.4,z:-23.4,ang:H2,act:'idle',lines:lines.guard},
+  [{o:{...SOL,beard:'#6b4a2e',item:'spear'},x:2.9,z:-21.6,ang:-H2-.2,act:'idle',lines:lines.guard},
+   {o:{...SOL,beard:null,item:'spear'},x:-2.9,z:-21.6,ang:H2+.2,act:'idle',lines:lines.guard},
    {o:{...SOL,beard:'#3a2a1e',item:'spear'},x:-12,z:-17,mode:'walk',wps:[[-12,-17,1.5],[12,-17,1.5],[12,-13.5,0],[-9,-13.5,0]],spd:1.3,lines:lines.patrol},
    {o:{...SOL,beard:null,item:'spear'},x:-6,z:-21.8,y:3.42,ang:0,act:'look'},
    {o:{...SOL,beard:null,item:'bowS'},x:-11.6,z:-5.4,ang:PI,act:'shoot',lines:lines.archer},
@@ -6371,7 +6374,7 @@ function villageUpdate(dt,t){
     if(v.lines&&state==='camp'&&dA<1.8&&v.cool<=0&&!v.y){bubble(v,say(v.lines));v.talkT=2.8;v.cool=9}
     if(v.talkT>0){v.talkT-=dt;if(!v.sit){const ta=Math.atan2(CP.x-v.x,CP.z-v.z);let d=ta-v.ang;d=Math.atan2(Math.sin(d),Math.cos(d));v.ang+=d*Math.min(1,dt*8)}}
     else if(v.mode==='walk'){if(v.wait>0)v.wait-=dt;else{const w=v.wps[v.wi],dx=w[0]-v.x,dz=w[1]-v.z,d=Math.hypot(dx,dz);
-      if(d<.15){v.wi=(v.wi+1)%v.wps.length;v.wait=w[2]||0}else{const s=Math.min(d,v.spd*dt);v.x+=dx/d*s;v.z+=dz/d*s;v.walk+=s*4.2;mv=true;const ta=Math.atan2(dx,dz);let da=ta-v.ang;da=Math.atan2(Math.sin(da),Math.cos(da));v.ang+=da*Math.min(1,dt*8)}}}
+      if(d<.15){v.wi=(v.wi+1)%v.wps.length;v.wait=w[2]||0}else{const s=Math.min(d,v.spd*dt);v.x+=dx/d*s;v.z+=dz/d*s;v.walk+=s*4.2;mv=true;pushOut(v);const ta=Math.atan2(dx,dz);let da=ta-v.ang;da=Math.atan2(Math.sin(da),Math.cos(da));v.ang+=da*Math.min(1,dt*8)}}}
     else if(!v.sit&&v.act!=='look'){let d=v.ang0-v.ang;d=Math.atan2(Math.sin(d),Math.cos(d));v.ang+=d*Math.min(1,dt*3)}
     if(v.act==='look')v.ang=v.ang0+Math.sin(t*.35+v.ph)*1.4;
     let n='Idle',ts=1;
@@ -6442,14 +6445,15 @@ $('btnStart').disabled=$('btnTut').disabled=false;$('btnTut').textContent='Play 
 {let done=false;try{done=localStorage.getItem('htp_tut')==='1'}catch(e){}if(done){const a=$('btnStart'),b=$('btnTut');a.className='go';b.className='go alt';a.parentNode.insertBefore(a,b)}}
 var last=performance.now();
 if(LOWQ){moon.castShadow=false;if(window.CMOON)CMOON.castShadow=false}
-document.querySelectorAll('.ver').forEach(e=>e.textContent='Version '+VERSION);
+document.querySelectorAll('.ver').forEach(e=>e.textContent=VERSION);
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,6,12,.9);color:#f3e3bd;font:600 17px Alegreya,Georgia,serif;text-align:center;padding:24px';d.innerHTML='The phone ran out of graphics memory.<br>Your saved progress is safe.<br><br><b>Tap to reload</b>';d.onclick=()=>location.reload();document.body.appendChild(d)});
-let fAcc=0,fN=0,fT=0;
-function perfAdapt(raw){PQ.fr++;if(raw>.25)return;fAcc+=raw;fN++;fT+=raw;
-  if(fT<2)return;const avg=fAcc/fN;fAcc=fN=fT=0;
-  if(avg>.026){ // under ~38 fps: shrink resolution, then drop shadows
-    if(PQ.d>.75){PQ.cap=Math.max(.7,PQ.d*.82);resize();campResize()}
-    else if(moon.castShadow){moon.castShadow=false;if(window.CMOON)CMOON.castShadow=false;}}}
+let fAcc=0,fN=0,fT=0,bad=0,good=0;const PQ0=TOUCH?2:2;
+function perfReset(){PQ.cap=PQ0;fAcc=fN=fT=bad=good=0;resize();campResize()}
+function perfAdapt(raw){PQ.fr++;if(state!=='play'||!G||G.t<4||raw>.25){fAcc=fN=fT=0;return}
+  fAcc+=raw;fN++;fT+=raw;if(fT<2.5)return;const avg=fAcc/fN;fAcc=fN=fT=0;
+  if(avg>.032){good=0;if(++bad>=2){bad=0;if(PQ.d>1.01){PQ.cap=Math.max(1,PQ.d*.8);resize();campResize()}else if(moon.castShadow&&avg>.04){moon.castShadow=false;if(window.CMOON)CMOON.castShadow=false}}}
+  else if(avg<.019){bad=0;if(++good>=3){good=0;if(PQ.cap<PQ0&&!LOWQ){PQ.cap=Math.min(PQ0,PQ.cap*1.2);resize();campResize()}}}
+  else{bad=0;good=0}}
 function loop(now){
   const raw=(now-last)/1000;const dt=Math.min(.05,raw);last=now;perfAdapt(raw);
   if(state==='camp'||state==='shop'||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
