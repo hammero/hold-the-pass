@@ -6682,7 +6682,7 @@ function mkAnimal(kind,box,alt){const key=kind+alt,A=AGC[key]||(AGC[key]=animalG
   const x=box?lerp(box.x0,box.x1,rnd()):CP.x+1,z=box?lerp(box.z0,box.z1,rnd()):CP.z+1;
   const a={kind,g,head,tail,legs,box,x,z,ang:rnd()*6,tx:x,tz:z,wait:rnd()*2,walk:0,ph:rnd()*6,spd:{chicken:1.4,goat:.8,horse:.9,dog:5.5}[kind]};ANIM.push(a);return a}
 function campShoot(x,z,tz,own){const m=arrowMesh(false,CS);m.position.set(x,1.1,z);CARR.push({m,x,z,tz,own})}
-function openBoard(){state='board';CP.joy=null;$('bdStats').innerHTML=[['Battles fought',SV.runs],['Waves cleared',Object.keys(SV.cl||{}).filter(k=>k<=6&&SV.cl[k]>0).length+' of 6'],['Warlords slain',SV.wins],['Longest survival',fmt(SV.best)],['Most kills in a battle',SV.bestKills||0],['Barbarians killed',(SV.kills||0).toLocaleString('en-US')],['Gold brought home',(SV.totalGold||0).toLocaleString('en-US')],['Gold in the chest',SV.gold.toLocaleString('en-US')]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');show('ovBoard')}
+function openBoard(){state='board';CP.joy=null;$('bdStats').innerHTML=[['Battles fought',SV.runs],['Waves cleared',Object.keys(SV.cl||{}).filter(k=>k<=6&&SV.cl[k]>0).length+' of 6'],['Warlords slain',SV.wins],['Longest survival',fmt(SV.best)],['Most kills in a battle',SV.bestKills||0],['Enemies killed',(SV.kills||0).toLocaleString('en-US')],['Gold brought home',(SV.totalGold||0).toLocaleString('en-US')],['Gold in the chest',SV.gold.toLocaleString('en-US')]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');show('ovBoard')}
 $('btnBdClose').onclick=()=>{hide('ovBoard');state='camp';CP.boardClosed=true};
 function villageUpdate(dt,t){
   // villagers
