@@ -307,7 +307,7 @@ h1::after,h2::after{content:'';display:block;height:10px;margin:8px auto 4px;wid
 .pips{display:flex;gap:3px;align-items:center}.pips i{width:9px;height:9px;border-radius:2px;background:#140b04;border:1px solid #6b4f24}.pips i.big{width:12px;height:12px;transform:rotate(45deg);margin:0 2px}.pips i.on{background:var(--c);border-color:#f3d27a}
 .buy{flex:none;min-width:84px;min-height:44px;border:0;border-radius:6px;background:linear-gradient(180deg,#f3d27a,#c9932f);color:#2a1a05;font:800 15px Nunito,sans-serif;display:inline-flex;gap:5px;align-items:center;justify-content:center;box-shadow:0 3px 0 #6b4410;cursor:pointer}
 .buy:disabled{background:#3a2c1c;color:#8a7a62;box-shadow:none}.buy:active:not(:disabled){transform:translateY(2px);box-shadow:none}
-.pk em{font:800 10px/1 Nunito,sans-serif;font-style:normal;letter-spacing:.08em;padding:3px 6px;border-radius:4px;margin-left:8px;vertical-align:3px;background:#f3d27a;color:#24180d}.pk em.new{background:#2bb3a3;color:#fff}.pk.own{border-color:#f3d27a}
+.pk em{white-space:nowrap;display:inline-block;font:800 10px/1 Nunito,sans-serif;font-style:normal;letter-spacing:.08em;padding:3px 6px;border-radius:4px;margin-left:8px;vertical-align:3px;background:#f3d27a;color:#24180d}.pk em.new{background:#2bb3a3;color:#fff}.pk.own{border-color:#f3d27a}
 .stats span{padding:4px 0;border-bottom:1px dashed rgba(217,169,63,.28)}
 .stats span:nth-child(even){color:#f3d27a}
 .pill,.ib{background:var(--grain,none),linear-gradient(180deg,#3a2a1c,#1d130a);background-blend-mode:overlay,normal;border:2px solid #8a6424;border-radius:6px;box-shadow:0 0 0 1px #000,inset 0 1px 0 rgba(255,220,150,.25),0 3px 8px rgba(0,0,0,.45);color:#f3e3bd}
@@ -5335,7 +5335,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.31';
+const VERSION='Beta 0.6.33';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5362,7 +5362,7 @@ const ET={
   chief:{hp:120,ar:4,v:1.7,sz:1.4,cd:3,ad:2,hw:.6},
   boss:{hp:3500,ar:10,v:2.2,sz:2.4,cd:0,ad:2,hw:1.15}
 };
-const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,bomb:3,ally:0,chief:10,boss:50},COINR={grunt:1,runner:1,axe:1,berserk:2,shield:2,brute:2,bomb:2,thrower:3,heavy:3,ally:0,chief:5,boss:35},COIN_UP=0;
+const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,bomb:3,ally:0,chief:10,boss:50},COINR={grunt:1,runner:1,axe:1,berserk:2,shield:1,brute:2,bomb:1,thrower:1,heavy:3,ally:0,chief:5,boss:35},COIN_UP=0;
 const CHESTMAX=3000;
 const EXGOLD=30,EXP=[{n:'The Toll Road',len:30,tier:1,f:'Bandits tax travellers on the old road.',won:'The toll is lifted.'},{n:'The Reed Crossing',len:40,tier:1,f:'Cutpurses hide in the reeds by the ford.',won:'The ford is safe to cross.'},{n:'The Ferryman\'s Rest',len:50,tier:1,f:'The inn has new owners. Nobody asked them.',won:'The ferryman thanks you with a free crossing.'},{n:'The Burnt Mill',len:60,tier:2,f:'Deserters have made the mill their fort.',won:'The mill wheel turns again.'},{n:'The Drowned Ditch',len:70,tier:2,f:'Poachers wait where the road sinks.',won:'The ditch is quiet.'},{n:'Gallows Hill',len:80,tier:2,f:'Their leader waits at the top of the hill.',won:'The hill is yours.'}],EXI=['I','II','III','IV','V','VI'];
 const EXW=[{grunt:1,runner:.25},{grunt:1,runner:.3,axe:.15},{grunt:1,runner:.3,axe:.25},{grunt:1,runner:.3,axe:.15,brute:.14},{grunt:1,runner:.3,axe:.2,brute:.2},{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1}];
@@ -6998,6 +6998,8 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.33',['Shield bearers give 1 gold on a replay.','Fixed the level tag on power cards breaking onto its own line.']],
+['Beta 0.6.32',['Replays pay less: bomb carriers and throwers now give 1 gold when you replay a cleared wave.']],
 ['Beta 0.6.31',['Filip\u2019s stall has moved out of the archer\u2019s line of fire at the practice range.']],
 ['Beta 0.6.30',['Filip stands behind a proper counter under his awning, with a bucket of arrows and his pitch pot, and he no longer carries a bow.','A fire arrow kills a bomb carrier outright, and his bomb goes off on the spot.']],
 ['Beta 0.6.29',['Filip now looks like a fletcher: leather clothes, a quiver on his back and a bow in his hand.']],
