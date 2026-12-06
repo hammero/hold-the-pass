@@ -5335,7 +5335,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.33';
+const VERSION='Beta 0.6.34';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6783,7 +6783,7 @@ const ROM=['I','II','III','IV','V','VI','\u221E'];
 function waveMeta(w){const L=LT[w],ch=CHL[w].length;if(w===7)return 'No end, no boss. Gold kept when you fall';return (L>=120?(L/60)+' minutes':'1 minute')+' \u00b7 '+ch+(ch===1?' chief':' chiefs')+(w===6?' \u00b7 the Warlord':'')}
 function renderBook(){
   const open=SV.lvl;$('bkList').innerHTML=WAVES.map((n,i)=>{const w=i+1,lock=w>open,done=!!(SV.cl&&SV.cl[w]),isNew=!lock&&!done&&w===open&&w<=6;
-    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)+(done&&w<7?' \u00b7 pays less':'')}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
+    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
   const w=bkSel,done=!!(SV.cl&&SV.cl[w]);
   $('bkNote').textContent=w===7?'No last page. You keep what you carry out.':done?'Well thumbed. Replaying a cleared wave pays less gold.':'The ink is still wet.';
   $('bkGo').textContent=w===7?'Begin the endless wave':'Begin wave '+ROM[w-1]}
@@ -6998,6 +6998,7 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.34',['The Book of Waves no longer repeats "pays less" on every cleared wave. The note at the bottom says it once.']],
 ['Beta 0.6.33',['Shield bearers give 1 gold on a replay.','Fixed the level tag on power cards breaking onto its own line.']],
 ['Beta 0.6.32',['Replays pay less: bomb carriers and throwers now give 1 gold when you replay a cleared wave.']],
 ['Beta 0.6.31',['Filip\u2019s stall has moved out of the archer\u2019s line of fire at the practice range.']],
