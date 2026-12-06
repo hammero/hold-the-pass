@@ -5237,7 +5237,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.5.4';
+const VERSION='Beta 0.5.6';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -5826,7 +5826,7 @@ function pickType(t){
 function spawnGroup(){
   const t=G.t,f=LF(),lv=G.lvl,n=2+rint(2)+(f>.35?1:0)+(f>.65?1:0)+(f>.85?1:0)+(lv>=4?1:0)+(lv>=6?1:0)+(lv===6&&f>.8?Math.min(3,Math.floor((f-.8)*15)+1):0)+(lv>=7?Math.min(3,Math.floor(t/70)+1):0);
   const lanes=[0,1,2,3,4,5,6,7].sort(()=>rnd()-.5).slice(0,Math.min(8,n));
-  for(const l of lanes){const ty=pickType(t);let sp=null;if(ty==='grunt'){G.noUp++;if(rnd()<lerp(.14,.2,f)||G.noUp>=13){sp=pickSp();G.noUp=0;if((sp==='build'&&G.camp>=CAMPMAX)||(sp==='medic'&&G.hp>=HPMAX))sp=['spd','dmg','crit'][rint(3)]}}
+  for(const l of lanes){const ty=pickType(t);let sp=null;if(ty==='grunt'){G.noUp++;if(rnd()<lerp(.14,.2,f)||G.noUp>=13){sp=pickSp();G.noUp=0;G.spc=(G.spc||0)+1;if(sp==='dmg')G.gotD=1;else if(G.spc>=3&&!G.gotD){sp='dmg';G.gotD=1}if((sp==='build'&&G.camp>=CAMPMAX)||(sp==='medic'&&G.hp>=HPMAX))sp=['spd','dmg','crit'][rint(3)]}}
     if(sp==='build'||sp==='medic'){mkE('ally',l,{role:sp,dz:rnd()*3});continue}mkE(ty,l,{sp,dz:rnd()*3})}
   const low=G.camp<6,needB=G.camp<G.cmax,needM=G.hp<G.hmax,pr=(f>=.55?.12:0)+(low?.3:0);
   if((needB||needM)&&rnd()<pr){const free=freeLanes().filter(l=>!lanes.includes(l));if(free.length){const role=low&&needB?'build':needB&&needM?(rnd()<.6?'build':'medic'):needB?'build':'medic';mkE('ally',free[rint(free.length)],{role,dz:1+rnd()*3})}}}
