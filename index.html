@@ -5309,7 +5309,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.19';
+const VERSION='Beta 0.6.20';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5349,7 +5349,7 @@ const pdur=lv=>10+2*(lv-1),pcd=lv=>{const c=30-3*(lv-1);return SV.sham&&SV.sham.
 const POW=[
   {id:'volley',name:'Volley',c:'#2bb3a3',d:'3 arrows side by side: your lane and both neighbours. Hits the warlord up to 3 times',i:'M6 21V7M12 21V4M18 21V7M3 10l3-3 3 3M9 7l3-3 3 3M15 10l3-3 3 3'},
   {id:'pierce',name:'Piercing arrows',c:'#7c8aa0',d:'Each arrow goes through up to 3 barbarians',i:'M2 12h18M16 8l4 4-4 4M13 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0'},
-  {id:'homing',name:'Homing arrows',c:'#ec4899',d:'Arrows curve toward a barbarian ahead, so they never miss',i:'M12 2v5M12 17v5M2 12h5M17 12h5M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0'}
+  {id:'fire',name:'Fire arrows',c:'#ff7a2a',d:'Arrows set barbarians alight. The fire burns for 3 s and ignores armour',i:'M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7c2 1 3 3 3 5c1-2 1-6 0-9z'}
 ];
 const GL={
   build:[{d:'M6 18l7-7',s:2.8},{d:'M11.5 3.5l6 6-3 3-6-6z'}],
@@ -5807,7 +5807,7 @@ function buildArcher(par){const camp=!!par;
 const ARG=new Kit().add(CYL,'#f3e6cc',.022,.9,.022,0,0,0,H2,0,0).add(CONE,'#dfe6ee',.055,.18,.055,0,0,-.53,-H2,0,0).add(RB2,'#d9483b',.11,.02,.16,0,0,.4).add(RB2,'#d9483b',.02,.11,.16,0,0,.4).geo();
 const TRM={};const trailMat=c=>TRM[c]||(TRM[c]=new THREE.MeshBasicMaterial({map:trailTex,color:new THREE.Color(c),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
 const TRG=new THREE.PlaneGeometry(.16,1.9).rotateX(-H2).translate(0,0,1.25);
-function arrowMesh(hm,par){const g=new THREE.Group();g.add(new THREE.Mesh(ARG,VCM));g.add(new THREE.Mesh(TRG,trailMat(hm?'#ff6fb0':'#ffe7a8')));glow(hm?'#ff7ab8':'#fff1c0',hm?.6:.35,0,0,-.5,g);if(hm)glow('#ff7ab8',.5,0,0,.3,g);(par||scene).add(g);return g}
+function arrowMesh(hm,par){const g=new THREE.Group();g.add(new THREE.Mesh(ARG,VCM));g.add(new THREE.Mesh(TRG,trailMat(hm?'#ff8a2a':'#ffe7a8')));glow(hm?'#ff9a3a':'#fff1c0',hm?.7:.35,0,0,-.5,g);if(hm)glow('#ffd06a',.55,0,0,.3,g);(par||scene).add(g);return g}
 const AXG={};function axeMesh(s){const k=s.toFixed(2);if(!AXG[k])AXG[k]=new Kit().add(CYL,WOOD,.035,.55*s,.035,0,0,0).add(BLADE,ST2,s,s,s,0,.2*s,.03,0,-H2,0).geo();const g=new THREE.Group();const m=new THREE.Mesh(AXG[k],VCM);m.castShadow=true;g.add(m);glow('#ff5a3a',.9*s,0,.15,0,g);scene.add(g);return g}
 
 /* ---------- audio ---------- */
@@ -5957,13 +5957,14 @@ function startBoss(){G.bossPhase=true;const e=mkE('boss',null);e.st='enter';e.at
 function shoot(){
   if(G.exi&&G.exi.sg===1&&rnd()<1/12&&G.hp<G.hmax){G.hp++;txt(G.a.x,2,0,'+1 HP','#7be07b',1);snd(660,.15,'sine',.05,990)}
   const vl=G.pw.volley||1,offs=G.act.volley?(vl>=3?[-2*L,-L,0,L,2*L]:[-L,0,L]):[0];
-  for(const o of offs){const x=G.a.x+o;if(Math.abs(x)>5.1)continue;const hm=!!G.act.homing,m=arrowMesh(hm);archer.kick=1;G.ar.push({x,z:-.4,dmg:Math.round(dmg()*(hm?1+.2*((G.pw.homing||1)-1):1)),left:G.act.pierce?2+(G.pw.pierce||1):1,pc:!!G.act.pierce,hit:new Set(),m,homing:hm,tg:null,tb:0,vx:0})}
+  for(const o of offs){const x=G.a.x+o;if(Math.abs(x)>5.1)continue;const hm=!!G.act.fire,m=arrowMesh(hm);archer.kick=1;G.ar.push({x,z:-.4,dmg:dmg(),fire:hm,left:G.act.pierce?2+(G.pw.pierce||1):1,pc:!!G.act.pierce,hit:new Set(),m,homing:false,tg:null,tb:0,vx:0})}
 }
 function throwAxe(x0,z0,tx,s){const dx=tx-x0,dz=0-z0,d=Math.hypot(dx,dz),sp=13;G.axes.push({x:x0,z:z0,vx:dx/d*sp,vz:dz/d*sp,r:0,m:axeMesh(s||1),dead:false});snd(400,.15,'sawtooth',.03,200)}
 function hurtArcher(n){G.hp=Math.max(0,G.hp-n);G.a.inv=1.2;G.shake=.4;$('hurt').classList.add('on');setTimeout(()=>$('hurt').classList.remove('on'),60);flashPill('hearts');txt(G.a.x,2,0,'-'+n+' HP','#ff5a5a',1);snd(120,.25,'sawtooth',.07,60)}
 function hitEnemy(e,ar){
   let d=ar.dmg;const thru=ar.nc;ar.nc=false;const c=!thru&&rnd()<crit();if(c&&(SV.critThru||(G.exi&&G.exi.on))&&!e.ally){ar.left++;ar.nc=true}if(c)d=Math.round(d*cmul());const net=e.ty==='shield'?(e.shielding?clamp(ar.dmg-e.ar,1,2):clamp(ar.dmg-e.ar,2,5))*(c?2:1):c?d:Math.max(Math.ceil(d*.25),d-e.ar);e.hp-=net;e.flash=.1;
   const ex=e.ty==='boss'?ar.x:e.x,y=(e.ty==='boss'?1.8:1.3*e.sz),sh=e.ty==='shield'&&e.shielding;burst(ex,y,e.z,sh?'#ffb347':c?'#ffd84a':'#fff1d6',sh?10:c?9:4,sh?170:c?140:80);ring2(ex,y,e.z,sh?'#ffd08a':c?'#ffd84a':'#ffffff',c?26:sh?20:14,.28);
+  if(ar.fire&&!e.ally&&e.hp>0){const lv=G.pw.fire||1;e.burn={t:3,tk:e.burn?e.burn.tk:0,d:Math.max(1,Math.round(dmg()*(.15+.05*(lv-1))))};burst(ex,y,e.z,'#ff7a2a',6,110)}
   txt(ex+(rnd()-.5)*.4,y+.3,e.z,(c?'CRIT ':'')+net,e.ally?'#ff9a9a':c?'#ffd84a':'#ffffff',c);
   snd(c?560:300,.06,'square',.022,c?280:150);
   if(G.exi&&G.exi.on&&!e.ally&&e.hp>0&&e.ty!=='boss'&&!(e.ty==='shield'&&e.shielding)){e.z=Math.max(SPAWNZ,e.z-2.6);e.m.g.position.z=e.z;burst(e.x,.5,e.z+.4,'#d9c7a0',5,60)}
@@ -6012,6 +6013,8 @@ function update(dt){
   for(const e of G.en){
     if(e.dying){e.dying-=dt;if(e.m.mat)e.m.mat.emissive.setScalar(0);e.m.g.position.x=e.x;e.m.g.position.z=e.z;e.m.g.position.y=e.dying<.3?-(.3-Math.max(0,e.dying))*1.6:0;if(e.dying<=0){rmE(e);e.gone=true}continue}
     e.flash-=dt;
+    if(e.burn){const b=e.burn;b.t-=dt;b.tk+=dt;b.fx=(b.fx||0)-dt;const by=e.ty==='boss'?1.8:1.1*e.sz;if(b.fx<=0){b.fx=.12;burst(e.x+(rnd()-.5)*.3,by,e.z,rnd()<.5?'#ff7a2a':'#ffc04a',2,40)}
+      if(b.tk>=1){b.tk-=1;e.hp-=b.d;txt(e.x+(rnd()-.5)*.4,by+.4,e.z,''+b.d,'#ff8a3a');if(e.hp<=0){e.burn=null;kill(e,true);continue}}if(b.t<=0)e.burn=null}
     if(e.ty==='boss'){bossAI(e,dt);continue}
     let moving=true;
     if(e.ty==='shield'&&e.z>=e.stopZ){e.z=e.stopZ;moving=false;if(!e.shielding){e.shielding=true;e.ar=e.arW;e.flash=.12;snd(180,.18,'square',.04,120)}}
@@ -6194,7 +6197,7 @@ function openPick(){
 function openGift(){
   if(state!=='play'||G.exi)return;G.exi={on:true,sg:0,t:10};hudK=hudK;powK='';state='pick';show('ovGift');snd(660,.3,'sine',.06,990)}
 $('btnGift').onclick=()=>{hide('ovGift');state='play'};
-function plvTxt(id,n){const b=`On for ${pdur(n)} s, recharge ${pcd(n)} s`;return b+(id==='volley'&&n>=3?', five arrows':id==='pierce'?`, through ${2+n} barbarians`:id==='homing'&&n>1?`, +${(n-1)*20}% damage`:'')}
+function plvTxt(id,n){const b=`On for ${pdur(n)} s, recharge ${pcd(n)} s`;return b+(id==='volley'&&n>=3?', five arrows':id==='pierce'?`, through ${2+n} barbarians`:id==='fire'?`, burns ${15+5*(n-1)}% of your damage each second`:'')}
 function choose(id){if(G.tut)G.tut.picked=true;const p=POW.find(x=>x.id===id);G.pw[id]=(G.pw[id]||0)+1;if(G.act[id]===undefined){G.act[id]=false;G.at[id]=0;G.cd[id]=0}hide('ovPick');state='play';toast(G.pw[id]>1?`${p.name} level ${G.pw[id]}`:'Inspired: '+p.name,'#f5b324')}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('.pk');if(b)choose(b.dataset.id)});
 function endEx(why){state='over';const x=G.ex,T={win:['Expedition '+EXI[x-1]+' complete',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null,nu=0;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
@@ -6961,6 +6964,7 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.20',['Homing arrows are gone. New inspiration: Fire arrows set barbarians alight for 3 s, burning 15% of your damage each second through armour.']],
 ['Beta 0.6.19',['Fixed: the Needle Point message no longer shows again after later waves.']],
 ['Beta 0.6.18',['The pixie now joins you on expeditions too.']],
 ['Beta 0.6.17',['Lights on the expedition map flicker more slowly.']],
