@@ -5237,7 +5237,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.5.8';
+const VERSION='Beta 0.5.9';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -5745,13 +5745,13 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 
 // Bowyer: 10 levels per line, small steps, every 5th level is a big step
 const BOW={
-  dmg:{name:'Heavier arrowheads',stat:'Starting damage',step:1,big:2,base:80,c:'#e5483f',show:v=>String(10+v),desc:'Every arrow hits harder from the first second.'},
-  spd:{name:'Lighter draw',stat:'Starting attack speed',step:.05,big:.15,base:80,c:'#f2c21b',show:v=>(2+v).toFixed(2)+'/s',desc:'Nock and loose faster.'},
-  crit:{name:'Keen eye',stat:'Starting crit chance',step:.01,big:.02,base:90,c:'#a855f7',show:v=>Math.round((.05+v)*100)+'%',desc:'More critical hits, and crits ignore armour.'}
+  dmg:{name:'Heavier arrowheads',stat:'Starting damage',step:1,big:2,base:35,c:'#e5483f',show:v=>String(10+v),desc:'Every arrow hits harder from the first second.'},
+  spd:{name:'Lighter draw',stat:'Starting attack speed',step:.05,big:.15,base:35,c:'#f2c21b',show:v=>(2+v).toFixed(2)+'/s',desc:'Nock and loose faster.'},
+  crit:{name:'Keen eye',stat:'Starting crit chance',step:.01,big:.02,base:40,c:'#a855f7',show:v=>Math.round((.05+v)*100)+'%',desc:'More critical hits, and crits ignore armour.'}
 };
 const BOWMAX=10;
 const bowVal=(k,lv)=>{const b=BOW[k];let v=0;for(let i=1;i<=lv;i++)v+=i%5===0?b.big:b.step;return v};
-const bowPrice=(k,lv)=>Math.round(BOW[k].base*Math.pow(1.42,lv)/10)*10;
+const bowPrice=(k,lv)=>Math.round(BOW[k].base*Math.pow(1.46,lv)/5)*5;
 /* ---------- game state ---------- */
 let G=null,state='menu',hudK='',powK='';
 const dmg=()=>10+G.bow.dmg+G.n.dmg;
