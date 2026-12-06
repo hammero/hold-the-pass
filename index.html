@@ -6466,6 +6466,7 @@ function campDraw2d(){
   {const p=cscr(0,1.9,-29.9);if(!p.b){const bob=Math.sin(t*3)*4;c2.font='700 15px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';c2.fillText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';
     c2.beginPath();c2.moveTo(p.x-8,p.y-16+bob);c2.lineTo(p.x+8,p.y-16+bob);c2.lineTo(p.x,p.y-27+bob);c2.closePath();c2.fill()}}
   villageDraw2d(t);
+  {const p=cscr(BWELL.x,2.9,BWELL.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta well',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta well',p.x,p.y)}}
   {const p=cscr(BETA.x,2.1,BETA.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta test chest',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta test chest',p.x,p.y)}}
   {const d=arcDoor(),p=cscr(d.x,2.7,d.z),dd=Math.hypot(CP.x-d.x,CP.z-d.z);if(!p.b&&dd<10){const bob=Math.sin(t*3)*3;c2.globalAlpha=clamp(1.4-dd/8,.4,1);c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Knut\u2019s Archive',p.x,p.y+bob);c2.fillStyle='#f3d27a';c2.fillText('Knut\u2019s Archive',p.x,p.y+bob);c2.font='italic 600 12px Alegreya,Georgia,serif';c2.strokeText('walk in',p.x,p.y+15+bob);c2.fillStyle='#e8dcc4';c2.fillText('walk in',p.x,p.y+15+bob);c2.globalAlpha=1}}
   {const p=cscr(41,3.2,0);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Expeditions',p.x,p.y);c2.fillStyle='#f3d27a';c2.fillText('Expeditions',p.x,p.y)}}
@@ -6513,7 +6514,7 @@ $('btnResetYes').onclick=()=>{hide('ovConfirm');resetSave();applyOpen();campHud(
 /* ---------- the village: palisade, areas, villagers, animals, practice range, records, chest ---------- */
 const VCOL=[],VNPC=[],ANIM=[],DUMMY=[],CARR=[],CTX=[];let campMoon=null,chestLid=null,chestHeap=null,chestGlow=null,dog=null;
 const PRAC={x0:-21.5,x1:-13.5,z0:-6.6,z1:-3,cd:0,sold:1};
-const BOARD={x:3.4,z:-8.6},CHEST={x:-3.4,z:-8.6},BETA={x:0,z:20};let betaLid=null,betaGlow=null,betaCool=0;
+const BOARD={x:3.4,z:-8.6},CHEST={x:-3.4,z:-8.6},BETA={x:0,z:20},BWELL={x:2.9,z:20.2};let betaLid=null,betaGlow=null,betaCool=0;
 const CONE6=new THREE.ConeGeometry(1,1,6);
 const OBS=TENTS.map(t=>[t.x,t.z,t.s*1.02]);
 const blockedAt=(x,z)=>OBS.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]);
@@ -6560,6 +6561,7 @@ function buildVillage(K,KF){
    const lid=new THREE.Group();lid.position.set(B.x,.62,B.z-.36);const LK=new Kit().add(RB,'#6d46a6',1.12,.24,.74,0,.11,.36).add(RB2,'#d9c7ff',.08,.26,.78,-.36,.11,.36).add(RB2,'#d9c7ff',.08,.26,.78,.36,.11,.36).add(RB2,'#7be0a0',.16,.18,.05,0,.03,.75);
    const lm=new THREE.Mesh(LK.geo(),VCM);lm.castShadow=true;lid.add(lm);CS.add(lid);betaLid=lid;
    betaGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xa88bff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.35}));betaGlow.position.set(B.x,.9,B.z);betaGlow.scale.set(2.4,2.4,1);CS.add(betaGlow);col(B.x,B.z,.85)}
+  {const x=BWELL.x,z=BWELL.z;K.add(CYL,'#5e5a66',.7,.7,.7,x,.35,z).add(CYL,'#2a1a4a',.56,.02,.56,x,.71,z).add(CYL6,'#5a3d25',.06,1.8,.06,x-.6,1.05,z).add(CYL6,'#5a3d25',.06,1.8,.06,x+.6,1.05,z).add(CONE6,'#5b3a8a',.95,.55,.95,x,2.1,z,0,PI/6,0).add(CYL,'#5a3d25',.04,1.3,.04,x,1.5,z,0,0,H2).add(CYL,'#6b4a2e',.12,.18,.12,x+.28,1.0,z);col(x,z,.95);glow('#a88bff',.9,x,.8,z,CS)}
   // cook's cauldron on the plaza
   {const x=1.5,z=2.8;for(let i=0;i<3;i++){const a=i/3*PI*2;K.rod(CYL6,'#3a2a1e',.03,new THREE.Vector3(x+Math.cos(a)*.55,0,z+Math.sin(a)*.55),new THREE.Vector3(x,1.1,z))}
    K.add(SPH,'#2b2b2b',.32,.26,.32,x,.55,z).add(CYL,'#7a5a2a',.27,.02,.27,x,.72,z).add(TORT,'#2b2b2b',.3,.3,.3,x,.74,z,H2);glow('#ff8a2a',.9,x,.25,z,CS);col(x,z,.6)}
@@ -6727,7 +6729,8 @@ function villageUpdate(dt,t){
   // chest: lid opens when you're close, the gold heap grows with your savings
   const dC=Math.hypot(CP.x-CHEST.x,CP.z-CHEST.z),k=clamp(Math.log10(SV.gold+1)/4.3,0,1);
   {const dB=Math.hypot(CP.x-BETA.x,CP.z-BETA.z);betaLid.rotation.x+=((dB<2.8?-1.25:0)-betaLid.rotation.x)*Math.min(1,dt*6);betaGlow.material.opacity=(dB<2.8?.7:.35)*(.8+Math.sin(t*3)*.2);
-   betaCool=Math.max(0,betaCool-dt);if(state==='camp'&&dB<2&&betaCool<=0&&SV.gold<CHESTMAX){SV.gold=CHESTMAX;save();campHud();betaCool=3;snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);toast('The beta chest fills your chest: '+CHESTMAX.toLocaleString('en-US')+' gold','#a88bff')}}
+   betaCool=Math.max(0,betaCool-dt);if(state==='camp'&&dB<2&&betaCool<=0&&SV.gold<CHESTMAX){SV.betaGold=(SV.betaGold||0)+(CHESTMAX-SV.gold);SV.gold=CHESTMAX;save();campHud();betaCool=3;snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);toast('The beta chest fills your chest: '+CHESTMAX.toLocaleString('en-US')+' gold','#a88bff')}}
+  {const dW=Math.hypot(CP.x-BWELL.x,CP.z-BWELL.z);if(state==='camp'&&dW<1.9&&betaCool<=0&&SV.betaGold>0){const g=Math.min(SV.betaGold,SV.gold);SV.gold-=g;SV.betaGold=0;save();campHud();betaCool=3;snd(330,.4,'sine',.06,110);toast(g+' test gold sinks into the well. You are back to '+SV.gold.toLocaleString('en-US')+' gold','#a88bff')}}
   chestLid.rotation.x+=((dC<2.8?-1.25:0)-chestLid.rotation.x)*Math.min(1,dt*6);
   chestHeap.visible=SV.gold>0;chestHeap.scale.set(.36+.08*k,.04+.3*k,.24+.04*k);chestGlow.material.opacity=SV.gold>0?(dC<2.8?.55:.25)*(.5+k*.5)*(1+Math.sin(t*3)*.15):0;
   // flames
@@ -6767,9 +6770,9 @@ function renderShop(){
       <button class="buy" data-k="${r.id}" ${r.max||SV.gold<r.pr?'disabled':''}>${r.max?'MAX':`<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/></svg>${r.pr.toLocaleString('en-US')}`}</button></div>`).join('');
   $('shopNote').textContent=rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
 $('shopRows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
-  if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;SV.heal[k]++}
-  else if(sh==='sham'){const lv=SV.sham[k],pr=shamPrice(k,lv);if(lv>=SHAM[k].max||SV.gold<pr)return;SV.gold-=pr;SV.sham[k]++}
-  else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;SV.bow[k]++}
+  if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.heal[k]++}
+  else if(sh==='sham'){const lv=SV.sham[k],pr=shamPrice(k,lv);if(lv>=SHAM[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.sham[k]++}
+  else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.bow[k]++}
   save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);bubble(shopNpc,say(shopNpc.t.buy))});
 $('btnShopClose').onclick=closeShop;
 /* ---------- the Book of Waves: choose which wave to fight ---------- */
@@ -6993,7 +6996,7 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
-['Beta 0.6.23',['Knut\u2019s tent can be walked into, and it is a great deal bigger inside. Inside are the Codex of the Horde, with every enemy you have faced, and the Archer\u2019s Reckoning, with your own numbers. Once found, both are in the camp menu.','The Codex keeps the bandits of the eastern roads apart from the horde, and the bandit champion has his own armour.']],
+['Beta 0.6.23',['Knut\u2019s tent can be walked into, and it is a great deal bigger inside. Inside are the Codex of the Horde, with every enemy you have faced, and the Archer\u2019s Reckoning, with your own numbers. Once found, both are in the camp menu.','The Codex keeps the bandits of the eastern roads apart from the horde, and the bandit champion has his own armour.','A beta well stands next to the beta chest. Walk up to it to throw away the test gold the chest gave you, and keep the gold you earned yourself.']],
 ['Beta 0.6.22',['Sigrid and Old Ulla speak more naturally.']],
 ['Beta 0.6.21',['Walk all six roads and Old Ulla has something to say to you, and a gift to give.']],
 ['Beta 0.6.20',['Homing arrows are gone. New inspiration: Fire arrows set barbarians alight for 3 s, burning 15% of your damage each second through armour.']],
