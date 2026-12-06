@@ -5309,7 +5309,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.18';
+const VERSION='Beta 0.6.19';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6202,7 +6202,7 @@ function endEx(why){state='over';const x=G.ex,T={win:['Expedition '+EXI[x-1]+' c
     if(x<6&&first)T[1]+=' The map shows a new road.';
     if(EXP.every((_,i)=>SV.ex[i+1])&&!SV.critThru){SV.critThru=1;nu=1}}
   save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;const u=$('endUnl');u.hidden=!nu;if(nu)u.innerHTML='<b>A new strength: Needle Point</b>Six roads walked, and the road has taught you something. From now on a critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.';show('ovEnd')}
-function end(why){
+function end(why){$('endUnl').hidden=true;
   if(G.ex)return endEx(why);
   state='over';const T={win:['The pass holds!','The warlord is dead and the camp is safe.'],camp:['The camp has fallen','Too many barbarians reached the river. Blocking one with your body is sometimes worth the HP.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
   let gl;if(G.tut)gl=['Gold','tutorial: none'];else{SV.runs++;SV.best=Math.max(SV.best,Math.floor(G.t));SV.kills=(SV.kills||0)+G.kills;SV.bestKills=Math.max(SV.bestKills||0,G.kills);
@@ -6961,6 +6961,7 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.19',['Fixed: the Needle Point message no longer shows again after later waves.']],
 ['Beta 0.6.18',['The pixie now joins you on expeditions too.']],
 ['Beta 0.6.17',['Lights on the expedition map flicker more slowly.']],
 ['Beta 0.6.16',['The expedition map goes to dusk: mountains in the north, fog over roads not yet open, lit windows and fires, fireflies, a torch-bearing archer, and a tilt-shift focus that follows the road you choose.']],
