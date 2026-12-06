@@ -5335,7 +5335,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.34';
+const VERSION='Beta 0.6.35';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5367,7 +5367,7 @@ const CHESTMAX=3000;
 const EXGOLD=30,EXP=[{n:'The Toll Road',len:30,tier:1,f:'Bandits tax travellers on the old road.',won:'The toll is lifted.'},{n:'The Reed Crossing',len:40,tier:1,f:'Cutpurses hide in the reeds by the ford.',won:'The ford is safe to cross.'},{n:'The Ferryman\'s Rest',len:50,tier:1,f:'The inn has new owners. Nobody asked them.',won:'The ferryman thanks you with a free crossing.'},{n:'The Burnt Mill',len:60,tier:2,f:'Deserters have made the mill their fort.',won:'The mill wheel turns again.'},{n:'The Drowned Ditch',len:70,tier:2,f:'Poachers wait where the road sinks.',won:'The ditch is quiet.'},{n:'Gallows Hill',len:80,tier:2,f:'Their leader waits at the top of the hill.',won:'The hill is yours.'}],EXI=['I','II','III','IV','V','VI'];
 const EXW=[{grunt:1,runner:.25},{grunt:1,runner:.3,axe:.15},{grunt:1,runner:.3,axe:.25},{grunt:1,runner:.3,axe:.15,brute:.14},{grunt:1,runner:.3,axe:.2,brute:.2},{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1}];
 const LTG=()=>G.ex?EXP[G.ex-1].len:LT[G.lvl];
-const WHP={1:1,2:1.1,3:1.3,4:1.6,5:2,6:2.6};
+const WHP={1:1,2:1.1,3:1.3,4:1.6,5:1.8,6:2.35};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
 const ALCH=[0,.2,.35,.5],WBON=[0,35,45,55,65,75,85];
@@ -6998,6 +6998,7 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.35',['Enemies in waves 5 and 6 have about 10% less health.']],
 ['Beta 0.6.34',['The Book of Waves no longer repeats "pays less" on every cleared wave. The note at the bottom says it once.']],
 ['Beta 0.6.33',['Shield bearers give 1 gold on a replay.','Fixed the level tag on power cards breaking onto its own line.']],
 ['Beta 0.6.32',['Replays pay less: bomb carriers and throwers now give 1 gold when you replay a cleared wave.']],
