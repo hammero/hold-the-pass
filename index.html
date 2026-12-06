@@ -5286,7 +5286,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.12';
+const VERSION='Beta 0.6.13';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6044,12 +6044,12 @@ function makePixie(lv){
   const wg=new THREE.EllipseCurve(0,0,.3,.14,0,Math.PI*2),ws=new THREE.Shape(wg.getPoints(14).map(p=>new THREE.Vector2(p.x,p.y))),wgeo=new THREE.ShapeGeometry(ws);
   const wl=new THREE.Mesh(wgeo,mat(0xbdf4ff,.6)),wr=new THREE.Mesh(wgeo,mat(0xbdf4ff,.6));wl.position.set(-.2,.04,-.05);wr.position.set(.2,.04,-.05);wl.rotation.set(-.4,0,.3);wr.rotation.set(-.4,0,-.3);body.add(wl,wr);
   const halo=glow('#9ef0ff',1.1,0,.05,0,g),core=glow('#ffffff',.4,0,.08,0,g);
-  g.scale.setScalar(2.3);g.position.set(1.2,1.6,-.4);scene.add(g);return{g,body,wl,wr,halo,core,x:1.2,cd:1,lv,sp:0,fl:0,zaps:[]}}
+  g.scale.setScalar(.9);g.position.set(1.2,1.6,-.4);scene.add(g);return{g,body,wl,wr,halo,core,x:1.2,cd:1,lv,sp:0,fl:0,zaps:[]}}
 function pixieZap(p,e){const y=1.2*e.sz,A=p.g.position,B=new THREE.Vector3(e.x,y,e.z),len=A.distanceTo(B);
   const mk=(w,c,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,w,1),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.copy(A).lerp(B,.5);m.scale.z=len;m.lookAt(B);scene.add(m);return m};
-  const outer=mk(.34,0x7be0e8,.6),inner=mk(.1,0xffffff,1),fl=glow('#ffffff',1.6,B.x,B.y,B.z);
-  p.zaps.push({ms:[outer,inner],fl,l:.4,m:.4});p.fl=.25}
-function pixieZapUpd(p,dt){for(let i=p.zaps.length-1;i>=0;i--){const z=p.zaps[i];z.l-=dt;const k=Math.max(0,z.l/z.m);z.ms[0].material.opacity=.55*k;z.ms[1].material.opacity=k;z.fl.material=z.fl.material;z.fl.scale.setScalar(.6+1.4*k);if(z.l<=0){for(const m of z.ms)scene.remove(m);scene.remove(z.fl);p.zaps.splice(i,1)}}}
+  const outer=mk(.1,0x7be0e8,.55),inner=mk(.03,0xffffff,1),fl=glow('#ffffff',.7,B.x,B.y,B.z);
+  p.zaps.push({ms:[outer,inner],fl,l:.3,m:.3});p.fl=.25}
+function pixieZapUpd(p,dt){for(let i=p.zaps.length-1;i>=0;i--){const z=p.zaps[i];z.l-=dt;const k=Math.max(0,z.l/z.m);z.ms[0].material.opacity=.55*k;z.ms[1].material.opacity=k;z.fl.material=z.fl.material;z.fl.scale.setScalar(.3+.5*k);if(z.l<=0){for(const m of z.ms)scene.remove(m);scene.remove(z.fl);p.zaps.splice(i,1)}}}
 function pixieUpdate(dt){
   const p=G.px;pixieZapUpd(p,dt);const a=G.a,lv=p.lv,tx=a.x+(a.x>2.5?-1.1:1.1),k=1-Math.exp(-6*dt);p.x+=(tx-p.x)*k;
   p.g.position.set(p.x,1.5+Math.sin(G.t*4)*.12,-.5+Math.cos(G.t*3)*.1);
@@ -6749,6 +6749,7 @@ $('lgGo').onclick=()=>{const x=lgSel;if(!x||exDone(x))return;hide('ovLog');state
 $('lgBack').onclick=()=>{hide('ovLog');state='camp';CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.13',['The pixie is small again and its bolt is thinner.']],
 ['Beta 0.6.12',['The pixie now fires a visible bolt of light at its target.']],
 ['Beta 0.6.11',['Pixie redrawn and bigger: body, flapping wings, glow, sparkle trail and a visible zap.']],
 ['Beta 0.6.10',['A purple beta test chest stands at the south end of the camp. Walk up to it to fill your gold to the maximum.']],
