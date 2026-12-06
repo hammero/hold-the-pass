@@ -7138,12 +7138,12 @@ const f1=v=>Number.isInteger(v)?v:v.toFixed(1);
 function cdxT(k){return k==='marked'?ET.grunt:k==='gift'?ET.chief:k.startsWith('b_')?ET[k.slice(2)]:ET[k]}
 function cdxBaseHp(k){return k==='gift'?ET.chief.hp*.55:cdxT(k).hp}
 function cdxRows(k){const T=cdxT(k),rows=[];
-  if(k.startsWith('b_')){const ty=k.slice(2);for(const t of[1,2]){const exs=[];for(let n=1;n<=6;n++)if(EXP[n-1].tier===t&&EXW[n-1][ty])exs.push(EXI[n-1]);if(!exs.length)continue;const h=T.hp*WHP[t]*.85;rows.push(['Roads '+exs.join(', '),Math.round(h)+' → '+Math.round(h*1.25),T.ar+' → '+(T.ar+1)])}return rows}
+  if(k.startsWith('b_')){const ty=k.slice(2);for(const t of[1,2]){const exs=[];for(let n=1;n<=6;n++)if(EXP[n-1].tier===t&&EXW[n-1][ty])exs.push(EXI[n-1]);if(!exs.length)continue;const h=T.hp*WHP[t]*.85,ml=Math.max(...exs.map(r=>EXP[EXI.indexOf(r)].len)),a1=T.ar+Math.floor((ml-1)/70);rows.push(['Roads '+exs.join(', '),Math.round(h)+' → '+Math.round(h*1.25),a1>T.ar?T.ar+' → '+a1:T.ar+''])}return rows}
   if(k==='boss')return[['Every fight','3,500','10']];
-  if(k==='gift'){for(const t of[1,2]){const h=ET.chief.hp*.55*WHP[t]*.85;rows.push([t===1?'Expeditions I to III':'Expeditions IV to VI',Math.round(h)+' → '+Math.round(h*1.25),T.ar+'']);}return rows}
+  if(k==='gift'){for(const t of[1,2]){const h=ET.chief.hp*.55*WHP[t]*.85*1.05;rows.push([t===1?'Roads I to III':'Roads IV to VI',Math.round(h)+'',T.ar+''])}return rows}
   if(k==='shield'){for(let w=3;w<=6;w++){const h=T.hp*WHP[w];rows.push(['Wave '+w,Math.round(h)+' → '+Math.round(h*1.25),'4–11 walking, 9–16 planted'])}return rows}
   const first=k==='grunt'||k==='marked'||k==='chief'?1:CDXW[k];
-  for(let w=first;w<=6;w++){let h=T.hp*WHP[w];const a0=T.ar+Math.min(2,Math.floor((w-1)/2)),a1=a0+Math.floor(LT[w]/70);rows.push(['Wave '+w,Math.round(h)+' → '+Math.round(h*1.25)+(k==='chief'?'*':k==='thrower'?'†':''),a0+' → '+a1])}
+  for(let w=first;w<=6;w++){let h=T.hp*WHP[w];const a0=T.ar+Math.min(2,Math.floor((w-1)/2)),a1=a0+Math.floor(LT[w]/70);rows.push(['Wave '+w,Math.round(h)+' → '+Math.round(h*1.25),a0+' → '+a1])}
   return rows}
 function renderCodex(){const seen=cdxSeen(),kt=SV.kt||{};
   if(!cdxSel){$('cdxBody').innerHTML=CDX.map(e=>{if(e.h)return`<h4 class="cdxH4" style="margin-top:14px">${e.h}</h4>`;const s=seen[e.k];return`<button class="bkEnt cdxE${s?'':' lock'}" data-k="${e.k}"><div class="tx"><b>${s?e.n:'Not yet met'}</b><span>${s?(kt[e.k]||0).toLocaleString('en-US')+' slain':'Keep fighting to fill this page'}</span></div></button>`}).join('');$('cdxBack').textContent='Close the book';return}
@@ -7152,8 +7152,7 @@ function renderCodex(){const seen=cdxSeen(),kt=SV.kt||{};
   const rows=cdxRows(k);
   $('cdxBody').innerHTML=`<h3 class="cdxH">${e.n}</h3><p class="cdxLore">${e.lore}</p><div class="stats">${base.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
   <h4 class="cdxH4">Health and armour, start to end</h4><table class="cdxT"><tr><th></th><th>Health</th><th>Armour</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
-  ${k==='chief'?'<p class="cdxNote">* The first chief of a wave. Each one after him has half again as much health.</p>':k==='thrower'?'<p class="cdxNote">† He grows tougher the later in the wave the wall arrives, up to twice this.</p>':''}
-  <p class="cdxNote">${ex?'Health rises by a quarter over the length of a road, and armour by one after 70 seconds.':'Health rises by a quarter over the length of a wave, and armour by one every 70 seconds.'}</p><h4 class="cdxH4">How to beat ${['chief','gift','boss','thrower'].includes(k)?'him':'them'}</h4><p class="cdxLore">${e.tip}</p>`;$('cdxBack').textContent='Back to the list'}
+  <h4 class="cdxH4">How to beat ${['chief','gift','boss','thrower'].includes(k)?'him':'them'}</h4><p class="cdxLore">${e.tip}</p>`;$('cdxBack').textContent='Back to the list'}
 /* ---------- the Archer's Reckoning ---------- */
 function openReck(){if(!SV.reck){SV.reck=1;save();toast('The Archer’s Reckoning is now in your camp menu','#a8d0ff')}renderReck();state=ARC.from==='menu'?'cmenu':'tentbook';CP.joy=null;show('ovReck');snd(330,.2,'triangle',.05,440)}
 function hitVs(d,ar){return Math.max(Math.ceil(d*.25),d-ar)}
