@@ -118,12 +118,20 @@ h2{font-size:30px}
   <div id="picks"></div>
 </div></div>
 
+<div class="ov" id="ovHero"><div class="card">
+  <h2>The archer</h2>
+  <div class="stats" id="heroStats"></div>
+  <h3 style="margin:10px 0 4px;font-size:16px;color:var(--gold)">Strengths</h3>
+  <div id="heroPow"></div>
+  <button class="go" id="btnHeroClose">Back</button>
+</div></div>
+
 <div class="ov" id="ovGift"><div class="card">
   <h2 style="color:var(--gold)">The road is yours</h2>
   <p>The gold-marked brute is down, and something of his strength is now in your hands. It holds until this road is cleared.</p>
   <div class="pk" style="cursor:default"><span><b>Stagger Shot</b><br>Your arrows hit hard enough to shove a barbarian back several paces.</span></div>
   <div class="pk" style="cursor:default"><span><b>Needle Point</b><br>A crit drives straight through and strikes the one behind.</span></div>
-  <div class="pk" style="cursor:default"><span><b>Second Wind</b><br>Tap the green bolt for ten seconds of furious shooting. Each shot has a 1 in 12 chance to mend a heart. Once only.</span></div>
+  <div class="pk" style="cursor:default"><span><b>Second Wind</b><br>Tap the green bolt for ten seconds of furious shooting. Each shot has a 1 in 12 chance to mend a heart. Then ten seconds to recharge.</span></div>
   <button class="go" id="btnGift">To arms</button>
 </div></div>
 
@@ -144,6 +152,7 @@ h2{font-size:30px}
   <p class="note ver" style="margin:-4px 0 6px"></p>
   <div class="stats" id="cmStats"></div>
   <button class="go" id="btnCmClose">Back to the camp</button>
+  <button class="go alt" id="btnCmHero">Archer and powers</button>
   <button class="go alt" id="btnCmTut">Play the tutorial</button>
   <button class="go alt" id="btnCmMusic">Music: on</button>
   <button class="go alt" id="btnCmSound">Effects: on</button>
@@ -197,10 +206,13 @@ h2{font-size:30px}
   <h2 id="endT">The pass holds!</h2>
   <p id="endS"></p>
   <div class="stats" id="endStats"></div>
+  <div class="unl" id="endUnl" hidden></div>
   <button class="go" id="btnAgain">Back to camp</button>
 </div></div>
 
 <style>
+.unl{margin:10px 0;padding:10px 12px;border:2px solid #f5b324;border-radius:8px;background:rgba(245,179,36,.12);font-size:14px;line-height:1.4;text-align:left}.unl b{display:block;color:#f5b324;margin-bottom:3px}
+#ovHero{z-index:12}.hp1{padding:8px 10px;margin:4px 0;border:1px solid #6b4f24;border-radius:6px;background:rgba(0,0,0,.25);font-size:14px;text-align:left}.hp1 b{color:var(--gold);display:block}.hp1.lk{opacity:.55}
 /* medieval menu skin: carved oak panels, iron plates, gold trim, parchment scroll */
 :root{--gold:#d9a93f;--gold2:#f3d27a;--ink:#f1e6cc;--oak:linear-gradient(180deg,#3d2817,#22150b);--iron:linear-gradient(180deg,#46423b,#25221e)}
 body{font-family:Alegreya,Georgia,serif}
@@ -5265,7 +5277,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.4';
+const VERSION='Beta 0.6.5';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5891,7 +5903,7 @@ function pickType(t){
   for(const k in TYI){const[iw,w]=TYI[k];if(G.lvl>iw)o.push([k,w]);else if(G.lvl===iw){const r=clamp((f-.25)/.5,0,1);if(r>0)o.push([k,w*r])}}
   let s=o.reduce((a,b)=>a+b[1],0)*rnd();for(const[k,w]of o){s-=w;if(s<=0)return k}return'grunt'}
 function spawnGroup(){
-  if(G.ex){const f=LF(),n=1+(rnd()<.55?1:0)+(f>.6&&rnd()<.5?1:0)+(G.ex>3&&rnd()<.4?1:0),ls=[0,1,2,3,4].sort(()=>rnd()-.5).slice(0,Math.min(5,n));for(const l of ls)mkE(pickType(G.t),l,{dz:rnd()*3});return}
+  if(G.ex){const f=LF(),n=2+(rnd()<.6?1:0)+(f>.5&&rnd()<.6?1:0)+(G.ex>3&&rnd()<.5?1:0),ls=[0,1,2,3,4].sort(()=>rnd()-.5).slice(0,Math.min(5,n));for(const l of ls)mkE(pickType(G.t),l,{dz:rnd()*3});return}
   const t=G.t,f=LF(),lv=G.lvl,n=2+rint(2)+(f>.35?1:0)+(f>.65?1:0)+(f>.85?1:0)+(lv>=4?1:0)+(lv>=6?1:0)+(lv===6&&f>.8?Math.min(3,Math.floor((f-.8)*15)+1):0)+(lv>=7?Math.min(3,Math.floor(t/70)+1):0);
   const lanes=[0,1,2,3,4,5,6,7].sort(()=>rnd()-.5).slice(0,Math.min(8,n));
   for(const l of lanes){if(!G.d1){G.d1=1;G.gotD=1;mkE('grunt',l,{sp:'dmg',dz:rnd()*3});continue}const ty=pickType(t);let sp=null;if(ty==='grunt'){G.noUp++;if(rnd()<lerp(.14,.2,f)||G.noUp>=13){sp=pickSp();G.noUp=0;if((sp==='build'&&G.camp>=CAMPMAX)||(sp==='medic'&&G.hp>=HPMAX))sp=['spd','dmg','crit'][rint(3)];if(sp!=='build'&&sp!=='medic'){G.spc=(G.spc||0)+1;if(sp==='dmg')G.gotD=1;else if(!G.gotD&&G.spc>=3){sp='dmg';G.gotD=1}}}}
@@ -5954,11 +5966,11 @@ function update(dt){
   else if((G.lvl<6||G.ex)&&!G.bossPhase&&G.t>=LTG()){G.bossPhase=G.lvlEnd=true;toast('No more are coming: clear the path!','#f3d27a')}
   else if(!G.bossPhase){
     G.spawnT-=dt;if(G.spawnT<=0){spawnGroup();G.spawnT=(G.ex?lerp(3.1,2.5,LF()):lerp(3.0,2.4,LF()))*(.85+rnd()*.3)*(G.lvl===6?1-.4*clamp((LF()-.7)/.3,0,1):1)}
-    if(G.ex&&!G.gift&&G.t>=EXP[G.ex-1].len/2&&G.t<LTG()-6){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;banner('A gold-marked brute','Bring him down');}
+    if(G.ex&&!G.gift&&G.t>=LTG()*.2){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;banner('A gold-marked brute','Bring him down');}
     if(!G.ex&&G.chiefs<CHL[G.lvl].length&&G.t>=CHL[G.lvl][G.chiefs]){spawnChief();G.chiefs++}
     if(G.t>=G.wallT){G.wallT+=WALLGAP;if(G.lvl>=3&&!G.ex&&!wallUp()&&G.t<LT[G.lvl]-20)spawnWall()}
     if(G.lvl===6&&G.t>=LT[6])startBoss()}
-  if(G.exi&&G.exi.sg===1){G.exi.t-=dt;if(G.exi.t<=0){G.exi.sg=2;toast('The second wind fades','#c9b27a')}}
+  if(G.exi&&G.exi.sg===1){G.exi.t-=dt;if(G.exi.t<=0){G.exi.sg=2;G.exi.t=10;toast('The second wind fades','#c9b27a')}}else if(G.exi&&G.exi.sg===2){G.exi.t-=dt;if(G.exi.t<=0){G.exi.sg=0;toast('Second Wind is ready','#7be0a0')}}
   for(const id in G.pw){if(G.act[id]){G.at[id]-=dt;if(G.at[id]<=0){G.act[id]=false;G.cd[id]=pcd(G.pw[id])}}else if(G.cd[id]>0)G.cd[id]=Math.max(0,G.cd[id]-dt)}
   if(keys.l)a.tx-=9*dt;if(keys.r)a.tx+=9*dt;a.tx=clamp(a.tx,-XM,XM);
   const mv=clamp(a.tx-a.x,-22*dt,22*dt);a.x+=mv;a.walk+=Math.abs(mv)*5;a.inv=Math.max(0,a.inv-dt);
@@ -6103,8 +6115,8 @@ function hud(){
   if(k!==hudK){hudK=k;$('goldTxt').textContent=G.gold;$('campTxt').textContent=G.camp;$('hearts').innerHTML=Array.from({length:G.hmax},(_,i)=>heart(i<G.hp)).join('')}
   const owned=POW.filter(p=>G.pw[p.id]>0),pk=owned.map(p=>p.id+G.pw[p.id]).join();
   const sgk=G.exi?'s'+G.exi.sg:'';
-  if(pk+sgk!==powK){powK=pk+sgk;$('pows').innerHTML=(G.exi&&G.exi.sg<2?`<button class="pwb" data-id="surge" style="--c:#7be0a0" aria-label="Second Wind"><div><svg width="22" height="22" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/></svg><span></span></div></button>`:'')+owned.map(p=>`<button class="pwb" data-id="${p.id}" style="--c:${p.c}" aria-label="${p.name}"><div>${picon(p,22)}<span></span></div></button>`).join('')}
-  for(const b of $('pows').children){if(b.dataset.id==='surge'){const on=G.exi.sg===1;b.style.setProperty('--p',on?(G.exi.t/10).toFixed(3):1);b.classList.toggle('act',on);const s=b.querySelector('span'),t=on?Math.ceil(G.exi.t)+'s':'GO';if(s.textContent!==t)s.textContent=t;continue}const id=b.dataset.id,lv=G.pw[id]||1,on=!!G.act[id],cdv=G.cd[id]||0;b.style.setProperty('--p',(on?G.at[id]/pdur(lv):1-cdv/pcd(lv)).toFixed(3));b.classList.toggle('act',on);b.classList.toggle('cdn',!on&&cdv>0);const s=b.querySelector('span'),t=on?Math.ceil(G.at[id])+'s':cdv>0?Math.ceil(cdv)+'s':'GO';if(s.textContent!==t)s.textContent=t}
+  if(pk+sgk!==powK){powK=pk+sgk;$('pows').innerHTML=(G.exi?`<button class="pwb" data-id="surge" style="--c:#7be0a0" aria-label="Second Wind"><div><svg width="22" height="22" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/></svg><span></span></div></button>`:'')+owned.map(p=>`<button class="pwb" data-id="${p.id}" style="--c:${p.c}" aria-label="${p.name}"><div>${picon(p,22)}<span></span></div></button>`).join('')}
+  for(const b of $('pows').children){if(b.dataset.id==='surge'){const sg=G.exi.sg,on=sg===1;b.style.setProperty('--p',sg===1?(G.exi.t/10).toFixed(3):sg===2?(1-G.exi.t/10).toFixed(3):1);b.classList.toggle('act',on);b.classList.toggle('cdn',sg===2);const s=b.querySelector('span'),t=sg?Math.ceil(G.exi.t)+'s':'GO';if(s.textContent!==t)s.textContent=t;continue}const id=b.dataset.id,lv=G.pw[id]||1,on=!!G.act[id],cdv=G.cd[id]||0;b.style.setProperty('--p',(on?G.at[id]/pdur(lv):1-cdv/pcd(lv)).toFixed(3));b.classList.toggle('act',on);b.classList.toggle('cdn',!on&&cdv>0);const s=b.querySelector('span'),t=on?Math.ceil(G.at[id])+'s':cdv>0?Math.ceil(cdv)+'s':'GO';if(s.textContent!==t)s.textContent=t}
 }
 function togglePow(id){if(state!=='play'||!G.pw[id]||G.act[id]||G.cd[id]>0)return;G.act[id]=true;G.at[id]=pdur(G.pw[id]);snd(740,.1,'sine',.05)}
 $('pows').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('.pwb');if(b){initAudio();if(b.dataset.id==='surge'){if(state==='play'&&G.exi&&G.exi.sg===0){G.exi.sg=1;G.exi.t=10;snd(740,.1,'sine',.05)}}else togglePow(b.dataset.id)}});
@@ -6125,11 +6137,11 @@ $('btnGift').onclick=()=>{hide('ovGift');state='play'};
 function plvTxt(id,n){const b=`On for ${pdur(n)} s, recharge ${pcd(n)} s`;return b+(id==='volley'&&n>=3?', five arrows':id==='pierce'?`, through ${2+n} barbarians`:id==='homing'&&n>1?`, +${(n-1)*20}% damage`:'')}
 function choose(id){if(G.tut)G.tut.picked=true;const p=POW.find(x=>x.id===id);G.pw[id]=(G.pw[id]||0)+1;if(G.act[id]===undefined){G.act[id]=false;G.at[id]=0;G.cd[id]=0}hide('ovPick');state='play';toast(G.pw[id]>1?`${p.name} level ${G.pw[id]}`:'Inspired: '+p.name,'#f5b324')}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('.pk');if(b)choose(b.dataset.id)});
-function endEx(why){state='over';const x=G.ex,T={win:['Expedition '+EXI[x-1]+' complete',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
+function endEx(why){state='over';const x=G.ex,T={win:['Expedition '+EXI[x-1]+' complete',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null,nu=0;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
   if(why==='win'){const first=!SV.ex[x];SV.ex[x]=1;if(x>=(SV.exu||1)&&x<6)SV.exu=x+1;const tot=G.gold+(first?EXGOLD:0),add=Math.max(0,Math.min(tot,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+(first?' (incl. 30 reward)':'')+(add<tot?' (chest full)':'')];
     if(x<6&&first)T[1]+=' A new entry in the log.';
-    if(EXP.every((_,i)=>SV.ex[i+1])&&!SV.critThru){SV.critThru=1;T[1]+=' Six roads walked. From now on a critical hit flies on into the next foe behind.'}}
-  save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;show('ovEnd')}
+    if(EXP.every((_,i)=>SV.ex[i+1])&&!SV.critThru){SV.critThru=1;nu=1}}
+  save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;const u=$('endUnl');u.hidden=!nu;if(nu)u.innerHTML='<b>A new strength: Needle Point</b>Six roads walked, and the road has taught you something. From now on a critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.';show('ovEnd')}
 function end(why){
   if(G.ex)return endEx(why);
   state='over';const T={win:['The pass holds!','The warlord is dead and the camp is safe.'],camp:['The camp has fallen','Too many barbarians reached the river. Blocking one with your body is sometimes worth the HP.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
@@ -6374,6 +6386,10 @@ ov.addEventListener('pointerdown',e=>{if(state!=='camp'||CP.joy)return;initAudio
 ov.addEventListener('pointermove',e=>{const j=CP.joy;if(!j||e.pointerId!==j.id)return;let dx=e.clientX-j.x0,dy=e.clientY-j.y0;const d=Math.hypot(dx,dy),R0=48;if(d>R0){j.x0+=dx*(1-R0/d);j.y0+=dy*(1-R0/d);dx=e.clientX-j.x0;dy=e.clientY-j.y0}j.vx=dx/R0;j.vy=dy/R0});
 const endJoy=e=>{if(CP.joy&&e.pointerId===CP.joy.id)CP.joy=null};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 $('btnCampMenu').onclick=()=>{if(state!=='camp')return;CP.boardClosed=true;state='cmenu';CP.joy=null;$('cmStats').innerHTML=[['Gold in chest',SV.gold.toLocaleString('en-US')],['Battles fought',SV.runs],['Warlords slain',SV.wins],['Longest survival',fmt(SV.best)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('btnReset').textContent='Reset progress';$('btnReset').dataset.k='';show('ovCampMenu')};
+$('btnCmHero').onclick=()=>{hide('ovCampMenu');const h=SV.heal||{},d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bow.spd),c=.05+bowVal('crit',SV.bow.crit),done=Object.keys(SV.ex||{}).length;
+  $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Ally health','+'+25*(h.ally||0)+'%'],['Roads walked',done+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+  $('heroPow').innerHTML=SV.critThru?'<div class="hp1"><b>Needle Point</b>A critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.</div>':'<div class="hp1 lk"><b>Unknown</b>Something waits at the end of the roads.</div>';show('ovHero')};
+$('btnHeroClose').onclick=()=>{hide('ovHero');show('ovCampMenu')};
 $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
 $('btnCmMusic').onclick=()=>{musicOn=!musicOn;$('btnCmMusic').textContent='Music: '+(musicOn?'on':'off');$('btnMusic').textContent='Music: '+(musicOn?'on':'off')};
