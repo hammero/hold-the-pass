@@ -106,6 +106,7 @@ h2{font-size:30px}
   <p>Night is falling. Hold the forest path until the warlord falls.</p>
   <button class="go" id="btnTut" disabled>Loading…</button>
   <button class="go alt" id="btnStart" disabled>Play</button>
+  <button class="go alt" id="btnImp2">Import save</button>
   <p class="note" style="margin-top:10px">Keyboard: arrows or WASD to move. Keys 1–3 toggle inspirations. P to pause.</p>
   <p class="note">Characters: KayKit by Kay Lousberg (CC0). <span class="ver"></span></p>
 </div></div>
@@ -137,6 +138,8 @@ h2{font-size:30px}
   <button class="go alt" id="btnCmTut">Play the tutorial</button>
   <button class="go alt" id="btnCmMusic">Music: on</button>
   <button class="go alt" id="btnCmSound">Effects: on</button>
+  <button class="go alt" id="btnExp">Export save</button>
+  <button class="go alt" id="btnImp">Import save</button>
   <button class="go alt" id="btnReset">Reset progress</button>
 </div></div>
 <div class="ov" id="ovBook"><div class="book">
@@ -144,6 +147,13 @@ h2{font-size:30px}
   <div id="bkList"></div><p id="bkNote"></p>
   <button class="go" id="bkGo">Begin this wave</button>
   <button class="go alt" id="bkBack">Close the book</button>
+</div></div>
+<div class="ov" id="ovCode" style="z-index:40"><div class="card">
+  <h2 id="codeTitle">Your save</h2>
+  <p class="note" id="codeNote"></p>
+  <textarea id="codeBox" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" style="width:100%;box-sizing:border-box;margin:8px 0;padding:8px;border-radius:8px;border:1px solid #5a4a30;background:#120d07;color:#e8d9b8;font:12px/1.35 monospace;resize:none"></textarea>
+  <button class="go" id="codeMain">Copy</button>
+  <button class="go alt" id="codeClose">Close</button>
 </div></div>
 <div class="ov" id="ovConfirm" style="z-index:30"><div class="card">
   <h2>Reset everything?</h2>
@@ -5227,7 +5237,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=420,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=105,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.4.2';
+const VERSION='Beta 0.5';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -5725,6 +5735,12 @@ let SV={gold:0,heal:{camp:0,heart:0,ally:0},sigrid:0,cl:{},bow:{dmg:0,spd:0,crit
 try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(r){SV=Object.assign(SV,r,{bow:Object.assign({dmg:0,spd:0,crit:0},r.bow||{}),heal:Object.assign({camp:0,heart:0,ally:0},r.heal||{})});if(!SV.v3){SV.v3=1;SV.v2=1;SV.lvl=1;SV.l2wins=SV.l2wins||0}if(!SV.v4){SV.v4=1;SV.lvl=({1:1,2:2,3:6,4:7})[SV.lvl]||1;SV.cl=SV.cl||{};for(let w=1;w<SV.lvl&&w<=6;w++)SV.cl[w]=SV.cl[w]||1;if(SV.cl[2])SV.sigrid=1}}}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
 function resetSave(){SV={gold:0,heal:{camp:0,heart:0,ally:0},sigrid:0,cl:{},v4:1,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,l2wins:0,kills:0,bestKills:0,totalGold:0,v2:1,v3:1};LOWQ=false;try{for(const k of ['htp_save_v1','htp_tut','htp_low'])localStorage.removeItem(k)}catch(e){}save()}
+
+/* save code: copy it out, paste it back in */
+function codeHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
+function saveCode(){const p=btoa(unescape(encodeURIComponent(JSON.stringify(SV)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return 'HTP1.'+p+'.'+codeHash(p)}
+function readCode(t){try{t=String(t).replace(/\s+/g,'');const m=t.match(/HTP1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/);if(!m||codeHash(m[1])!==m[2])return null;let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const o=JSON.parse(decodeURIComponent(escape(atob(b))));if(!o||typeof o!=='object'||typeof o.gold!=='number'||!o.bow||!o.heal)return null;return o}catch(e){return null}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
 // Bowyer: 10 levels per line, small steps, every 5th level is a big step
 const BOW={
@@ -6273,6 +6289,19 @@ $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
 $('btnCmMusic').onclick=()=>{musicOn=!musicOn;$('btnCmMusic').textContent='Music: '+(musicOn?'on':'off');$('btnMusic').textContent='Music: '+(musicOn?'on':'off')};
 $('btnCmSound').onclick=()=>{muted=!muted;$('btnCmSound').textContent='Effects: '+(muted?'off':'on');$('btnSound').textContent='Effects: '+(muted?'off':'on')};
+let codeMode=null,codeNew=null;
+function openCode(m){codeMode=m;codeNew=null;const b=$('codeBox'),mn=$('codeMain');$('codeNote').textContent='';
+  if(m==='exp'){$('codeTitle').textContent='Your save';b.value=saveCode();b.readOnly=true;mn.textContent='Copy';$('codeNote').textContent='Keep this somewhere safe.'}
+  else{$('codeTitle').textContent='Load a save';b.value='';b.readOnly=false;mn.textContent='Load';$('codeNote').textContent='Paste your code.'}
+  show('ovCode');if(m==='exp'){b.focus();b.select()}}
+$('btnExp').onclick=()=>openCode('exp');$('btnImp').onclick=()=>openCode('imp');$('btnImp2').onclick=()=>openCode('imp');
+$('codeClose').onclick=()=>hide('ovCode');
+$('codeBox').addEventListener('input',()=>{if(codeMode==='imp'){codeNew=null;$('codeMain').textContent='Load';$('codeNote').textContent='Paste your code.'}});
+$('codeMain').onclick=()=>{const b=$('codeBox');
+  if(codeMode==='exp'){b.focus();b.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.value).then(()=>{$('codeNote').textContent='Copied.'},()=>{$('codeNote').textContent=ok?'Copied.':'Hold the code to copy it.'});else $('codeNote').textContent=ok?'Copied.':'Hold the code to copy it.';return}
+  if(!codeNew){const o=readCode(b.value);if(!o){$('codeNote').textContent='That code does not read. Copy it again, whole.';return}codeNew=o;$('codeMain').textContent='Yes, replace my progress';$('codeNote').textContent='This replaces the progress on this device.';return}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(codeNew))}catch(e){$('codeNote').textContent='Could not write the save.';return}location.reload()};
 $('btnReset').onclick=()=>show('ovConfirm');
 $('btnResetNo').onclick=()=>hide('ovConfirm');
 $('btnResetYes').onclick=()=>{hide('ovConfirm');resetSave();applyOpen();campHud();hide('ovCampMenu');state='camp';toast('Everything erased','#ff8a5a')};
