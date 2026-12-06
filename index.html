@@ -5663,6 +5663,7 @@ const KSPEC={
   xaxe:{m:'Rogue',show:['1H_Crossbow','Rogue_Cape'],tint:'#8fa87c'},
   xbrute:{m:'Knight',show:['1H_Sword','Round_Shield'],tint:'#b49574'},
   xheavy:{m:'Knight',show:['2H_Sword','Knight_Helmet'],tint:'#7d838f'},
+  xchief:{m:'Knight',show:['2H_Sword','Knight_Helmet','Knight_Cape'],tint:'#ffe08a'},
   build:{m:'Barbarian',show:[],tint:'#9cc0ff',run:1,ally:1},
   medic:{m:'Rogue',show:[],tint:'#a8f0a0',run:1,ally:1,extra:[['Mage','2H_Staff','handslotr',.9]]}};
 const HAMG=new Kit().add(CYL,'#6b4423',.05,.75,.05,0,0,0).add(RB2,'#9aa4b0',.16,.16,.36,0,.38,0).add(RB2,'#6b4a2e',.07,.12,.07,0,-.38,0).geo();
@@ -5953,7 +5954,7 @@ let EID=0;
 function mkE(ty,lane,o={}){
   const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
   const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ally'?0:Math.floor(G.t/70)+(G.tut||G.ex?0:Math.min(2,Math.floor(((G.lvl||1)-1)/2)))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
-  e.ally=ty==='ally';e.role=o.role||null;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
+  e.ally=ty==='ally';e.role=o.role||null;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[(G.ex?'b_':'')+ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
 const LF=()=>G.lvl>=7?1:clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
 function pickType(t){
@@ -6008,7 +6009,7 @@ function explode(e){const R2=1.75;G.shake=Math.max(G.shake,.45);burst(e.x,1,e.z,
   snd(60,.6,'sawtooth',.12,30);snd(200,.3,'square',.05,40);
   for(const o of G.en){if(o===e||o.dead||o.ty==='boss')continue;if(Math.abs(o.x-e.x)<R2&&Math.abs(o.z-e.z)<R2){const d=Math.min(8,Math.ceil(o.max*.6));o.hp-=d;o.flash=.15;txt(o.x,1.3*o.sz+.3,o.z,''+d,o.ally?'#ff9a9a':'#ffb347');if(o.hp<=0)kill(o,!o.ally)}}}
 function kill(e,rew){
-  if(e.dead)return;e.dead=true;if(!e.ally&&!G.tut){const K=SV.kt||(SV.kt={}),q=e.gift?'gift':e.ty;K[q]=(K[q]||0)+1;if(e.sp)K.marked=(K.marked||0)+1}e.dying=e.ty==='boss'?2:1.1;e.m.g.position.x=e.x;e.m.g.position.z=e.z;if(e.m.k)e.m.k.once(e.ty==='boss'?'Death_B':'Death_A');
+  if(e.dead)return;e.dead=true;if(!e.ally&&!G.tut){const K=SV.kt||(SV.kt={}),q=e.gift?'gift':(G.ex?'b_':'')+e.ty;K[q]=(K[q]||0)+1;if(e.sp)K.marked=(K.marked||0)+1}e.dying=e.ty==='boss'?2:1.1;e.m.g.position.x=e.x;e.m.g.position.z=e.z;if(e.m.k)e.m.k.once(e.ty==='boss'?'Death_B':'Death_A');
   if(e.ty==='bomb')dropBomb(e);
   if(e.ally){burst(e.x,1,e.z,SP[e.role].c,10,110);toast(e.role==='build'?'You shot the builder':'You shot the healer','#ff8a5a');snd(140,.3,'triangle',.06,70);return}
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
@@ -6992,7 +6993,7 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
-['Beta 0.6.23',['Knut\u2019s tent can be walked into, and it is a great deal bigger inside. Inside are the Codex of the Horde, with every enemy you have faced, and the Archer\u2019s Reckoning, with your own numbers. Once found, both are in the camp menu.']],
+['Beta 0.6.23',['Knut\u2019s tent can be walked into, and it is a great deal bigger inside. Inside are the Codex of the Horde, with every enemy you have faced, and the Archer\u2019s Reckoning, with your own numbers. Once found, both are in the camp menu.','The Codex keeps the bandits of the eastern roads apart from the horde, and the bandit champion has his own armour.']],
 ['Beta 0.6.22',['Sigrid and Old Ulla speak more naturally.']],
 ['Beta 0.6.21',['Walk all six roads and Old Ulla has something to say to you, and a gift to give.']],
 ['Beta 0.6.20',['Homing arrows are gone. New inspiration: Fire arrows set barbarians alight for 3 s, burning 15% of your damage each second through armour.']],
@@ -7104,7 +7105,7 @@ function tentUpdate(dt){
 const V3=new THREE.Vector3();function iscr(x,y,z){V3.set(x,y,z).project(IC);return{x:(V3.x+1)/2*W,y:(1-V3.y)/2*H,b:V3.z>1}}
 function tentDraw2d(){c2.clearRect(0,0,W,H);c2.textAlign='center';c2.lineJoin='round';const t=performance.now()/1000;
   const lab=(x,y,z,a,b,col)=>{const p=iscr(x,y,z);if(p.b)return;const bob=Math.sin(t*2.4)*3;c2.font='700 14px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.85)';c2.lineWidth=4;c2.strokeText(a,p.x,p.y+bob);c2.fillStyle=col;c2.fillText(a,p.x,p.y+bob);if(b){c2.font='italic 600 12px Alegreya,Georgia,serif';c2.strokeText(b,p.x,p.y+15+bob);c2.fillStyle='#e8dcc4';c2.fillText(b,p.x,p.y+15+bob)}};
-  lab(ISPOTS.codex.x,2.3,ISPOTS.codex.z,'Codex of the Horde','every foe you have met','#ffb08a');lab(ISPOTS.reck.x,2.1,ISPOTS.reck.z,'The Reckoning','your own numbers','#a8d0ff');lab(0,1.6,5.8,'Back to the camp',null,'#f3d27a')}
+  lab(ISPOTS.codex.x,2.3,ISPOTS.codex.z,'Codex of the Horde',null,'#ffb08a');lab(ISPOTS.reck.x,2.1,ISPOTS.reck.z,'The Archer’s Reckoning',null,'#a8d0ff');lab(0,1.6,5.8,'Back to the camp',null,'#f3d27a')}
 /* ---------- the Codex of the Horde ---------- */
 const CDX=[
  {k:'grunt',n:'Barbarian',lore:'The bulk of the horde, hill-folk with an axe and a good deal more courage than sense. One alone is nothing to fear, but they never come alone.',tip:'Any arrow does the job here, so keep your lane full and let them walk into it while you watch for the dangerous ones.'},
@@ -7118,41 +7119,47 @@ const CDX=[
  {k:'shield',n:'Shield bearer',lore:'They march in threes, plant their great shields across the road and hold the line for the axe thrower standing behind them.',tip:'An arrow only takes 1 or 2 health off a planted shield. Fire arrows burn straight through it, and otherwise the open lanes are a better use of your arrows.'},
  {k:'thrower',n:'Wall captain',lore:'He stands behind the shield wall and throws axes over it. If all three of his bearers fall he flies into a rage and throws twice as fast.',tip:'Leave the bearers standing while you deal with the rest, or be ready to dodge the moment the last one falls.'},
  {k:'chief',n:'Chief',lore:'Clan chiefs in gold, each walking between two guards. Every chief carries an inspiration that passes to the one who kills him.',tip:'Each chief after the first in a wave has half again as much health as the one before, so meet the later ones with your inspirations ready.'},
- {k:'gift',n:'Gold-marked brute',lore:'A bandit champion who walks the eastern roads with gold on his armour. Whoever kills him gains his strength for the rest of the road.',tip:'He appears once on every expedition, a fifth of the way in. Killing him grants Stagger Shot, Needle Point and Second Wind until the road is cleared.'},
- {k:'boss',n:'The Warlord',lore:'The man who leads the horde, three times the size of a barbarian, with 3,500 health and armour 10. He comes at the end of wave 6, after the last chief has fallen.',tip:'Volley lets three arrows strike him at once and critical hits ignore his armour, so save both for him.'}];
+ {k:'boss',n:'The Warlord',lore:'The man who leads the horde, three times the size of a barbarian, with 3,500 health and armour 10. He comes at the end of wave 6, after the last chief has fallen.',tip:'Volley lets three arrows strike him at once and critical hits ignore his armour, so save both for him.'},
+ {h:'On the eastern roads'},
+ {k:'b_grunt',t:'grunt',n:'Footpad',lore:'Hooded road thieves with long knives, and the most common sight on the eastern roads.',tip:'They are no tougher than a barbarian, so keep your lane full and save your attention for the crossbowmen and knights.'},
+ {k:'b_runner',t:'runner',n:'Cutpurse',lore:'Quick and unarmoured, they slip past the slower bandits and make straight for the camp.',tip:'Take them before they reach the middle of the road, because they cover ground almost twice as fast as a footpad.'},
+ {k:'b_axe',t:'axe',n:'Crossbowman',lore:'Poachers who stop at a distance and shoot at the archer instead of the camp.',tip:'When the red line appears, step out of it, then shoot them while they stand still to take aim.'},
+ {k:'b_brute',t:'brute',n:'Sellsword',lore:'Hired swords with a round shield and a little armour, paid in the Warlord\u2019s coin to keep the roads closed.',tip:'Their armour eats weak hits, so damage upgrades and critical hits are what bring them down.'},
+ {k:'b_heavy',t:'heavy',n:'Deserter knight',lore:'Knights who left their lords for the road and kept their armour when they went.',tip:'They need a great many arrows and turn weak hits to a quarter, so start on them as soon as they appear.'},
+ {k:'gift',n:'Bandit champion',lore:'The bandits\u2019 best fighter, who walks the eastern roads with gold on his armour. Whoever kills him gains his strength for the rest of the road.',tip:'He appears once on every expedition, a fifth of the way in. Killing him grants Stagger Shot, Needle Point and Second Wind until the road is cleared.'}];
 const CDXW={runner:1,axe:2,bomb:3,brute:4,berserk:5,heavy:6,shield:3,thrower:3};
 function cdxSeen(){const s=Object.assign({},SV.seen||{}),cl=SV.cl||{},ex=SV.ex||{};let top=0;for(let w=1;w<=6;w++)if(cl[w])top=w;if(SV.lvl>1)top=Math.max(top,SV.lvl-1);
   if(top>=1){s.grunt=1;s.marked=1;s.chief=1}for(const k in CDXW)if(top>=CDXW[k])s[k]=1;if(top>=6||SV.wins)s.boss=1;
-  for(let n=1;n<=6;n++)if(ex[n]){s.grunt=1;s.gift=1;for(const k in EXW[n-1])s[k]=1}return s}
+  for(let n=1;n<=6;n++)if(ex[n]){s.gift=1;for(const k in EXW[n-1])s['b_'+k]=1}return s}
 let cdxSel=null;
 function openCodex(){if(!SV.codex){SV.codex=1;save();toast('The Codex of the Horde is now in your camp menu','#ffb08a')}cdxSel=null;renderCodex();state=ARC.from==='menu'?'cmenu':'tentbook';CP.joy=null;show('ovCodex');snd(330,.2,'triangle',.05,440)}
 function closeCodexLike(id){hide(id);if(ARC.from==='menu'){show('ovCampMenu');state='cmenu'}else state='tent'}
 const f1=v=>Number.isInteger(v)?v:v.toFixed(1);
-function cdxBaseHp(k){return k==='marked'?ET.grunt.hp:k==='gift'?ET.chief.hp*.55:ET[k].hp}
-function cdxRows(k){const T=k==='marked'?ET.grunt:k==='gift'?ET.chief:ET[k],rows=[];
+function cdxT(k){return k==='marked'?ET.grunt:k==='gift'?ET.chief:k.startsWith('b_')?ET[k.slice(2)]:ET[k]}
+function cdxBaseHp(k){return k==='gift'?ET.chief.hp*.55:cdxT(k).hp}
+function cdxRows(k){const T=cdxT(k),rows=[];
+  if(k.startsWith('b_')){const ty=k.slice(2);for(const t of[1,2]){const exs=[];for(let n=1;n<=6;n++)if(EXP[n-1].tier===t&&EXW[n-1][ty])exs.push(EXI[n-1]);if(!exs.length)continue;const h=T.hp*WHP[t]*.85;rows.push(['Roads '+exs.join(', '),Math.round(h)+' → '+Math.round(h*1.25),T.ar+' → '+(T.ar+1)])}return rows}
   if(k==='boss')return[['Every fight','3,500','10']];
   if(k==='gift'){for(const t of[1,2]){const h=ET.chief.hp*.55*WHP[t]*.85;rows.push([t===1?'Expeditions I to III':'Expeditions IV to VI',Math.round(h)+' → '+Math.round(h*1.25),T.ar+'']);}return rows}
   if(k==='shield'){for(let w=3;w<=6;w++){const h=T.hp*WHP[w];rows.push(['Wave '+w,Math.round(h)+' → '+Math.round(h*1.25),'4–11 walking, 9–16 planted'])}return rows}
   const first=k==='grunt'||k==='marked'||k==='chief'?1:CDXW[k];
   for(let w=first;w<=6;w++){let h=T.hp*WHP[w];const a0=T.ar+Math.min(2,Math.floor((w-1)/2)),a1=a0+Math.floor(LT[w]/70);rows.push(['Wave '+w,Math.round(h)+' → '+Math.round(h*1.25)+(k==='chief'?'*':k==='thrower'?'†':''),a0+' → '+a1])}
-  if(k!=='marked'&&k!=='chief')for(const t of[1,2]){const exs=[];for(let n=1;n<=6;n++)if(EXP[n-1].tier===t&&(k==='grunt'||EXW[n-1][k]))exs.push(EXI[n-1]);if(!exs.length)continue;const h=T.hp*WHP[t]*.85;rows.push(['Expeditions '+exs.join(', '),Math.round(h)+' → '+Math.round(h*1.25),T.ar+' → '+(T.ar+1)])}
   return rows}
 function renderCodex(){const seen=cdxSeen(),kt=SV.kt||{};
-  if(!cdxSel){$('cdxBody').innerHTML='<p class="bkSub">Every foe you have faced on the road, with what Knut and his scouts have learned about them.</p>'+CDX.map(e=>{const s=seen[e.k];return`<button class="bkEnt cdxE${s?'':' lock'}" data-k="${e.k}"><div class="tx"><b>${s?e.n:'Not yet met'}</b><span>${s?(kt[e.k]||0).toLocaleString('en-US')+' slain':'Keep fighting to fill this page'}</span></div></button>`}).join('');$('cdxBack').textContent='Close the book';return}
-  const e=CDX.find(x=>x.k===cdxSel),k=e.k,T=k==='marked'?ET.grunt:k==='gift'?ET.chief:ET[k],gold=k==='marked'?[COIN.grunt,COINR.grunt]:k==='gift'?[COIN.chief,COIN.chief]:[COIN[k],COINR[k]];
-  const base=[['Health',Math.round(cdxBaseHp(k))],['Armour',k==='shield'?'set by the wall':T.ar],['Speed',T.v+' m/s'],['Camp damage',T.cd],['Hearts lost if you block him',T.ad],['Gold',k==='gift'?gold[0]:gold[0]+' (replays '+gold[1]+')'],['Slain by you',(SV.kt&&SV.kt[k]||0).toLocaleString('en-US')]];
+  if(!cdxSel){$('cdxBody').innerHTML=CDX.map(e=>{if(e.h)return`<h4 class="cdxH4" style="margin-top:14px">${e.h}</h4>`;const s=seen[e.k];return`<button class="bkEnt cdxE${s?'':' lock'}" data-k="${e.k}"><div class="tx"><b>${s?e.n:'Not yet met'}</b><span>${s?(kt[e.k]||0).toLocaleString('en-US')+' slain':'Keep fighting to fill this page'}</span></div></button>`}).join('');$('cdxBack').textContent='Close the book';return}
+  const e=CDX.find(x=>x.k===cdxSel),k=e.k,T=cdxT(k),ex=k==='gift'||k.startsWith('b_'),gk=k==='marked'?'grunt':k==='gift'?'chief':e.t||k,gold=[COIN[gk],COINR[gk]];
+  const base=[['Health',Math.round(cdxBaseHp(k))],['Armour',k==='shield'?'set by the wall':T.ar],['Speed',T.v+' m/s'],['Camp damage',T.cd],['Hearts lost if you block him',T.ad],['Gold',ex?gold[0]:gold[0]+' (replays '+gold[1]+')'],['Slain by you',(SV.kt&&SV.kt[k]||0).toLocaleString('en-US')]];
   const rows=cdxRows(k);
   $('cdxBody').innerHTML=`<h3 class="cdxH">${e.n}</h3><p class="cdxLore">${e.lore}</p><div class="stats">${base.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
   <h4 class="cdxH4">Health and armour, start to end</h4><table class="cdxT"><tr><th></th><th>Health</th><th>Armour</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
   ${k==='chief'?'<p class="cdxNote">* The first chief of a wave. Each one after him has half again as much health.</p>':k==='thrower'?'<p class="cdxNote">† He grows tougher the later in the wave the wall arrives, up to twice this.</p>':''}
-  <p class="cdxNote">Health rises by a quarter over the length of a wave, and armour by one every 70 seconds.</p><h4 class="cdxH4">How to beat him</h4><p class="cdxLore">${e.tip}</p>`;$('cdxBack').textContent='Back to the list'}
+  <p class="cdxNote">${ex?'Health rises by a quarter over the length of a road, and armour by one after 70 seconds.':'Health rises by a quarter over the length of a wave, and armour by one every 70 seconds.'}</p><h4 class="cdxH4">How to beat ${['chief','gift','boss','thrower'].includes(k)?'him':'them'}</h4><p class="cdxLore">${e.tip}</p>`;$('cdxBack').textContent='Back to the list'}
 /* ---------- the Archer's Reckoning ---------- */
 function openReck(){if(!SV.reck){SV.reck=1;save();toast('The Archer’s Reckoning is now in your camp menu','#a8d0ff')}renderReck();state=ARC.from==='menu'?'cmenu':'tentbook';CP.joy=null;show('ovReck');snd(330,.2,'triangle',.05,440)}
 function hitVs(d,ar){return Math.max(Math.ceil(d*.25),d-ar)}
 function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bow.spd),c=.05+bowVal('crit',SV.bow.crit),h=SV.heal||{},sm=SV.sham||{};
   const avg=ar=>(1-c)*hitVs(d,ar)+c*d*2,dps=ar=>avg(ar)*r,tbl=(head,rows)=>`<table class="cdxT"><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(rw=>`<tr>${rw.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
-  let s=`<p class="bkSub">What you carry out of the camp, before any gifts you pick up during a fight.</p>
-  <h4 class="cdxH4">The bow</h4><div class="stats">${[['Damage',d],['Attack speed',r.toFixed(2)+' per s'],['Crit chance',(c*100).toFixed(1)+'%'],['Crit damage','×2, ignores armour'],['Damage per second, no armour',dps(0).toFixed(1)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
+  let s=`<h4 class="cdxH4">The bow</h4><div class="stats">${[['Damage',d],['Attack speed',r.toFixed(2)+' per s'],['Crit chance',(c*100).toFixed(1)+'%'],['Crit damage','×2, ignores armour'],['Damage per second, no armour',dps(0).toFixed(1)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
   <p class="cdxNote">A normal hit does your damage minus the target’s armour, but never less than a quarter of your damage. A crit does double damage and ignores armour completely.</p>
   ${tbl(['Armour','Normal hit','Average hit','Per second'],[0,3,6,9,12,16].map(a=>[a,hitVs(d,a),avg(a).toFixed(1),dps(a).toFixed(1)]))}
   <p class="cdxNote">Against a planted shield an arrow does 1 or 2, doubled on a crit.</p>
