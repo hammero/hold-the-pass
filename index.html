@@ -5335,7 +5335,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.29';
+const VERSION='Beta 0.6.31';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5990,6 +5990,7 @@ function hurtArcher(n){G.hp=Math.max(0,G.hp-n);G.a.inv=1.2;G.shake=.4;$('hurt').
 function hitEnemy(e,ar){
   let d=ar.dmg;const thru=ar.nc;ar.nc=false;const c=!thru&&rnd()<crit();if(c&&(SV.critThru||(G.exi&&G.exi.on))&&!e.ally){ar.left++;ar.nc=true}if(c)d=Math.round(d*cmul());const net=e.ty==='shield'?(e.shielding?clamp(ar.dmg-e.ar,1,2):clamp(ar.dmg-e.ar,2,5))*(c?2:1):c?d:Math.max(Math.ceil(d*.25),d-e.ar);e.hp-=net;e.flash=.1;
   const ex=e.ty==='boss'?ar.x:e.x,y=(e.ty==='boss'?1.8:1.3*e.sz),sh=e.ty==='shield'&&e.shielding;burst(ex,y,e.z,sh?'#ffb347':c?'#ffd84a':'#fff1d6',sh?10:c?9:4,sh?170:c?140:80);ring2(ex,y,e.z,sh?'#ffd08a':c?'#ffd84a':'#ffffff',c?26:sh?20:14,.28);
+  if(ar.fire&&e.ty==='bomb'&&!e.dead){e.hp=0;kill(e,true);const bb=G.bombs[G.bombs.length-1];if(bb)bb.t=0;txt(ex,y+.5,e.z,'BOOM','#ff7a2a',true);return}
   if(ar.fire&&!e.ally&&e.hp>0){e.burn={t:3,tk:e.burn?e.burn.tk:0,d:Math.max(1,Math.round(dmg()*.25))};burst(ex,y,e.z,'#ff7a2a',6,110)}
   txt(ex+(rnd()-.5)*.4,y+.3,e.z,(c?'CRIT ':'')+net,e.ally?'#ff9a9a':c?'#ffd84a':'#ffffff',c);
   snd(c?560:300,.06,'square',.022,c?280:150);
@@ -6997,6 +6998,8 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.31',['Filip\u2019s stall has moved out of the archer\u2019s line of fire at the practice range.']],
+['Beta 0.6.30',['Filip stands behind a proper counter under his awning, with a bucket of arrows and his pitch pot, and he no longer carries a bow.','A fire arrow kills a bomb carrier outright, and his bomb goes off on the spot.']],
 ['Beta 0.6.29',['Filip now looks like a fletcher: leather clothes, a quiver on his back and a bow in his hand.']],
 ['Beta 0.6.28',['Filip is now a blond man with a crossbow.','A fire arrow sets off a dropped bomb at once.','Bomb blasts reach further and hit harder: up to 16 damage to everyone caught in them.']],
 ['Beta 0.6.27',['Filip the fletcher sets up a stall by the practice range once wave 3 is won. He hands out fire arrows: 2 less damage per hit, but every target burns for 3 seconds at a quarter of your damage per second, through armour and shields. Swap at his stall for free.']],
@@ -7028,9 +7031,9 @@ const NEWS=[
 function openNews(){$('newsList').innerHTML=NEWS.map(([v,l])=>`<div class="nw"><h3>${v}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');show('ovNews')}
 $('btnNews').onclick=$('btnNews2').onclick=openNews;$('btnNewsClose').onclick=()=>hide('ovNews');
 /* ---------- Filip the fletcher: fire arrows, after wave 3 ---------- */
-const FIL={x:-10.4,z:-8.4,built:false,o:null};
+const FIL={x:-8.4,z:-10.8,built:false,o:null};
 const FIL_LINES=['So you are the one who has been keeping the barbarians off our river. I am Filip, and I make arrows, which I suppose makes us partners of a sort.',
- 'I have been soaking arrowheads in pine pitch and wrapping them in tow. They fly a little worse and hit a little softer, but whatever they strike keeps burning for a good while after, armour or no armour.',
+ 'I have been soaking arrowheads in pine pitch and wrapping them in tow. They fly a little worse and hit a little softer, but whatever they strike keeps burning for a good while after, armour or no armour, and I would hate to be a bomb carrier when one of these finds his powder.',
  'Take a quiver and try them on the next wave. If you would rather have your old arrows back, come to my stall and I will swap them for you at no charge.'];
 const filipOpen=()=>!!(SV.cl&&SV.cl[3]);
 function leatherMap(src){const im=src.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
@@ -7040,18 +7043,22 @@ function fletcherLook(k){try{const m=k.mat;if(m&&m.map){m.map=leatherMap(m.map);
   const Q=new Kit().add(CYL,'#6b4423',.13,.62,.13,0,0,0).add(CYL,'#4a2f18',.14,.06,.14,0,.3,0).add(CYL,'#4a2f18',.14,.06,.14,0,-.22,0);
   for(let i=0;i<5;i++){const a=i/5*6.28,ox=Math.cos(a)*.06,oz=Math.sin(a)*.06;Q.add(CYL6,'#c9a46a',.012,.3,.012,ox,.45,oz).add(RB2,i%2?'#f1ece0':'#b5342c',.07,.12,.012,ox,.6,oz,0,a,0)}
   attachRest(k,'Knight','chest',Q.geo(),.18,1.32,-.34,0);const qm=k.det[k.det.length-1];qm.rotation.z+=.35;
-  const B=new Kit().add(new THREE.TorusGeometry(.5,.028,5,14,Math.PI),'#7a5430',1,1,1,0,0,0,0,0,H2).add(CYL,'#efe6d2',.006,1,.006,0,0,0);
-  attachRest(k,'Knight','handslotl',B.geo(),.6,.95,.1,0)}
+}
 function buildFilip(){FIL.built=true;const x=FIL.x,z=FIL.z,d=Math.hypot(x,z),fx=-x/d,fz=-z/d,yaw=Math.atan2(fx,fz);
-  const st=new THREE.Group();st.position.set(x-fz*1.5-fx*.1,0,z+fx*1.5-fz*.1);st.rotation.y=yaw;CS.add(st);const K=new Kit();
-  K.add(RB,'#6b4a2e',1.9,.12,.8,0,.86,0).add(CYL6,'#4a2f18',.06,.86,.06,-.8,.43,-.3).add(CYL6,'#4a2f18',.06,.86,.06,.8,.43,-.3).add(CYL6,'#4a2f18',.06,.86,.06,-.8,.43,.3).add(CYL6,'#4a2f18',.06,.86,.06,.8,.43,.3);
-  for(let i=0;i<7;i++)K.add(CYL6,'#c9a46a',.02,.7,.02,-.6+i*.07,.95,-.1+(i%2)*.05,H2,0,.08*(i-3));
-  K.add(CYL,'#5a3d25',.16,.5,.16,.55,1.12,0).add(CYL,'#3a2a1a',.2,.16,.2,-.45,1.0,.05);
-  K.add(CYL6,'#4a2f18',.05,2.2,.05,-.9,1.1,-.6).add(CYL6,'#4a2f18',.05,2.2,.05,.9,1.1,-.6).add(RB2,'#8f1d1d',2.1,.06,1.1,0,2.2,-.25,.25,0,0).add(RB2,'#e6d8bc',2.1,.065,.18,0,2.21,.2,.25,0,0);
-  const m=K.mesh(VCM,true,true);st.add(m);const fg=glow('#ff9a3a',.9,-.45,1.15,.05,st);col(st.position.x,st.position.z,.85);
-  for(let i=0;i<4;i++){const a=new THREE.Group();a.position.set(.55-.06+i*.04,1.4,0);st.add(a)}
+  const st=new THREE.Group();st.position.set(x,0,z);st.rotation.y=yaw;CS.add(st);const K=new Kit();
+  // counter in front of him
+  K.add(RB,'#6b4a2e',2.0,.1,.62,0,.68,.85).add(RB,'#5a3d25',1.9,.5,.5,0,.4,.88);
+  // posts and a sloped awning over both of them
+  for(const px of[-1.05,1.05]){K.add(CYL6,'#4a2f18',.05,2.6,.05,px,1.3,-1.05).add(CYL6,'#4a2f18',.05,2.3,.05,px,1.15,.05)}
+  K.add(RB2,'#8f1d1d',2.35,.06,1.4,0,2.42,-.5,.22,0,0).add(RB2,'#e6d8bc',2.35,.08,.14,0,2.28,.17,.22,0,0);
+  // a bucket of arrows standing upright, a bundle lying flat, the pitch pot
+  K.add(CYL,'#5a3d25',.17,.32,.17,-.55,.89,.8);for(let i=0;i<7;i++){const a=i/7*6.28,ox=-.55+Math.cos(a)*.08,oz=.8+Math.sin(a)*.08;K.add(CYL6,'#c9a46a',.012,.62,.012,ox,1.23,oz).add(RB2,i%2?'#f1ece0':'#b5342c',.08,.13,.012,ox,1.5,oz,0,a,0)}
+  for(let i=0;i<5;i++)K.add(CYL6,'#c9a46a',.012,.8,.012,.05+i*.05,.76,.75,0,0,H2);
+  K.add(CYL,'#2a2a30',.2,.18,.2,.6,.82,.85);
+  st.add(K.mesh(VCM,true,true));const fg=glow('#ff9a3a',.8,.6,.98,.85,st);
+  {const c=Math.cos(yaw),s2=Math.sin(yaw),wx=x+s2*.85,wz=z+c*.85;col(wx,wz,.75);col(x+s2*.85+c*.75,z+c*.85-s2*.75,.5);col(x+s2*.85-c*.75,z+c*.85+s2*.75,.5)}
   const k=kkMake('Knight',{show:[],shadow:true,sc:1.06}),g=k.g;fletcherLook(k);g.position.set(x,0,z);g.rotation.y=yaw;CS.add(g);mk(SHADOW,SHM,1,1,1,x,.02,z,CS,1).rotation.x=-H2;
-  FIL.o={x,z,g,k,fg,ph:rnd()*6};col(x,z,.5)}
+  FIL.o={x,z,g,k,fg,ph:rnd()*6,camY:1.9,lookY:1.05,camD:4.0};col(x,z,.5)}
 function filipTick(dt){if(!FIL.built)buildFilip();const o=FIL.o,on=filipOpen();o.g.visible=on;if(!on)return;o.k.mixer.update(dt);o.fg.material.opacity=.6+Math.sin(performance.now()/400+o.ph)*.15;
   if(state!=='camp')return;const d=Math.hypot(CP.x-o.x,CP.z-o.z);if(d<2.4&&!CP.filClosed){CP.filClosed=true;filipTalk()}if(d>3.2)CP.filClosed=false}
 function filipChoices(){const f=SV.arrow==='fire';return`<button class="dpk" data-ar="std"><b>Standard arrows${f?'':' · in your quiver'}</b><span>Full damage on every hit.</span></button><button class="dpk" data-ar="fire"><b>Fire arrows${f?' · in your quiver':''}</b><span>2 less damage on every hit, but the target burns for 3 seconds at a quarter of your damage per second, through armour and shields. A new hit restarts the fire.</span></button>`}
@@ -7078,8 +7085,8 @@ $('dlg').addEventListener('click',e=>{const c=CP.cut;if(!c)return;const b=e.targ
   if(b){const k=b.dataset.k;SV.sham[k]=Math.min(SHAM[k].max,SV.sham[k]+1);SV.ullaGift=1;save();$('dlgPick').innerHTML='';$('dlgTxt').textContent=SHAM[k].name+' is yours now, so go on before the spirits change their minds.';snd(660,.3,'sine',.06,990);snd(990,.4,'triangle',.04,1320);ullaEnd(2200);return}
   if($('dlg').classList.contains('pick'))return;c.i++;if(c.i<c.lines.length)ullaLine();else c.after()});
 function ullaEnd(ms,cl){CP.cut.done=true;setTimeout(()=>fadeTo(()=>{hide('dlg');document.body.classList.remove('cutting');$('dlg').classList.remove('pick');CP.cut=null;CP.cam0=false;$('campHud').hidden=false;campHud();state='camp';CP.closed=cl||NPCS.find(x=>x.t.id==='sham')}),ms)}
-function ullaCam(dt){const n=CP.cut.n,d=Math.hypot(n.x,n.z),fx=-n.x/d,fz=-n.z/d,hy=.75;
-  const tx=n.x+fx*3.3+fz*.5,tz=n.z+fz*3.3-fx*.5,ty=1.05,k=CP.cut.snap?1:Math.min(1,dt*2.2);CP.cut.snap=false;
+function ullaCam(dt){const n=CP.cut.n,d=Math.hypot(n.x,n.z),fx=-n.x/d,fz=-n.z/d,hy=n.lookY||.75,cd=n.camD||3.3;
+  const tx=n.x+fx*cd+fz*.5,tz=n.z+fz*cd-fx*.5,ty=n.camY||1.05,k=CP.cut.snap?1:Math.min(1,dt*2.2);CP.cut.snap=false;
   if(!CP.cut.cam)CP.cut.cam={x:tx,y:ty,z:tz,lx:n.x,ly:hy,lz:n.z};const c=CP.cut.cam;
   c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;c.z+=(tz-c.z)*k;c.lx+=(n.x-c.lx)*k;c.ly+=(hy-c.ly)*k;c.lz+=(n.z-c.lz)*k;CC.position.set(c.x,c.y,c.z);CC.lookAt(c.lx,c.ly,c.lz);
   const ta=Math.atan2(n.x-CP.x,n.z-CP.z);CA.g.rotation.y+=(Math.atan2(Math.sin(ta-CA.g.rotation.y),Math.cos(ta-CA.g.rotation.y)))*Math.min(1,dt*6)}
@@ -7158,7 +7165,7 @@ const CDX=[
  {k:'marked',n:'Marked barbarians',lore:'Some barbarians carry a coloured token from their clan, and the blessing in it passes to whoever brings them down.',tip:'Red gives +1 damage, yellow +0.1 attacks per second, purple +0.5% crit chance, blue +1 camp health and green +1 heart. The gifts last for the rest of the fight, so change lanes to take them early.'},
  {k:'runner',n:'Runner',lore:'Young and light-footed, sent ahead of the others to find the gaps in the camp’s defences.',tip:'They wear no armour but move almost twice as fast as a barbarian, so take them before they pass the middle of the road.'},
  {k:'axe',n:'Axe thrower',lore:'They stop at a distance and hurl hand axes at the archer instead of marching on the camp.',tip:'When the red line appears, step out of it, and kill them while they stand still to aim.'},
- {k:'bomb',n:'Bomb carrier',lore:'Clan sappers with black powder on their backs. When one falls his bomb drops onto the road and burns its fuse for three seconds.',tip:'Three arrows set a dropped bomb off at once, and a single fire arrow does it straight away. The blast takes up to 16 health off every barbarian within a couple of metres, so wait for a crowd before you shoot it.'},
+ {k:'bomb',n:'Bomb carrier',lore:'Clan sappers with black powder on their backs. When one falls his bomb drops onto the road and burns its fuse for three seconds.',tip:'Three arrows set a dropped bomb off at once. A fire arrow kills the carrier outright and his bomb goes off on the spot. The blast takes up to 16 health off every barbarian within a couple of metres, so wait for a crowd before you shoot it.'},
  {k:'brute',n:'Brute',lore:'Big, slow and wrapped in hides thick enough to turn a weak arrow aside.',tip:'Their armour eats small hits, so damage upgrades and critical hits are what bring them down.'},
  {k:'berserk',n:'Berserker',lore:'Mad with battle-fury, they leave their lane to hunt the archer down.',tip:'They follow wherever you go, so lead them into one lane and keep shooting instead of running from them.'},
  {k:'heavy',n:'Heavy',lore:'Clan champions in iron, slow as an ox and nearly as tough. A heavy that reaches the river breaks three of the camp’s defences at once.',tip:'Start on them early, because they need a great many arrows and their armour turns weak hits to a quarter.'},
@@ -7206,7 +7213,7 @@ function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bo
   const fire=SV.arrow==='fire',ad=fire?Math.max(1,d-2):d,burn=Math.max(1,Math.round(d*.25)),avg=ar=>(1-c)*hitVs(ad,ar)+c*ad*2,dps=ar=>avg(ar)*r,tbl=(head,rows)=>`<table class="cdxT"><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(rw=>`<tr>${rw.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
   let s=`<h4 class="cdxH4">The bow</h4><div class="stats">${[['Arrows',fire?'Fire':'Standard'],['Damage',fire?ad+' (+'+burn+'/s burn)':d],['Attack speed',r.toFixed(2)+' per s'],['Crit chance',(c*100).toFixed(1)+'%'],['Crit damage','×2, ignores armour'],['Damage per second, no armour',dps(0).toFixed(1)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
   <p class="cdxNote">A normal hit does your damage minus the target’s armour, but never less than a quarter of your damage. A crit does double damage and ignores armour completely.</p>
-  ${tbl(['Armour','Normal hit','Average hit','Per second'],[0,3,6,9,12,16].map(a=>[a,hitVs(ad,a),avg(a).toFixed(1),dps(a).toFixed(1)]))+(fire?`<p class="cdxNote">Fire arrows also burn every enemy they hit for ${burn} per second over 3 seconds, ignoring armour and shields, on top of the numbers above.</p>`:'')}
+  ${tbl(['Armour','Normal hit','Average hit','Per second'],[0,3,6,9,12,16].map(a=>[a,hitVs(ad,a),avg(a).toFixed(1),dps(a).toFixed(1)]))+(fire?`<p class="cdxNote">Fire arrows also burn every enemy they hit for ${burn} per second over 3 seconds, ignoring armour and shields, on top of the numbers above. A fire arrow kills a bomb carrier outright and sets off his bomb at once.</p>`:'')}
   <p class="cdxNote">Against a planted shield an arrow does 1 or 2, doubled on a crit.</p>
   <h4 class="cdxH4">Defences</h4><div class="stats">${[['Hearts',HPMAX+(h.heart||0)],['Camp health',CAMPMAX+2*(h.camp||0)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
   <h4 class="cdxH4">Inspirations by level</h4>`;
