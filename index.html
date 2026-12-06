@@ -5237,7 +5237,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.5.9';
+const VERSION='Beta 0.5.10';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -5266,7 +5266,7 @@ const ET={
 };
 const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,bomb:3,ally:0,chief:10,boss:50},COINR={grunt:1,runner:1,axe:1,berserk:2,shield:2,brute:2,bomb:2,thrower:3,heavy:3,ally:0,chief:5,boss:35},COIN_UP=0;
 const CHESTMAX=3000;
-const WHP={1:1,2:1.35,3:1.8,4:2.4,5:3.1,6:4};
+const WHP={1:1,2:1.12,3:1.8,4:2.4,5:3.1,6:4};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
 const pdur=lv=>10+2*(lv-1),pcd=lv=>30-3*(lv-1);
