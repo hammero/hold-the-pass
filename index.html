@@ -5335,7 +5335,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.23';
+const VERSION='Beta 0.6.24';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6996,7 +6996,8 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
-['Beta 0.6.23',['Knut\u2019s tent can be walked into, and it is a great deal bigger inside. Inside are the Codex of the Horde, with every enemy you have faced, and the Archer\u2019s Reckoning, with your own numbers. Once found, both are in the camp menu.','The Codex keeps the bandits of the eastern roads apart from the horde, and the bandit champion has his own armour.','A beta well stands next to the beta chest. Walk up to it to throw away the test gold the chest gave you, and keep the gold you earned yourself.']],
+['Beta 0.6.24',['The Codex keeps the bandits of the eastern roads apart from the horde, each with their own page, and the bandit champion has his own armour.','A beta well stands next to the beta chest. Walk up to it to throw away the test gold the chest gave you, and keep the gold you earned yourself.','The camp records count enemies killed, bandits included.']],
+['Beta 0.6.23',['Knut\u2019s tent can be walked into, and it is a great deal bigger inside. Inside are the Codex of the Horde, with every enemy you have faced, and the Archer\u2019s Reckoning, with your own numbers. Once found, both are in the camp menu.']],
 ['Beta 0.6.22',['Sigrid and Old Ulla speak more naturally.']],
 ['Beta 0.6.21',['Walk all six roads and Old Ulla has something to say to you, and a gift to give.']],
 ['Beta 0.6.20',['Homing arrows are gone. New inspiration: Fire arrows set barbarians alight for 3 s, burning 15% of your damage each second through armour.']],
