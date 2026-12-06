@@ -5852,7 +5852,7 @@ function newGame(tut,lvl,ex){
   clearMeshes();LX0=ex?2:3.5;XM=ex?2.9:4.45;setTheme(!!ex);
   const hl=SV.heal||{};const rpl=!tut&&lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]);G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
   G.ex=ex||0;if(G.ex){G.replay=false;G.cmax=G.camp=10}
-  hudK='';powK='';if(!tut&&!ex&&SV.sham&&SV.sham.pix){const g=new THREE.Group();g.add(glow('#9ef0ff',.9,0,0,0,g));g.add(glow('#ffffff',.35,0,0,0,g));g.position.set(1.2,1.6,-.4);scene.add(g);G.px={g,x:1.2,cd:1,lv:SV.sham.pix}}$('pows').innerHTML='';
+  hudK='';powK='';if(!tut&&!ex&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
   state='intro';if(G.ex)banner('Expedition '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
@@ -6035,14 +6035,27 @@ function update(dt){
   if(G.hp<=0)return end('archer');if(G.camp<=0)return end('camp');
 }
 function tgValid(r){const t=r.tg;return t&&!t.dead&&t.z<r.z-.1&&!r.hit.has(t.id+':'+(t.ty==='boss'?r.tb:0))}
+function makePixie(lv){
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  const mat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:o!==undefined,opacity:o===undefined?1:o,side:THREE.DoubleSide,depthWrite:false,blending:o!==undefined?THREE.AdditiveBlending:THREE.NormalBlending});
+  const torso=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),mat(0xe9fbff));torso.scale.set(.8,1.15,.8);body.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),mat(0xfff4e0));head.position.y=.16;body.add(head);
+  const hair=new THREE.Mesh(new THREE.ConeGeometry(.06,.1,8),mat(0x7be0e8));hair.position.y=.25;body.add(hair);
+  const wg=new THREE.EllipseCurve(0,0,.3,.14,0,Math.PI*2),ws=new THREE.Shape(wg.getPoints(14).map(p=>new THREE.Vector2(p.x,p.y))),wgeo=new THREE.ShapeGeometry(ws);
+  const wl=new THREE.Mesh(wgeo,mat(0xbdf4ff,.6)),wr=new THREE.Mesh(wgeo,mat(0xbdf4ff,.6));wl.position.set(-.2,.04,-.05);wr.position.set(.2,.04,-.05);wl.rotation.set(-.4,0,.3);wr.rotation.set(-.4,0,-.3);body.add(wl,wr);
+  const halo=glow('#9ef0ff',1.1,0,.05,0,g),core=glow('#ffffff',.4,0,.08,0,g);
+  g.scale.setScalar(1.6);g.position.set(1.2,1.6,-.4);scene.add(g);return{g,body,wl,wr,halo,core,x:1.2,cd:1,lv,sp:0,fl:0}}
+function pixieZap(p,e){const y=1.2*e.sz,x0=p.g.position.x,y0=p.g.position.y,z0=p.g.position.z;for(let i=1;i<=6;i++){const k=i/7;burst(x0+(e.x-x0)*k+(rnd()-.5)*.15,y0+(y-y0)*k+(rnd()-.5)*.15,z0+(e.z-z0)*k,'#bff6ff',1,30)}p.fl=.18}
 function pixieUpdate(dt){
   const p=G.px,a=G.a,lv=p.lv,tx=a.x+(a.x>2.5?-1.1:1.1),k=1-Math.exp(-6*dt);p.x+=(tx-p.x)*k;
   p.g.position.set(p.x,1.5+Math.sin(G.t*4)*.12,-.5+Math.cos(G.t*3)*.1);
+  const fw=Math.sin(G.t*38)*.7;p.wl.rotation.y=fw;p.wr.rotation.y=-fw;p.body.rotation.z=Math.sin(G.t*3)*.12;p.body.rotation.y=(tx-p.x)*.3;p.fl=Math.max(0,p.fl-dt);const gs=1.1+Math.sin(G.t*6)*.12+p.fl*3;p.halo.scale.set(gs,gs,1);p.core.scale.set(.4+p.fl*1.6,.4+p.fl*1.6,1);
+  p.sp-=dt;if(p.sp<=0){p.sp=.09;burst(p.g.position.x+(rnd()-.5)*.2,p.g.position.y-.1,p.g.position.z+(rnd()-.5)*.2,'#bff6ff',1,18)}
   p.cd-=dt;if(p.cd>0)return;
   let best=null;for(const e of G.en){if(e.dead||e.dying||e.ally||e.z<-6.2||(e.ty==='thrower'&&e.bear&&!e.bear[1].dead))continue;if(!best||e.z>best.z)best=e}
   if(!best){p.cd=.15;return}
   p.cd=1/(.6+.12*lv);const pd=Math.max(1,Math.round(dmg()*(.3+.08*lv))),sh=best.ty==='shield',net=sh?(best.shielding?1:2):Math.max(Math.ceil(pd*.25),pd-best.ar);
-  best.hp-=net;best.flash=.1;const y=1.2*best.sz;burst(best.x,y,best.z,'#9ef0ff',5,90);ring2(best.x,y,best.z,'#9ef0ff',12,.25);txt(best.x+(rnd()-.5)*.4,y+.3,best.z,''+net,'#9ef0ff');snd(980,.05,'sine',.02,1400);
+  best.hp-=net;best.flash=.1;const y=1.2*best.sz;pixieZap(p,best);burst(best.x,y,best.z,'#9ef0ff',5,90);ring2(best.x,y,best.z,'#9ef0ff',12,.25);txt(best.x+(rnd()-.5)*.4,y+.3,best.z,''+net,'#9ef0ff');snd(980,.05,'sine',.02,1400);
   if(best.hp<=0)kill(best,true)}
 function steer(r,dt){
   if(!tgValid(r)){
@@ -6732,7 +6745,7 @@ $('lgGo').onclick=()=>{const x=lgSel;if(!x||exDone(x))return;hide('ovLog');state
 $('lgBack').onclick=()=>{hide('ovLog');state='camp';CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
-['Beta 0.6.10',['A purple beta test chest stands at the south end of the camp. Walk up to it to fill your gold to the maximum.']],
+['Beta 0.6.10',['A purple beta test chest stands at the south end of the camp. Walk up to it to fill your gold to the maximum.','The pixie now has a body, flapping wings and a sparkle trail.']],
 ['Beta 0.6.9',['Update log added to the menu.']],
 ['Beta 0.6.8',['First-clear gold bonus for waves 1 to 6: 35, 45, 55, 65, 75, 85.']],
 ['Beta 0.6.7',['Alchemy is stronger: 20 / 35 / 50% double gold.','First-clear gold bonus added to waves.']],
