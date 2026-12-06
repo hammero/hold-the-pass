@@ -140,7 +140,7 @@ h2{font-size:30px}
   <button class="go alt" id="btnReset">Reset progress</button>
 </div></div>
 <div class="ov" id="ovBook"><div class="book">
-  <h2>The Book of Waves</h2><p class="bkSub">Turn to a page. Begin when you are ready.</p>
+  <h2>The Book of Waves</h2><div class="bkTabs"><button class="on">Chapter 1</button><button disabled>Chapter 2 · to be written</button></div>
   <div id="bkList"></div><p id="bkNote"></p>
   <button class="go" id="bkGo">Begin this wave</button>
   <button class="go alt" id="bkBack">Close the book</button>
@@ -160,7 +160,7 @@ h2{font-size:30px}
   <button class="go alt" id="btnSound">Effects: on</button>
   <button class="go alt" id="btnLow">Graphics: normal</button>
   <button class="go alt" id="btnRestart">Retreat to camp</button>
-  <p class="note" id="retNote">Retreating counts as a loss: the gold you carry is lost.</p>
+  <p class="note" id="retNote">Retreat, and the gold is lost.</p>
 </div></div>
 
 <div class="ov" id="ovEnd"><div class="card">
@@ -237,6 +237,7 @@ body.tut #toasts{top:186px}
 .book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:repeating-linear-gradient(0deg,#4a2c14 0 10px,#5a3719 10px 12px);opacity:.55;border-radius:6px 0 0 6px}
 .book::after{content:"";position:absolute;right:30px;top:-3px;width:16px;height:46px;background:linear-gradient(#a0221c,#7a1410);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 2px 3px rgba(0,0,0,.5)}
 .book h2{font-family:Cinzel,Georgia,serif;font-size:21px;letter-spacing:.06em;text-align:center;margin:2px 0 2px;color:#4a2a0c}
+.bkTabs{display:flex;gap:6px;margin:4px 0 6px}.bkTabs button{flex:1;padding:6px 4px;border:1px solid rgba(90,55,20,.55);border-bottom:0;border-radius:6px 6px 0 0;background:rgba(90,55,20,.12);color:#6b4a26;font:700 12px Cinzel,Georgia,serif;letter-spacing:.04em}.bkTabs button.on{background:rgba(255,248,225,.55);color:#4a2a0c}.bkTabs button:disabled{opacity:.5;font-style:italic}
 .book .bkSub{font:italic 600 13px Alegreya,Georgia,serif;text-align:center;margin:0 0 8px;color:#6b4a26;border-bottom:1px solid rgba(90,55,20,.4);padding-bottom:8px}
 #bkList{overflow-y:auto;flex:1;min-height:0;padding-right:2px}
 .bkEnt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 8px;margin:0;border:0;background:transparent;border-bottom:1px dotted rgba(90,55,20,.5);color:#3a2410;cursor:pointer;font-family:Alegreya,Georgia,serif;touch-action:manipulation}
@@ -247,6 +248,8 @@ body.tut #toasts{top:186px}
 .bkEnt.sel{background:rgba(160,40,28,.12);box-shadow:inset 3px 0 #a0221c}
 .bkEnt.lock{opacity:.42;cursor:default}
 .seal{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6463a,#8a1a14);box-shadow:0 1px 2px rgba(0,0,0,.5);display:grid;place-items:center;color:#f7d9c9;font-size:13px;font-weight:900}
+.coin{width:15px;height:15px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffeaa0,#dba41c 58%,#8a5d0a);box-shadow:0 0 0 1px #6b4a0e,0 1px 2px rgba(0,0,0,.4)}.coin.dull{background:radial-gradient(circle at 35% 30%,#d6cfbe,#a39d8c 58%,#6b6558);box-shadow:0 0 0 1px #5a5448;opacity:.65}
+.rib{width:12px;height:22px;background:linear-gradient(#a0221c,#7a1410);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
 .bkNew{font:800 10px Cinzel,Georgia,serif;color:#a0221c;border:1px solid #a0221c;border-radius:3px;padding:1px 4px;letter-spacing:.08em}
 #bkNote{font:italic 600 14px Alegreya,Georgia,serif;text-align:center;margin:8px 4px 6px;min-height:36px;color:#4a2a0c}
 .book .go{margin-top:6px}
@@ -5224,7 +5227,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=420,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=105,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.4';
+const VERSION='Beta 0.4.1';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -6030,17 +6033,17 @@ function end(why){
   let gl;if(G.tut)gl=['Gold','tutorial: none'];else{SV.runs++;SV.best=Math.max(SV.best,Math.floor(G.t));SV.kills=(SV.kills||0)+G.kills;SV.bestKills=Math.max(SV.bestKills||0,G.kills);
     SV.cl=SV.cl||{};const first=!SV.cl[G.lvl],bank=why==='win'||G.lvl===7;let pay=G.gold,note='';
     if(G.lvl===7){const C=3000;pay=Math.round(Math.min(G.gold,C)+Math.max(0,G.gold-C)*.25);if(G.gold>C)note=' (25% above 3,000)'}
-    else if(G.replay)note=' (replay)'
+    
     if(why==='win'){SV.cl[G.lvl]=(SV.cl[G.lvl]||0)+1;if(G.lvl===6)SV.wins++;const nx=Math.min(7,G.lvl+1);if(SV.lvl<nx){SV.lvl=nx;G.unlock=true}if(G.lvl===2&&!SV.sigrid){SV.sigrid=1;G.newShop=true}}
-    if(bank){const add=Math.max(0,Math.min(pay,CHESTMAX-SV.gold));if(add<pay)note+=' (chest full: '+CHESTMAX.toLocaleString('en-US')+' max)';SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+note]}else gl=['Gold lost',G.gold];save();applyOpen()}
-  if(why==='win'&&G.lvl<6)T[1]='Wave '+G.lvl+', '+WAVES[G.lvl-1]+', is broken.'+(G.unlock?' A new page opens in the Book of Waves.':'');
-  if(why==='win'&&G.lvl===6&&G.unlock)T[1]+=' Scouts say the barbarians keep coming: the endless wave is open.';
-  if(G.lvl===7)T[1]='The endless wave never ends: no warlord, just more barbarians.';
-  if(G.newShop)T[1]+=' New in camp: Sigrid the Healer & Builder has opened her tent.';
-  $('endT').textContent=T[0];$('endS').textContent=T[1]+(G.tut?'':why==='win'||G.lvl===7?' Your gold is safe in the camp chest.':' The gold you carried is lost.');
+    if(bank){const add=Math.max(0,Math.min(pay,CHESTMAX-SV.gold));if(add<pay)note+=' (chest full)';SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+note]}else gl=['Gold lost',G.gold];save();applyOpen()}
+  if(why==='win'&&G.lvl<6)T[1]=WAVES[G.lvl-1]+' is broken.'+(G.unlock?' A new page awaits.':'');
+  if(why==='win'&&G.lvl===6&&G.unlock)T[1]+=' But the barbarians keep coming.';
+  if(G.lvl===7)T[1]='The night goes on.';
+  if(G.newShop)T[1]+=' Sigrid has opened her tent.';
+  $('endT').textContent=T[0];$('endS').textContent=T[1]+(G.tut?'':why==='win'||G.lvl===7?' The gold is in the chest.':' The gold is lost.');
   $('endStats').innerHTML=[gl,['Time survived',fmt(G.t)],['Barbarians killed',G.kills],['Upgrades collected',G.got],...statRows()].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
   G.result=why;show('ovEnd')}
-function togglePause(){if(state==='play'){state='pause';$('pauseStats').innerHTML=[['Time',fmt(G.t)],['Gold carried',G.gold],...statRows(),['Kills',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('retNote').textContent=G.lvl===7?'In the endless wave you keep the gold you carry.':'Retreating counts as a loss: the gold you carry is lost.';show('ovPause')}else if(state==='pause'){state='play';hide('ovPause')}}
+function togglePause(){if(state==='play'){state='pause';$('pauseStats').innerHTML=[['Time',fmt(G.t)],['Gold carried',G.gold],...statRows(),['Kills',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('retNote').textContent=G.lvl===7?'The gold stays with you.':'Retreat, and the gold is lost.';show('ovPause')}else if(state==='pause'){state='play';hide('ovPause')}}
 $('btnStart').onclick=()=>{initAudio();hide('ovStart');fadeTo(()=>enterCamp())};
 $('btnTut').onclick=()=>{initAudio();hide('ovStart');newGame(true)};
 $('btnPause').onclick=togglePause;$('btnResume').onclick=togglePause;
@@ -6083,7 +6086,7 @@ const TENTS=[
    look:{robe:'#6b5a3a',apron:'#4a3322',beard:'#8a4a1e',hair:null,hat:'#3a2a1e',item:'ledger'},
    hi:['Inventory day. Shop\'s closed. Go bother Bram.','Potions are counted, ward stones are not. Come back later.','Knut\'s rule one: nothing leaves without a stamp. Rule two: see rule one.','The ledger is full of numbers. Most of them are mine.']}
 ];
-const say=t=>{let i=rint(t.length);if(t.length>1&&t._l===i)i=(i+1+rint(t.length-1))%t.length;t._l=i;return t[i]};
+const say=t=>{if(!t._b||!t._b.length){const b=t.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=rint(i+1);[b[i],b[j]]=[b[j],b[i]]}if(t._l!==undefined&&b.length>1&&b[b.length-1]===t._l){b.unshift(b.pop())}t._b=b}const i=t._b.pop();t._l=i;return t[i]};
 function applyOpen(){const h=TENTS.find(t=>t.id==='heal');if(h){h.open=!!(SV.sigrid||(SV.cl&&SV.cl[2]));if(h.open&&h.hiOpen)h.hi=h.hiOpen}}
 function tentGeo(t){
   const K=new Kit(),s=t.s;
@@ -6228,7 +6231,7 @@ function campUpdate(dt){
   let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<2.1)near=n}
   if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near)bubble(near,say(near.t.hi))}else CP.closed=null}
   if(near&&state==='camp'&&near.t.open&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;openShop(near)}}
-  if(CP.bub){CP.bub.t+=dt;if(CP.bub.t>4.2)CP.bub=null}
+  if(CP.bub){CP.bub.t+=dt;if(CP.bub.t>7.2)CP.bub=null}
   for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
   const tx=CP.x,tz=CP.z+11,ty=13;if(!CP.cam0){CC.position.set(tx,ty,tz);CP.cam0=true}CC.position.x+=(tx-CC.position.x)*Math.min(1,dt*4);CC.position.z+=(tz-CC.position.z)*Math.min(1,dt*4);CC.position.y=ty;CC.lookAt(CC.position.x,.6,CC.position.z-10.6);
@@ -6249,10 +6252,10 @@ function campDraw2d(){
     c2.font='700 14px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText(n.t.name,p.x,p.y);c2.fillStyle='#f3d27a';c2.fillText(n.t.name,p.x,p.y);
     c2.font='italic 600 12px Alegreya,Georgia,serif';c2.strokeText(n.t.title+(n.t.open?'':' · closed'),p.x,p.y+15);c2.fillStyle=n.t.open?'#e8dcc4':'#a89f8c';c2.fillText(n.t.title+(n.t.open?'':' · closed'),p.x,p.y+15)}
   c2.globalAlpha=1;
-  {const p=cscr(0,1.9,-29.9);if(!p.b){const bob=Math.sin(t*3)*4;c2.font='700 15px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';c2.fillText('To the pass',p.x,p.y+bob);const sub='The Book of Waves';c2.font='italic 600 12px Alegreya,Georgia,serif';c2.strokeText(sub,p.x,p.y+bob+15);c2.fillStyle='#e8dcc4';c2.fillText(sub,p.x,p.y+bob+15);c2.fillStyle='#ffd77a';
+  {const p=cscr(0,1.9,-29.9);if(!p.b){const bob=Math.sin(t*3)*4;c2.font='700 15px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';c2.fillText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';
     c2.beginPath();c2.moveTo(p.x-8,p.y-16+bob);c2.lineTo(p.x+8,p.y-16+bob);c2.lineTo(p.x,p.y-27+bob);c2.closePath();c2.fill()}}
   villageDraw2d(t);
-  if(CP.bub){const b=CP.bub,n=b.n,p=cscr(n.x,n.h||2.65,n.z);if(!p.b){const a=Math.min(1,b.t*5,(4.2-b.t)*2.5);c2.globalAlpha=clamp(a,0,1);c2.font='600 14px Alegreya,Georgia,serif';
+  if(CP.bub){const b=CP.bub,n=b.n,p=cscr(n.x,n.h||2.65,n.z);if(!p.b){const a=Math.min(1,b.t*5,(7.2-b.t)*2.5);c2.globalAlpha=clamp(a,0,1);c2.font='600 14px Alegreya,Georgia,serif';
     const lines=wrapTxt(b.txt,Math.min(230,W*.6)),w=Math.max(...lines.map(l=>c2.measureText(l).width))+22,h=lines.length*18+14,x=clamp(p.x,w/2+6,W-w/2-6),y=p.y-h-10;
     c2.fillStyle='rgba(250,241,220,.96)';c2.strokeStyle='#5a3b16';c2.lineWidth=2;c2.beginPath();c2.roundRect?c2.roundRect(x-w/2,y,w,h,10):c2.rect(x-w/2,y,w,h);c2.fill();c2.stroke();
     c2.beginPath();c2.moveTo(p.x-7,y+h-1);c2.lineTo(p.x+7,y+h-1);c2.lineTo(p.x,y+h+9);c2.closePath();c2.fill();c2.fillStyle='#2a1a0c';lines.forEach((l,i)=>c2.fillText(l,x,y+21+i*18));c2.globalAlpha=1}}
@@ -6358,9 +6361,10 @@ function buildVillage(K,KF){
     scout:['Message for the archer! …I forgot the message. It was important.','Fast legs, slow brain. Please hold.','The barbarians are coming. Again. I told the guards and they said, "Again?"','I run the wall every hour. The wall is still there.','No time to talk! Okay, a little time.'],
     water:['Water for the kitchen. Don\'t splash me.','The well is always cold. The cook is always angry.','I carry water so you can carry arrows. Fair deal.','If you want a drink, ask nicely. Then ask again.'],
     old:['In my day, barbarians knew their place. Now they run at you.','I\'ve seen forty winters. Every one colder than the last.','A tip from an old man: patience beats arrows. But arrows are faster.','Back then we had one arrow, and we shared it.','Mind the young ones. They\'re faster than they look.']};
+  lines.guardA=lines.guard.filter((_,i)=>i%2===0);lines.guardB=lines.guard.filter((_,i)=>i%2===1);
   const ring=(cx,cz,r,n,off)=>Array.from({length:n},(_,i)=>{const a=(i+off)/n*PI*2;return[cx+Math.cos(a)*r,cz+Math.sin(a)*r,0]});
-  [{o:{...SOL,beard:'#6b4a2e',item:'spear'},x:2.9,z:-21.6,ang:-H2-.2,act:'idle',lines:lines.guard},
-   {o:{...SOL,beard:null,item:'spear'},x:-2.9,z:-21.6,ang:H2+.2,act:'idle',lines:lines.guard},
+  [{o:{...SOL,beard:'#6b4a2e',item:'spear'},x:2.9,z:-21.6,ang:-H2-.2,act:'idle',lines:lines.guardA},
+   {o:{...SOL,beard:null,item:'spear'},x:-2.9,z:-21.6,ang:H2+.2,act:'idle',lines:lines.guardB},
    {o:{...SOL,beard:'#3a2a1e',item:'spear'},x:-12,z:-17,mode:'walk',wps:[[-12,-17,1.5],[12,-17,1.5],[12,-13.5,0],[-9,-13.5,0]],spd:1.3,lines:lines.patrol},
    {o:{...SOL,beard:null,item:'spear'},x:-6,z:-21.8,y:3.42,ang:0,act:'look'},
    {o:{...SOL,beard:null,item:'bowS'},x:-11.6,z:-5.4,ang:PI,act:'shoot',lines:lines.archer},
@@ -6432,7 +6436,7 @@ function villageUpdate(dt,t){
   // villagers
   for(const v of VNPC){let mv=false;v.cool-=dt;
     const dA=Math.hypot(CP.x-v.x,CP.z-v.z);
-    if(v.lines&&state==='camp'&&dA<1.8&&v.cool<=0&&!v.y){bubble(v,say(v.lines));v.talkT=2.8;v.cool=9}
+    if(v.lines&&state==='camp'&&dA<1.8&&v.cool<=0&&!v.y&&!CP.bub){bubble(v,say(v.lines));v.talkT=5.6;v.cool=12}
     if(v.talkT>0){v.talkT-=dt;if(!v.sit){const ta=Math.atan2(CP.x-v.x,CP.z-v.z);let d=ta-v.ang;d=Math.atan2(Math.sin(d),Math.cos(d));v.ang+=d*Math.min(1,dt*8)}}
     else if(v.mode==='walk'){if(v.wait>0)v.wait-=dt;else{const w=v.wps[v.wi],dx=w[0]-v.x,dz=w[1]-v.z,d=Math.hypot(dx,dz);
       if(d<.15){v.wi=(v.wi+1)%v.wps.length;v.wait=w[2]||0}else{const s=Math.min(d,v.spd*dt);v.x+=dx/d*s;v.z+=dz/d*s;v.walk+=s*4.2;mv=true;pushOut(v);const ta=Math.atan2(dx,dz);let da=ta-v.ang;da=Math.atan2(Math.sin(da),Math.cos(da));v.ang+=da*Math.min(1,dt*8)}}}
@@ -6504,7 +6508,7 @@ function renderShop(){
   const n=shopNpc,rows=shopRowsData();$('shopT').textContent=n.t.name+' the '+n.t.title;$('shopGold').textContent=SV.gold.toLocaleString('en-US');
   $('shopRows').innerHTML=rows.map(r=>`<div class="srow" style="--c:${r.c}"><div class="sic">${gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.big?'<em>BIG STEP</em>':''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max?'':` → <span class="nx">${r.nxt}</span>`}</div><div class="pips">${pips(r.lv,r.mx)}</div></div>
       <button class="buy" data-k="${r.id}" ${r.max||SV.gold<r.pr?'disabled':''}>${r.max?'MAX':`<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/></svg>${r.pr.toLocaleString('en-US')}`}</button></div>`).join('');
-  $('shopNote').textContent=rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Win a battle to bring gold home. In the endless wave you keep what you earn.':'Upgrades are permanent: every battle starts with them.'}
+  $('shopNote').textContent=rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
 $('shopRows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
   if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;SV.heal[k]++}
   else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;SV.bow[k]++}
@@ -6516,9 +6520,9 @@ const ROM=['I','II','III','IV','V','VI','\u221E'];
 function waveMeta(w){const L=LT[w],ch=CHL[w].length;if(w===7)return 'No end, no boss. Gold kept when you fall';return (L>=120?(L/60)+' minutes':'1 minute')+' \u00b7 '+ch+(ch===1?' chief':' chiefs')+(w===6?' \u00b7 the Warlord':'')}
 function renderBook(){
   const open=SV.lvl;$('bkList').innerHTML=WAVES.map((n,i)=>{const w=i+1,lock=w>open,done=!!(SV.cl&&SV.cl[w]),isNew=!lock&&!done&&w===open&&w<=6;
-    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)}</span></div><div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<span class="bkNew">NEW</span>':''}</div></button>`}).join('');
+    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
   const w=bkSel,done=!!(SV.cl&&SV.cl[w]);
-  $('bkNote').textContent=w===7?'Full gold up to 3,000 per run, then a quarter. You keep it even if you fall. The chest holds 3,000 in all.':done?'Already cleared: a replay pays less gold per kill (chief 5, Warlord 35).':'First clear: you keep all the gold you win.';
+  $('bkNote').textContent=w===7?'No last page. You keep what you carry out.':done?'Well thumbed. The spoils are picked over.':'The ink is still wet.';
   $('bkGo').textContent=w===7?'Begin the endless wave':'Begin wave '+ROM[w-1]}
 function openBook(){if(state!=='camp')return;state='book';CP.joy=null;if(!bkSel||bkSel>SV.lvl)bkSel=Math.min(7,SV.lvl);renderBook();show('ovBook');snd(330,.2,'triangle',.05,440)}
 $('bkList').addEventListener('click',e=>{const b=e.target.closest('.bkEnt');if(!b||b.classList.contains('lock'))return;bkSel=+b.dataset.w;renderBook();snd(520,.06,'sine',.04)});
