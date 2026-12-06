@@ -5277,7 +5277,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.5';
+const VERSION='Beta 0.6.8';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5312,7 +5312,8 @@ const LTG=()=>G.ex?EXP[G.ex-1].len:LT[G.lvl];
 const WHP={1:1,2:1.1,3:1.3,4:1.6,5:2,6:2.6};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
-const pdur=lv=>10+2*(lv-1),pcd=lv=>30-3*(lv-1);
+const ALCH=[0,.2,.35,.5],WBON=[0,35,45,55,65,75,85];
+const pdur=lv=>10+2*(lv-1),pcd=lv=>{const c=30-3*(lv-1);return SV.sham&&SV.sham.bliss?Math.min(15,c):c};
 const POW=[
   {id:'volley',name:'Volley',c:'#2bb3a3',d:'3 arrows side by side: your lane and both neighbours. Hits the warlord up to 3 times',i:'M6 21V7M12 21V4M18 21V7M3 10l3-3 3 3M9 7l3-3 3 3M15 10l3-3 3 3'},
   {id:'pierce',name:'Piercing arrows',c:'#7c8aa0',d:'Each arrow goes through up to 3 barbarians',i:'M2 12h18M16 8l4 4-4 4M13 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0'},
@@ -5809,10 +5810,10 @@ function snd(f,d,type,v,f2){if(!AC||muted)return;try{const t=AC.currentTime,o=AC
 
 /* ---------- save: progress kept on this device ---------- */
 const SAVE_KEY='htp_save_v1';
-let SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sigrid:0,cl:{},bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,kills:0,bestKills:0,totalGold:0};
-try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(r){SV=Object.assign(SV,r,{bow:Object.assign({dmg:0,spd:0,crit:0},r.bow||{}),heal:Object.assign({camp:0,heart:0,ally:0},r.heal||{})});if(!SV.v3){SV.v3=1;SV.v2=1;SV.lvl=1;SV.l2wins=SV.l2wins||0}if(!SV.v4){SV.v4=1;SV.lvl=({1:1,2:2,3:6,4:7})[SV.lvl]||1;SV.cl=SV.cl||{};for(let w=1;w<SV.lvl&&w<=6;w++)SV.cl[w]=SV.cl[w]||1;if(SV.cl[2])SV.sigrid=1}}}catch(e){}
+let SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sham:{pix:0,bliss:0,alch:0},sigrid:0,cl:{},bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,kills:0,bestKills:0,totalGold:0};
+try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(r){SV=Object.assign(SV,r,{bow:Object.assign({dmg:0,spd:0,crit:0},r.bow||{}),heal:Object.assign({camp:0,heart:0,ally:0},r.heal||{}),sham:Object.assign({pix:0,bliss:0,alch:0},r.sham||{})});if(!SV.v3){SV.v3=1;SV.v2=1;SV.lvl=1;SV.l2wins=SV.l2wins||0}if(!SV.v4){SV.v4=1;SV.lvl=({1:1,2:2,3:6,4:7})[SV.lvl]||1;SV.cl=SV.cl||{};for(let w=1;w<SV.lvl&&w<=6;w++)SV.cl[w]=SV.cl[w]||1;if(SV.cl[2])SV.sigrid=1}}}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
-function resetSave(){SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sigrid:0,cl:{},v4:1,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,l2wins:0,kills:0,bestKills:0,totalGold:0,v2:1,v3:1};LOWQ=false;try{for(const k of ['htp_save_v1','htp_tut','htp_low'])localStorage.removeItem(k)}catch(e){}save()}
+function resetSave(){SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sham:{pix:0,bliss:0,alch:0},sigrid:0,cl:{},v4:1,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,l2wins:0,kills:0,bestKills:0,totalGold:0,v2:1,v3:1};LOWQ=false;try{for(const k of ['htp_save_v1','htp_tut','htp_low'])localStorage.removeItem(k)}catch(e){}save()}
 
 /* save code: copy it out, paste it back in */
 function codeHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
@@ -5837,12 +5838,12 @@ const rate=()=>baseRate()*(G.exi&&G.exi.sg===1?3:1);
 const crit=()=>.05+G.bow.crit+.005*G.n.crit;
 const cmul=()=>2;
 function rmE(e){scene.remove(e.m.g);if(e.m.mat)e.m.mat.dispose();const k=e.m.k;if(k){k.mixer.stopAllAction();k.mixer.uncacheRoot(k.root);k.root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose()})}}
-function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.ar)scene.remove(a.m);for(const x of G.axes)scene.remove(x.m);for(const b of G.boom||[])scene.remove(b.s);for(const b of G.bombs||[])scene.remove(b.g)}
+function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.ar)scene.remove(a.m);for(const x of G.axes)scene.remove(x.m);for(const b of G.boom||[])scene.remove(b.s);for(const b of G.bombs||[])scene.remove(b.g);if(G.px){scene.remove(G.px.g);G.px=null}}
 function newGame(tut,lvl,ex){
   clearMeshes();LX0=ex?2:3.5;XM=ex?2.9:4.45;setTheme(!!ex);
   const hl=SV.heal||{};const rpl=!tut&&lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]);G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
   G.ex=ex||0;if(G.ex){G.replay=false;G.cmax=G.camp=10}
-  hudK='';powK='';$('pows').innerHTML='';
+  hudK='';powK='';if(!tut&&!ex&&SV.sham&&SV.sham.pix){const g=new THREE.Group();g.add(glow('#9ef0ff',.9,0,0,0,g));g.add(glow('#ffffff',.35,0,0,0,g));g.position.set(1.2,1.6,-.4);scene.add(g);G.px={g,x:1.2,cd:1,lv:SV.sham.pix}}$('pows').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
   state='intro';if(G.ex)banner('Expedition '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
@@ -5892,8 +5893,8 @@ function flashPill(id){const el=$(id);el.classList.remove('hit');void el.offsetW
 
 let EID=0;
 function mkE(ty,lane,o={}){
-  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.ex?.85:1)*(1+.2*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
-  const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ally'?0:Math.floor(G.t/80)),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
+  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
+  const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ally'?0:Math.floor(G.t/70)+(G.tut||G.ex?0:Math.min(2,Math.floor(((G.lvl||1)-1)/2)))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
   e.ally=ty==='ally';e.role=o.role||null;e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
 const LF=()=>G.lvl>=7?1:clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
@@ -5952,7 +5953,7 @@ function kill(e,rew){
   if(e.ty==='bomb')dropBomb(e);
   if(e.ally){burst(e.x,1,e.z,SP[e.role].c,10,110);toast(e.role==='build'?'You shot the builder':'You shot the healer','#ff8a5a');snd(140,.3,'triangle',.06,70);return}
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
-  if(!rew)return;G.kills++;{const c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c,'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
+  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
   if(e.sp){const s=SP[e.sp];if(s.ap()){G.got++;ring2(e.x,1.2*e.sz,e.z,s.c,60,.55);txt(e.x,2.2*e.sz,e.z,s.txt,s.c,1);toast(s.txt,s.c);snd(880,.14,'sine',.06,1320)}else{txt(e.x,2.2*e.sz,e.z,e.sp==='build'?'Camp already full':'Already full HP',s.c,1)}}
   if(e.gift){setTimeout(openGift,400)}else if(e.ty==='chief')setTimeout(()=>{if(!openPick()){G.gold+=12;toast('+12 gold: your inspirations are at their best','#f5b324')}},400);
   if(e.ty==='boss'){G.shake=.6;G.bossDead=true;banner('Warlord down!','Finish off the rest of them')}}
@@ -5975,6 +5976,7 @@ function update(dt){
   if(keys.l)a.tx-=9*dt;if(keys.r)a.tx+=9*dt;a.tx=clamp(a.tx,-XM,XM);
   const mv=clamp(a.tx-a.x,-22*dt,22*dt);a.x+=mv;a.walk+=Math.abs(mv)*5;a.inv=Math.max(0,a.inv-dt);
   a.cd-=dt;if(a.cd<=0){a.cd+=1/rate();shoot()}
+  if(G.px)pixieUpdate(dt);
   for(const e of G.en){
     if(e.dying){e.dying-=dt;if(e.m.mat)e.m.mat.emissive.setScalar(0);e.m.g.position.x=e.x;e.m.g.position.z=e.z;e.m.g.position.y=e.dying<.3?-(.3-Math.max(0,e.dying))*1.6:0;if(e.dying<=0){rmE(e);e.gone=true}continue}
     e.flash-=dt;
@@ -6024,16 +6026,25 @@ function update(dt){
   if(G.hp<=0)return end('archer');if(G.camp<=0)return end('camp');
 }
 function tgValid(r){const t=r.tg;return t&&!t.dead&&t.z<r.z-.1&&!r.hit.has(t.id+':'+(t.ty==='boss'?r.tb:0))}
+function pixieUpdate(dt){
+  const p=G.px,a=G.a,lv=p.lv,tx=a.x+(a.x>2.5?-1.1:1.1),k=1-Math.exp(-6*dt);p.x+=(tx-p.x)*k;
+  p.g.position.set(p.x,1.5+Math.sin(G.t*4)*.12,-.5+Math.cos(G.t*3)*.1);
+  p.cd-=dt;if(p.cd>0)return;
+  let best=null;for(const e of G.en){if(e.dead||e.dying||e.ally||e.z<-6.2||(e.ty==='thrower'&&e.bear&&!e.bear[1].dead))continue;if(!best||e.z>best.z)best=e}
+  if(!best){p.cd=.15;return}
+  p.cd=1/(.6+.12*lv);const pd=Math.max(1,Math.round(dmg()*(.3+.08*lv))),sh=best.ty==='shield',net=sh?(best.shielding?1:2):Math.max(Math.ceil(pd*.25),pd-best.ar);
+  best.hp-=net;best.flash=.1;const y=1.2*best.sz;burst(best.x,y,best.z,'#9ef0ff',5,90);ring2(best.x,y,best.z,'#9ef0ff',12,.25);txt(best.x+(rnd()-.5)*.4,y+.3,best.z,''+net,'#9ef0ff');snd(980,.05,'sine',.02,1400);
+  if(best.hp<=0)kill(best,true)}
 function steer(r,dt){
   if(!tgValid(r)){
     r.tg=null;let best=null,bs=1e9,bo=0;
-    for(const e of G.en){if(e.dead||e.ally||e.z>r.z-.4||e.z<SPAWNZ-3)continue;if(Math.abs(e.x-r.x)>(r.z-e.z)*.7+1.3)continue;if(e.ty==='thrower'&&!r.pc&&!e.bear[1].dead)continue;
+    for(const e of G.en){if(e.dead||e.ally||e.z>r.z+.5||e.z<SPAWNZ-3)continue;if(Math.abs(e.x-r.x)>Math.max(0,r.z-e.z)*.7+1.9)continue;if(e.ty==='thrower'&&!r.pc&&!e.bear[1].dead)continue;
       const bsx=e.ty==='boss';
       for(const o of(bsx?BOSSOFF:ZERO)){if(r.hit.has(e.id+':'+o))continue;
-        const sc=Math.abs(e.x+o-r.x)*.7+(r.z-e.z)*.9+(bsx?0:e.pend*1.6)-(e.sp?.5:0);if(sc<bs){bs=sc;best=e;bo=o}}}
+        const sc=Math.abs(e.x+o-r.x)*.7+Math.max(0,r.z-e.z)*.9+(bsx?0:e.pend*1.6)-(e.sp?.5:0);if(sc<bs){bs=sc;best=e;bo=o}}}
     if(best){r.tg=best;r.tb=bo}}
   const t=r.tg;
-  if(t){const tx=t.x+(t.ty==='boss'?r.tb:0);r.vx=clamp((tx-r.x)*6,-14,14)}else r.vx*=.9;
+  if(t){const tx=t.x+(t.ty==='boss'?r.tb:0);const dz=Math.max(.05,r.z-t.z),lim=dz<3?14+(3-dz)*18:14;r.vx=clamp(dz<3?(tx-r.x)*AV/dz*.9:(tx-r.x)*6,-lim,lim)}else r.vx*=.9;
   r.x=clamp(r.x+r.vx*dt,-5.3,5.3)}
 function bossSummon(e,ph){const n=[4,6,8][ph],fl=freeLanes();for(let i=0;i<n;i++)mkE(i===n-1?'runner':(ph===2&&i%4===3?'brute':'grunt'),fl[rint(fl.length)],{dz:rnd()*4})}
 function bossAI(e,dt){
@@ -6147,6 +6158,7 @@ function end(why){
   state='over';const T={win:['The pass holds!','The warlord is dead and the camp is safe.'],camp:['The camp has fallen','Too many barbarians reached the river. Blocking one with your body is sometimes worth the HP.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
   let gl;if(G.tut)gl=['Gold','tutorial: none'];else{SV.runs++;SV.best=Math.max(SV.best,Math.floor(G.t));SV.kills=(SV.kills||0)+G.kills;SV.bestKills=Math.max(SV.bestKills||0,G.kills);
     SV.cl=SV.cl||{};const first=!SV.cl[G.lvl],bank=why==='win'||G.lvl===7;let pay=G.gold,note='';
+    if(why==='win'&&first&&G.lvl<=6){pay+=WBON[G.lvl];note=' (incl. '+WBON[G.lvl]+' first-clear reward)'}
     if(G.lvl===7){const C=3000;pay=Math.round(Math.min(G.gold,C)+Math.max(0,G.gold-C)*.25);if(G.gold>C)note=' (25% above 3,000)'}
     
     if(why==='win'){SV.cl[G.lvl]=(SV.cl[G.lvl]||0)+1;if(G.lvl===6)SV.wins++;const nx=Math.min(7,G.lvl+1);if(SV.lvl<nx){SV.lvl=nx;G.unlock=true}if(G.lvl===2&&!SV.sigrid){SV.sigrid=1;G.newShop=true}}
@@ -6190,19 +6202,21 @@ const TENTS=[
    win:['Back alive? Huh. Spend it before your luck runs out.','Not dead? Must have been my bow.','You\'re walking. That\'s a good sign. Gold?','The pass held. My bow gets the credit, obviously.'],
    lose:['Lost it all out there, did you? My prices haven\'t changed.','No gold, no bow. That\'s how this works.','Chin up. It builds character. Mine is excellent.','Fell again? Try shooting them before they arrive.'],
    buy:['Pleasure doing business. Mostly.','Don\'t break it.','Finally, someone with taste.','That\'ll hurt them. And my competitors.','Sharper, faster, and no refunds.']},
-  {id:'heal',kk:{m:'Rogue',show:[],tint:'#cdeecb'},x:7,z:-3.6,s:1.4,c:'#e9e2d0',band:'#2f8a4f',name:'Sigrid',title:'Healer & Builder',open:false,
+  {id:'heal',kk:{m:'Rogue',show:[],tint:'#cdeecb'},x:7,z:-3.6,s:1.4,c:'#e9e2d0',band:'#2f8a4f',name:'Sigrid',title:'Supplier',open:false,
    look:{robe:'#2f8a4f',apron:'#e9e2d0',beard:null,hair:'#c9a46a',hood:'#f1ece0',item:'hammer'},
    hi:['Bandages aren\'t unpacked yet. Try not to bleed until then.','Come back later. And bring your own splinters.','Not open yet. Come back when the second wave is broken.','My tent is closed. My opinions are not.'],
-   hiOpen:['Come in, come in! Everything here is clean. Mostly.','Hold still. This will only hurt a lot.','Walls, hearts, helping hands. I fix all of it.','Builders wear blue, healers wear green. Let them walk through.','If an ally reaches the camp, I get a free bandage. So, don\'t shoot them.'],buy:['Good as new. Better, actually.','A fine investment. Please do not get hit.','Sturdy! Like me, but cheaper.','Strong walls, strong hearts. Mostly walls.','Done! Now go make a mess for me to clean.']},
+   hiOpen:['Come in, come in! Everything here is clean. Mostly.','Walls and warm meals. Everything an archer needs to live.','A fed archer is a living archer. Sit, sit.','Stone for the palisade, stew for the hero.','I supply. You survive. We both profit.'],buy:['Good as new. Better, actually.','A fine investment. Please do not get hit.','Sturdy! Like me, but cheaper.','Strong walls, strong hearts. Mostly walls.','Done! Now go make a mess for me to clean.']},
   {id:'sham',kk:{m:'Mage',show:['Mage_Hat','2H_Staff']},x:-6.6,z:5.8,s:1.35,c:'#5a3f6b',band:'#c9a03a',name:'Old Ulla',title:'Shaman',open:false,
    look:{robe:'#4a2f5b',apron:'#2b1f33',beard:null,hair:'#d9d4c8',hood:'#3a2547',item:'staff'},
-   hi:['The spirits are still on their way, child. They walk slowly.','I foresee… that I am closed. Come back later.','The bones say wait. The bones say it a lot.','Shaman hours: after the stars, before the soup.']},
+   hi:['The spirits are still on their way, child. They walk slowly.','I foresee… that the roads beyond the east gate will teach you something. Four of them, I think.','The bones say wait. They also say: walk the roads, child.','Shaman hours: after the stars, before the soup. And after four roads.','Something small and bright is waiting out on the roads. It will come to me, when you have walked far enough.'],
+   hiOpen:['Ah, you walked the roads. The spirits noticed.','Come, child. The little ones have been asking for you.','Nothing here is free. The spirits have rent too.','Bright things, old things, golden things. Take your pick.'],buy:['The spirits are pleased. Quietly.','A wise bargain, child.','It is done. Do not ask how.','The bones agreed. For once.','Go, and let it follow you.']},
   {id:'qm',kk:{m:'Knight',show:['Knight_Cape'],tint:'#e6d8bc',extra:[['Barbarian','Mug','handslotr']]},x:6.6,z:5.8,s:1.5,c:'#8a6a45',band:'#8f1d1d',name:'Knut',title:'Quartermaster',open:false,
    look:{robe:'#6b5a3a',apron:'#4a3322',beard:'#8a4a1e',hair:null,hat:'#3a2a1e',item:'ledger'},
    hi:['Inventory day. Shop\'s closed. Go bother Bram.','Potions are counted, ward stones are not. Come back later.','Knut\'s rule one: nothing leaves without a stamp. Rule two: see rule one.','The ledger is full of numbers. Most of them are mine.']}
 ];
 const say=t=>{if(!t._b||!t._b.length){const b=t.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=rint(i+1);[b[i],b[j]]=[b[j],b[i]]}if(t._l!==undefined&&b.length>1&&b[b.length-1]===t._l){b.unshift(b.pop())}t._b=b}const i=t._b.pop();t._l=i;return t[i]};
-function applyOpen(){const h=TENTS.find(t=>t.id==='heal');if(h){h.open=!!(SV.sigrid||(SV.cl&&SV.cl[2]));if(h.open&&h.hiOpen)h.hi=h.hiOpen}}
+function applyOpen(){const h=TENTS.find(t=>t.id==='heal');if(h){h.open=!!(SV.sigrid||(SV.cl&&SV.cl[2]));if(h.open&&h.hiOpen)h.hi=h.hiOpen}
+  const u=TENTS.find(t=>t.id==='sham');if(u){u.open=Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length>=4;if(u.open&&u.hiOpen)u.hi=u.hiOpen}}
 function tentGeo(t){
   const K=new Kit(),s=t.s;
   K.add(CONE,t.c,1.1*s,1.7*s,1.1*s,0,.85*s,0).add(BAND,t.band,1.1*s,s*1.06,1.1*s,0,.48*s,0).add(BAND2,'#e0b84a',1.1*s,s*1.06,1.1*s,0,1.05*s,0)
@@ -6387,8 +6401,9 @@ ov.addEventListener('pointermove',e=>{const j=CP.joy;if(!j||e.pointerId!==j.id)r
 const endJoy=e=>{if(CP.joy&&e.pointerId===CP.joy.id)CP.joy=null};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 $('btnCampMenu').onclick=()=>{if(state!=='camp')return;CP.boardClosed=true;state='cmenu';CP.joy=null;$('cmStats').innerHTML=[['Gold in chest',SV.gold.toLocaleString('en-US')],['Battles fought',SV.runs],['Warlords slain',SV.wins],['Longest survival',fmt(SV.best)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('btnReset').textContent='Reset progress';$('btnReset').dataset.k='';show('ovCampMenu')};
 $('btnCmHero').onclick=()=>{hide('ovCampMenu');const h=SV.heal||{},d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bow.spd),c=.05+bowVal('crit',SV.bow.crit),done=Object.keys(SV.ex||{}).length;
-  $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Ally health','+'+25*(h.ally||0)+'%'],['Roads walked',done+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
-  $('heroPow').innerHTML=SV.critThru?'<div class="hp1"><b>Needle Point</b>A critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.</div>':'<div class="hp1 lk"><b>Unknown</b>Something waits at the end of the roads.</div>';show('ovHero')};
+  $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Roads walked',done+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+  const sm=SV.sham||{},hp=[];if(sm.pix)hp.push(['Pixie','Level '+sm.pix+'. Zaps barbarians near the camp.']);if(sm.bliss)hp.push(['Inspirational bliss','Inspirations recharge in 15 s or less.']);if(sm.alch)hp.push(['Alchemy',Math.round(ALCH[sm.alch]*100)+'% of kills pay double gold.']);
+  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+(SV.critThru?'<div class="hp1"><b>Needle Point</b>A critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.</div>':'<div class="hp1 lk"><b>Unknown</b>Something waits at the end of the roads.</div>');show('ovHero')};
 $('btnHeroClose').onclick=()=>{hide('ovHero');show('ovCampMenu')};
 $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
@@ -6647,19 +6662,25 @@ function closeShop(){hide('ovShop');state='camp';shopNpc=null}
 function pips(lv,mx=BOWMAX){let h='';for(let i=1;i<=mx;i++)h+=`<i class="${i<=lv?'on':''}${i%5===0?' big':''}"></i>`;return h}
 const HEAL={
   camp:{name:'Sturdier palisade',stat:'Camp health',max:5,base:100,c:'#3b82f6',ic:'build',show:v=>String(CAMPMAX+2*v),desc:'More camp HP at the start of every battle.'},
-  heart:{name:'Warm meals',stat:'Archer hearts',max:2,base:240,c:'#22c55e',ic:'medic',show:v=>String(HPMAX+v),desc:'An extra heart for the archer.'},
-  ally:{name:'Better tools',stat:'Ally health',max:5,base:90,c:'#f59e0b',ic:'spd',show:v=>'+'+25*v+'%',desc:'Builders and healers take more hits on the way.'}};
+  heart:{name:'Warm meals',stat:'Archer hearts',max:2,base:240,c:'#22c55e',ic:'medic',show:v=>String(HPMAX+v),desc:'An extra heart for the archer.'}};
+const SHAM={
+  pix:{name:'Pixie',stat:'Pixie bolt',max:3,base:420,c:'#7be0e8',ic:'spd',show:v=>v?['','Weak','Steady','Keen'][v]:'None',desc:'A small pixie follows you and zaps barbarians that get near the camp. Slow, gentle, and it grows with your strength.'},
+  bliss:{name:'Inspirational bliss',stat:'Inspiration recharge',max:1,base:900,c:'#f5b324',ic:'crit',show:v=>v?'15 s at most':'30 s',desc:'Every inspiration recharges in 15 seconds or less.'},
+  alch:{name:'Alchemy',stat:'Gold doubled',max:3,base:520,c:'#b58cf0',ic:'dmg',show:v=>Math.round(ALCH[v]*100)+'%',desc:'Some kills turn to double gold.'}};
+const shamPrice=(k,lv)=>Math.round(SHAM[k].base*Math.pow(1.7,lv)/10)*10;
 const healPrice=(k,lv)=>Math.round(HEAL[k].base*Math.pow(1.45,lv)/10)*10;
 function shopRowsData(){
   if(shopNpc&&shopNpc.t.id==='heal')return Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
+  if(shopNpc&&shopNpc.t.id==='sham')return Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   return Object.keys(BOW).map(k=>{const b=BOW[k],lv=SV.bow[k],max=lv>=BOWMAX;return{id:'bow:'+k,name:b.name,stat:b.stat,c:b.c,ic:k==='dmg'?'dmg':k==='spd'?'spd':'crit',lv,mx:BOWMAX,max,pr:max?0:bowPrice(k,lv),cur:b.show(bowVal(k,lv)),nxt:max?'':b.show(bowVal(k,lv+1)),big:!max&&(lv+1)%5===0}})}
 function renderShop(){
   const n=shopNpc,rows=shopRowsData();$('shopT').textContent=n.t.name+' the '+n.t.title;$('shopGold').textContent=SV.gold.toLocaleString('en-US');
-  $('shopRows').innerHTML=rows.map(r=>`<div class="srow" style="--c:${r.c}"><div class="sic">${gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.big?'<em>BIG STEP</em>':''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max?'':` → <span class="nx">${r.nxt}</span>`}</div><div class="pips">${pips(r.lv,r.mx)}</div></div>
+  $('shopRows').innerHTML=rows.map(r=>`<div class="srow" style="--c:${r.c}"><div class="sic">${gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.d?`<div class="sst" style="font-size:12px;opacity:.8;font-style:italic">${r.d}</div>`:''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max?'':` → <span class="nx">${r.nxt}</span>`}</div><div class="pips">${pips(r.lv,r.mx)}</div></div>
       <button class="buy" data-k="${r.id}" ${r.max||SV.gold<r.pr?'disabled':''}>${r.max?'MAX':`<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/></svg>${r.pr.toLocaleString('en-US')}`}</button></div>`).join('');
   $('shopNote').textContent=rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
 $('shopRows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
   if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;SV.heal[k]++}
+  else if(sh==='sham'){const lv=SV.sham[k],pr=shamPrice(k,lv);if(lv>=SHAM[k].max||SV.gold<pr)return;SV.gold-=pr;SV.sham[k]++}
   else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;SV.bow[k]++}
   save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);bubble(shopNpc,say(shopNpc.t.buy))});
 $('btnShopClose').onclick=closeShop;
@@ -6669,11 +6690,11 @@ const ROM=['I','II','III','IV','V','VI','\u221E'];
 function waveMeta(w){const L=LT[w],ch=CHL[w].length;if(w===7)return 'No end, no boss. Gold kept when you fall';return (L>=120?(L/60)+' minutes':'1 minute')+' \u00b7 '+ch+(ch===1?' chief':' chiefs')+(w===6?' \u00b7 the Warlord':'')}
 function renderBook(){
   const open=SV.lvl;$('bkList').innerHTML=WAVES.map((n,i)=>{const w=i+1,lock=w>open,done=!!(SV.cl&&SV.cl[w]),isNew=!lock&&!done&&w===open&&w<=6;
-    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
+    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)+(done&&w<7?' \u00b7 pays less':'')}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
   const w=bkSel,done=!!(SV.cl&&SV.cl[w]);
-  $('bkNote').textContent=w===7?'No last page. You keep what you carry out.':done?'Well thumbed. The spoils are picked over.':'The ink is still wet.';
+  $('bkNote').textContent=w===7?'No last page. You keep what you carry out.':done?'Well thumbed. Replaying a cleared wave pays less gold.':'The ink is still wet.';
   $('bkGo').textContent=w===7?'Begin the endless wave':'Begin wave '+ROM[w-1]}
-function openBook(){if(state!=='camp')return;state='book';CP.joy=null;if(!bkSel||bkSel>SV.lvl)bkSel=Math.min(7,SV.lvl);renderBook();show('ovBook');snd(330,.2,'triangle',.05,440)}
+function openBook(){if(state!=='camp')return;state='book';CP.joy=null;bkSel=Math.min(7,SV.lvl);renderBook();show('ovBook');snd(330,.2,'triangle',.05,440)}
 $('bkList').addEventListener('click',e=>{const b=e.target.closest('.bkEnt');if(!b||b.classList.contains('lock'))return;bkSel=+b.dataset.w;renderBook();snd(520,.06,'sine',.04)});
 $('bkGo').onclick=()=>{hide('ovBook');state='camp';startBattle(bkSel)};
 $('bkBack').onclick=()=>{hide('ovBook');state='camp';CP.bookClosed=true};
