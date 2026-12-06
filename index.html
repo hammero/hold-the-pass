@@ -5227,7 +5227,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=420,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=105,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.4.1';
+const VERSION='Beta 0.4.2';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -5691,7 +5691,8 @@ const AXG={};function axeMesh(s){const k=s.toFixed(2);if(!AXG[k])AXG[k]=new Kit(
 
 /* ---------- audio ---------- */
 let AC=null,muted=false;
-function initAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')try{AC.resume()}catch(e){}musStart()}
+function initAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}musStart()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
 /* ---------- music: synthesized dusk theme, D minor, 100 bpm ---------- */
 let musicOn=true;const mus={g:null,next:0,step:0,timer:null,nb:null};
 const CH=[{r:73.42,n:[293.66,349.23,440]},{r:58.27,n:[233.08,293.66,349.23]},{r:65.41,n:[261.63,329.63,392]},{r:55,n:[220,277.18,329.63]}];
@@ -5711,7 +5712,7 @@ function musStep(t,st){
   if(it>0&&pos%2)mnoise(t,.04,.05,6000);
   if(it>1&&pos===6){mdrum(t,150,70,.12,.2)}
 }
-function musSched(){if(!AC||!mus.g)return;const want=musicOn&&state!=='over'?(state==='pause'||state==='pick'?.35:1):0;mus.g.gain.setTargetAtTime(want*.55,AC.currentTime,.15);
+function musSched(){if(!AC||!mus.g)return;if(AC.state!=='running'){try{AC.resume()}catch(e){}return}if(mus.next<AC.currentTime-1)mus.next=AC.currentTime+.1;const want=musicOn&&state!=='over'?(state==='pause'||state==='pick'?.35:1):0;mus.g.gain.setTargetAtTime(want*.55,AC.currentTime,.15);
   const d=60/100/2;while(mus.next<AC.currentTime+.35){try{musStep(mus.next,mus.step)}catch(e){}mus.next+=d;mus.step++}}
 function musStart(){if(!AC||mus.timer)return;mus.g=AC.createGain();mus.g.gain.value=0;mus.g.connect(AC.destination);
   mus.nb=AC.createBuffer(1,Math.round(AC.sampleRate*.3),AC.sampleRate);const dd=mus.nb.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=rnd()*2-1;
@@ -6231,7 +6232,7 @@ function campUpdate(dt){
   let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<2.1)near=n}
   if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near)bubble(near,say(near.t.hi))}else CP.closed=null}
   if(near&&state==='camp'&&near.t.open&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;openShop(near)}}
-  if(CP.bub){CP.bub.t+=dt;if(CP.bub.t>7.2)CP.bub=null}
+  if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>5.5)CP.bub=null}
   for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
   const tx=CP.x,tz=CP.z+11,ty=13;if(!CP.cam0){CC.position.set(tx,ty,tz);CP.cam0=true}CC.position.x+=(tx-CC.position.x)*Math.min(1,dt*4);CC.position.z+=(tz-CC.position.z)*Math.min(1,dt*4);CC.position.y=ty;CC.lookAt(CC.position.x,.6,CC.position.z-10.6);
