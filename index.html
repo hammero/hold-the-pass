@@ -5286,7 +5286,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.9';
+const VERSION='Beta 0.6.10';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6395,6 +6395,7 @@ function campDraw2d(){
   {const p=cscr(0,1.9,-29.9);if(!p.b){const bob=Math.sin(t*3)*4;c2.font='700 15px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';c2.fillText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';
     c2.beginPath();c2.moveTo(p.x-8,p.y-16+bob);c2.lineTo(p.x+8,p.y-16+bob);c2.lineTo(p.x,p.y-27+bob);c2.closePath();c2.fill()}}
   villageDraw2d(t);
+  {const p=cscr(BETA.x,2.1,BETA.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta test chest',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta test chest',p.x,p.y)}}
   {const p=cscr(41,3.2,0);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Expeditions',p.x,p.y);c2.fillStyle='#f3d27a';c2.fillText('Expeditions',p.x,p.y)}}
   if(CP.bub){const b=CP.bub,n=b.n,p=cscr(n.x,n.h||2.65,n.z);if(!p.b){const a=Math.min(1,b.t*5,(7.2-b.t)*2.5);c2.globalAlpha=clamp(a,0,1);c2.font='600 14px Alegreya,Georgia,serif';
     const lines=wrapTxt(b.txt,Math.min(230,W*.6)),w=Math.max(...lines.map(l=>c2.measureText(l).width))+22,h=lines.length*18+14,x=clamp(p.x,w/2+6,W-w/2-6),y=p.y-h-10;
@@ -6440,7 +6441,7 @@ $('btnResetYes').onclick=()=>{hide('ovConfirm');resetSave();applyOpen();campHud(
 /* ---------- the village: palisade, areas, villagers, animals, practice range, records, chest ---------- */
 const VCOL=[],VNPC=[],ANIM=[],DUMMY=[],CARR=[],CTX=[];let campMoon=null,chestLid=null,chestHeap=null,chestGlow=null,dog=null;
 const PRAC={x0:-21.5,x1:-13.5,z0:-6.6,z1:-3,cd:0,sold:1};
-const BOARD={x:3.4,z:-8.6},CHEST={x:-3.4,z:-8.6};
+const BOARD={x:3.4,z:-8.6},CHEST={x:-3.4,z:-8.6},BETA={x:0,z:20};let betaLid=null,betaGlow=null,betaCool=0;
 const CONE6=new THREE.ConeGeometry(1,1,6);
 const OBS=TENTS.map(t=>[t.x,t.z,t.s*1.02]);
 const blockedAt=(x,z)=>OBS.some(o=>Math.hypot(x-o[0],z-o[1])<o[2]);
@@ -6483,6 +6484,10 @@ function buildVillage(K,KF){
    chestHeap=new THREE.Mesh(SPH,new THREE.MeshPhongMaterial({color:lin('#f5b324'),shininess:80,specular:0xffe08a,emissive:lin('#4a2e00')}));chestHeap.position.set(CHEST.x,.55,CHEST.z);CS.add(chestHeap);
    chestGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc23a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));chestGlow.position.set(CHEST.x,.9,CHEST.z);chestGlow.scale.set(2.2,2.2,1);CS.add(chestGlow)}
   col(CHEST.x,CHEST.z,.8);
+  {const B=BETA;K.add(RB,'#5b3a8a',1.1,.6,.72,B.x,.32,B.z).add(RB2,'#d9c7ff',1.14,.08,.76,B.x,.12,B.z).add(RB2,'#d9c7ff',1.14,.08,.76,B.x,.5,B.z).add(RB2,'#d9c7ff',.08,.6,.76,B.x-.36,.32,B.z).add(RB2,'#d9c7ff',.08,.6,.76,B.x+.36,.32,B.z);
+   const lid=new THREE.Group();lid.position.set(B.x,.62,B.z-.36);const LK=new Kit().add(RB,'#6d46a6',1.12,.24,.74,0,.11,.36).add(RB2,'#d9c7ff',.08,.26,.78,-.36,.11,.36).add(RB2,'#d9c7ff',.08,.26,.78,.36,.11,.36).add(RB2,'#7be0a0',.16,.18,.05,0,.03,.75);
+   const lm=new THREE.Mesh(LK.geo(),VCM);lm.castShadow=true;lid.add(lm);CS.add(lid);betaLid=lid;
+   betaGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xa88bff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.35}));betaGlow.position.set(B.x,.9,B.z);betaGlow.scale.set(2.4,2.4,1);CS.add(betaGlow);col(B.x,B.z,.85)}
   // cook's cauldron on the plaza
   {const x=1.5,z=2.8;for(let i=0;i<3;i++){const a=i/3*PI*2;K.rod(CYL6,'#3a2a1e',.03,new THREE.Vector3(x+Math.cos(a)*.55,0,z+Math.sin(a)*.55),new THREE.Vector3(x,1.1,z))}
    K.add(SPH,'#2b2b2b',.32,.26,.32,x,.55,z).add(CYL,'#7a5a2a',.27,.02,.27,x,.72,z).add(TORT,'#2b2b2b',.3,.3,.3,x,.74,z,H2);glow('#ff8a2a',.9,x,.25,z,CS);col(x,z,.6)}
@@ -6649,6 +6654,8 @@ function villageUpdate(dt,t){
   if(dB<1.5&&state==='camp'&&!CP.boardClosed){CP.bt=(CP.bt||0)+dt;if(CP.bt>.5){CP.bt=0;openBoard()}}else CP.bt=0;
   // chest: lid opens when you're close, the gold heap grows with your savings
   const dC=Math.hypot(CP.x-CHEST.x,CP.z-CHEST.z),k=clamp(Math.log10(SV.gold+1)/4.3,0,1);
+  {const dB=Math.hypot(CP.x-BETA.x,CP.z-BETA.z);betaLid.rotation.x+=((dB<2.8?-1.25:0)-betaLid.rotation.x)*Math.min(1,dt*6);betaGlow.material.opacity=(dB<2.8?.7:.35)*(.8+Math.sin(t*3)*.2);
+   betaCool=Math.max(0,betaCool-dt);if(state==='camp'&&dB<2&&betaCool<=0&&SV.gold<CHESTMAX){SV.gold=CHESTMAX;save();campHud();betaCool=3;snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);toast('The beta chest fills your chest: '+CHESTMAX.toLocaleString('en-US')+' gold','#a88bff')}}
   chestLid.rotation.x+=((dC<2.8?-1.25:0)-chestLid.rotation.x)*Math.min(1,dt*6);
   chestHeap.visible=SV.gold>0;chestHeap.scale.set(.36+.08*k,.04+.3*k,.24+.04*k);chestGlow.material.opacity=SV.gold>0?(dC<2.8?.55:.25)*(.5+k*.5)*(1+Math.sin(t*3)*.15):0;
   // flames
@@ -6725,6 +6732,7 @@ $('lgGo').onclick=()=>{const x=lgSel;if(!x||exDone(x))return;hide('ovLog');state
 $('lgBack').onclick=()=>{hide('ovLog');state='camp';CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.10',['A purple beta test chest stands at the south end of the camp. Walk up to it to fill your gold to the maximum.']],
 ['Beta 0.6.9',['Update log added to the menu.']],
 ['Beta 0.6.8',['First-clear gold bonus for waves 1 to 6: 35, 45, 55, 65, 75, 85.']],
 ['Beta 0.6.7',['Alchemy is stronger: 20 / 35 / 50% double gold.','First-clear gold bonus added to waves.']],
