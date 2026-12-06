@@ -5237,7 +5237,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=420,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=105,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.5';
+const VERSION='Beta 0.5.1';
 const laneX=l=>(l-3.5)*L;
 
 /* ---------- data ---------- */
@@ -6290,15 +6290,18 @@ $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('cam
 $('btnCmMusic').onclick=()=>{musicOn=!musicOn;$('btnCmMusic').textContent='Music: '+(musicOn?'on':'off');$('btnMusic').textContent='Music: '+(musicOn?'on':'off')};
 $('btnCmSound').onclick=()=>{muted=!muted;$('btnCmSound').textContent='Effects: '+(muted?'off':'on');$('btnSound').textContent='Effects: '+(muted?'off':'on')};
 let codeMode=null,codeNew=null;
+function selAll(b){try{b.focus();b.select();b.setSelectionRange(0,b.value.length+1)}catch(e){}}
+$('codeBox').addEventListener('focus',()=>{if(codeMode==='exp')setTimeout(()=>selAll($('codeBox')),30)});
+$('codeBox').addEventListener('touchend',()=>{if(codeMode==='exp')setTimeout(()=>selAll($('codeBox')),30)});
 function openCode(m){codeMode=m;codeNew=null;const b=$('codeBox'),mn=$('codeMain');$('codeNote').textContent='';
   if(m==='exp'){$('codeTitle').textContent='Your save';b.value=saveCode();b.readOnly=true;mn.textContent='Copy';$('codeNote').textContent='Keep this somewhere safe.'}
   else{$('codeTitle').textContent='Load a save';b.value='';b.readOnly=false;mn.textContent='Load';$('codeNote').textContent='Paste your code.'}
-  show('ovCode');if(m==='exp'){b.focus();b.select()}}
+  show('ovCode');if(m==='exp'){b.focus();selAll(b)}}
 $('btnExp').onclick=()=>openCode('exp');$('btnImp').onclick=()=>openCode('imp');$('btnImp2').onclick=()=>openCode('imp');
 $('codeClose').onclick=()=>hide('ovCode');
 $('codeBox').addEventListener('input',()=>{if(codeMode==='imp'){codeNew=null;$('codeMain').textContent='Load';$('codeNote').textContent='Paste your code.'}});
 $('codeMain').onclick=()=>{const b=$('codeBox');
-  if(codeMode==='exp'){b.focus();b.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  if(codeMode==='exp'){b.focus();selAll(b);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(b.value).then(()=>{$('codeNote').textContent='Copied.'},()=>{$('codeNote').textContent=ok?'Copied.':'Hold the code to copy it.'});else $('codeNote').textContent=ok?'Copied.':'Hold the code to copy it.';return}
   if(!codeNew){const o=readCode(b.value);if(!o){$('codeNote').textContent='That code does not read. Copy it again, whole.';return}codeNew=o;$('codeMain').textContent='Yes, replace my progress';$('codeNote').textContent='This replaces the progress on this device.';return}
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(codeNew))}catch(e){$('codeNote').textContent='Could not write the save.';return}location.reload()};
