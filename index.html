@@ -107,6 +107,7 @@ h2{font-size:30px}
   <button class="go" id="btnTut" disabled>Loading…</button>
   <button class="go alt" id="btnStart" disabled>Play</button>
   <button class="go alt" id="btnImp2">Import save</button>
+  <button class="go alt" id="btnNews2">What's new</button>
   <p class="note" style="margin-top:10px">Keyboard: arrows or WASD to move. Keys 1–3 toggle inspirations. P to pause.</p>
   <p class="note">Characters: KayKit by Kay Lousberg (CC0). <span class="ver"></span></p>
 </div></div>
@@ -124,6 +125,12 @@ h2{font-size:30px}
   <h3 style="margin:10px 0 4px;font-size:16px;color:var(--gold)">Strengths</h3>
   <div id="heroPow"></div>
   <button class="go" id="btnHeroClose">Back</button>
+</div></div>
+
+<div class="ov" id="ovNews"><div class="card">
+  <h2>What's new</h2>
+  <div id="newsList" style="max-height:62vh;overflow:auto;text-align:left"></div>
+  <button class="go" id="btnNewsClose">Close</button>
 </div></div>
 
 <div class="ov" id="ovGift"><div class="card">
@@ -152,6 +159,7 @@ h2{font-size:30px}
   <p class="note ver" style="margin:-4px 0 6px"></p>
   <div class="stats" id="cmStats"></div>
   <button class="go" id="btnCmClose">Back to the camp</button>
+  <button class="go alt" id="btnNews">What's new</button>
   <button class="go alt" id="btnCmHero">Archer and powers</button>
   <button class="go alt" id="btnCmTut">Play the tutorial</button>
   <button class="go alt" id="btnCmMusic">Music: on</button>
@@ -213,6 +221,7 @@ h2{font-size:30px}
 <style>
 .unl{margin:10px 0;padding:10px 12px;border:2px solid #f5b324;border-radius:8px;background:rgba(245,179,36,.12);font-size:14px;line-height:1.4;text-align:left}.unl b{display:block;color:#f5b324;margin-bottom:3px}
 #ovHero{z-index:12}.hp1{padding:8px 10px;margin:4px 0;border:1px solid #6b4f24;border-radius:6px;background:rgba(0,0,0,.25);font-size:14px;text-align:left}.hp1 b{color:var(--gold);display:block}.hp1.lk{opacity:.55}
+#ovNews{z-index:14}.nw{margin:0 0 12px}.nw h3{margin:0 0 4px;font-size:16px;color:var(--gold)}.nw ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
 /* medieval menu skin: carved oak panels, iron plates, gold trim, parchment scroll */
 :root{--gold:#d9a93f;--gold2:#f3d27a;--ink:#f1e6cc;--oak:linear-gradient(180deg,#3d2817,#22150b);--iron:linear-gradient(180deg,#46423b,#25221e)}
 body{font-family:Alegreya,Georgia,serif}
@@ -5277,7 +5286,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.8';
+const VERSION='Beta 0.6.9';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6714,6 +6723,18 @@ $('lgGo').onclick=()=>{const x=lgSel;if(!x||exDone(x))return;hide('ovLog');state
   const r=$('trRoute');r.classList.remove('run');void r.offsetWidth;r.classList.add('run');show('ovTravel');snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),500);
   setTimeout(()=>{hide('ovTravel');state='camp';startExp(x)},2700)};
 $('lgBack').onclick=()=>{hide('ovLog');state='camp';CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
+/* ---------- update log ---------- */
+const NEWS=[
+['Beta 0.6.9',['Update log added to the menu.']],
+['Beta 0.6.8',['First-clear gold bonus for waves 1 to 6: 35, 45, 55, 65, 75, 85.']],
+['Beta 0.6.7',['Alchemy is stronger: 20 / 35 / 50% double gold.','First-clear gold bonus added to waves.']],
+['Beta 0.6.6',['Old Ulla opens after four expeditions: Pixie, Inspirational bliss, Alchemy.','Sigrid is now the Supplier: Sturdier palisade and Warm meals.','Enemies grow 25% tougher over a wave and carry more armour on later waves.','Homing arrows now catch enemies standing close to you.','The Book of Waves opens on the next wave after a win, and says replays pay less.']],
+['Beta 0.6.5',['The gold-marked brute shows up 20% into an expedition.','Second Wind can be used again after a 10 s recharge.','Expedition groups are bigger again.','New camp menu page: Archer and powers.','Clearing all six expeditions announces Needle Point.']],
+['Beta 0.6.4',['Expedition gifts: Stagger Shot, Needle Point, Second Wind.']],
+['Beta 0.6',['Expeditions: six one-time roads east of the camp, with a log, a path, and 30 gold for each first clear.','Clear all six to learn Needle Point for good.','Enemy health now grows from wave to wave, and waves run from 1 to 5 minutes.','Save codes: export and import your progress.']]
+];
+function openNews(){$('newsList').innerHTML=NEWS.map(([v,l])=>`<div class="nw"><h3>${v}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');show('ovNews')}
+$('btnNews').onclick=$('btnNews2').onclick=openNews;$('btnNewsClose').onclick=()=>hide('ovNews');
 /* ---------- loop ---------- */
 loadKK().then(()=>{buildWorld();buildArcher();buildCamp();resize();campResize();addEventListener('resize',()=>{resize();campResize()});
 $('btnStart').disabled=$('btnTut').disabled=false;$('btnTut').textContent='Play the tutorial';$('btnStart').textContent='Enter the camp';last=performance.now();requestAnimationFrame(loop)}).catch(e=>{console.error(e);$('btnTut').textContent='Could not load the characters'});
