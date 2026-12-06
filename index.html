@@ -6232,7 +6232,7 @@ function campUpdate(dt){
   let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<2.1)near=n}
   if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near)bubble(near,say(near.t.hi))}else CP.closed=null}
   if(near&&state==='camp'&&near.t.open&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;openShop(near)}}
-  if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>5.5)CP.bub=null}
+  if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>3.2)CP.bub=null}
   for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
   const tx=CP.x,tz=CP.z+11,ty=13;if(!CP.cam0){CC.position.set(tx,ty,tz);CP.cam0=true}CC.position.x+=(tx-CC.position.x)*Math.min(1,dt*4);CC.position.z+=(tz-CC.position.z)*Math.min(1,dt*4);CC.position.y=ty;CC.lookAt(CC.position.x,.6,CC.position.z-10.6);
