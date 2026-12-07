@@ -5358,7 +5358,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.67';
+const VERSION='Beta 0.6.68';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -7052,6 +7052,7 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.68',['Once the High Road, the Frost Pass and the Ash Steps are all finished, the east gate takes you straight to the Ogre Fells instead of a finished map.']],
 ['Beta 0.6.67',['An expedition is a whole journey again and the roads are the stops along it, so the first map is The Roads East once more, with six roads.','The camp keeps up with you. Bram, Sigrid, Ulla, Knut, Sofie, Torvald, Filip, Hannah, Bonas and the villagers all have new things to say as you beat the Warlord, climb the High Road, the Frost Pass and the Ash Steps, and meet the ogres.','Now and then the gate guards get into a spat with each other, and you get to listen.','The guards want to know about the goat theft.','Every road you win has a small chance of turning up a little iron key. Nobody knows what it opens.','Hannah sells a bigger jar for 400 gold. It holds 32 fireflies and a full one gives Sofie 8 glow. The night ends as soon as the jar is full.']],
 ['Beta 0.6.65',['The three ascents are now three places on the map: the High Road, the Frost Pass and the Ash Steps. The roads are just as hard as the ascents were, and each place has its own eight roads on a map much like the High Road, with snow in the pass and embers on the steps.','When you take the last road of a place, it is finished for good and the next one opens, and Old Ulla tells you about it. Until then you can go home and set out again as often as you like.','Every ogre fight you win now has a one in three chance of 3 quickthorn and a one in three chance of 3 eyebright, on top of the ironroot.']],
 ['Beta 0.6.63',['Your gold chest has moved into your own tent. Walk in through the door and you get the same room as on the High Road, with the gold chest where the patch kit would be and the potion chest at the back.','Once you have beaten the Warlord, the chest holds 10,000 gold instead of 3,000.','Without End gets much harder after six minutes. Health grows by about a fifth every minute after that, armour climbs, and the groups come faster and bigger.','Shield walls no longer stand still once the shields are up. They creep slowly toward the river and take the axe thrower with them, so they cannot be left alone.']],
@@ -7520,7 +7521,7 @@ const LO_HR={1:[-46,-4],2:[56,-6],3:[-54,-4],5:[50,-8],6:[-58,-2],7:[62,0],8:[0,
 const MFR_OG={camp:[.50,.685],1:[.31,.60],2:[.68,.52],3:[.33,.44],4:[.68,.36],5:[.34,.27],6:[.52,.175]};
 const LO_OG={1:[-46,-4],2:[56,-6],3:[-54,-4],4:[56,-4],5:[-56,-2],6:[0,-30]},BO_OG={6:[0,10]};
 let MFR2=MFR_HR,LO2=LO_HR,BO2=BO_HR;
-const ogMode=()=>!!(SV.march&&SV.march.og),RDS=()=>ogMode()?OGR:REG().r;
+const ogMode=()=>SV.march?!!SV.march.og:regDone(),RDS=()=>ogMode()?OGR:REG().r;
 function mapSetMode(){const og=ogMode(),L=REG().lay;MFR2=og?MFR_OG:L.F;LO2=og?LO_OG:L.LO;BO2=og?BO_OG:L.BO}
 const GORGE=.462;
 let mT=70,mB=600;function mFit(){const P=$('mapPanel').getBoundingClientRect(),hd=$('mapHead').getBoundingClientRect();mT=Math.max(60,hd.bottom+6);mB=Math.min(H-40,(P.height?P.top:H*.75)-26)}
@@ -7528,7 +7529,7 @@ const mY=f=>{const o=Math.min(70,(mB-mT)*.16);return mT+o+(f-.17)/(.685-.17)*(mB
 const m2=k=>({x:mapX0+MFR2[k][0]*mapWc,y:mY(MFR2[k][1])});
 const rom=n=>{let s='';for(const[v,c]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=c;n-=v}return s};let ascSel=1;
 const m2l=k=>{const p=m2(k),s=msc(p.y),o=LO2[k]||[0,0];return{x:p.x+o[0]*s,y:p.y+o[1]*s}};
-const marchNext=()=>SV.march?SV.march.r:regDone()?9:1;
+const marchNext=()=>SV.march?SV.march.r:1;
 function hrPens(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);drawHouse(g,10,-4,.62,'#c9b48e','#6e3a1e',true);
   g.strokeStyle='#5a3d22';g.lineWidth=1.6;g.beginPath();g.ellipse(-14,10,22,9,0,0,6.3);g.stroke();for(let i=0;i<10;i++){const a=i/10*6.28;g.fillStyle='#5a3d22';g.fillRect(-14+Math.cos(a)*22-1,10+Math.sin(a)*9-5,2,6)}
   for(let i=0;i<6;i++){const x=-26+R()*24,y=6+R()*8;g.fillStyle='#efe9da';g.beginPath();g.ellipse(x,y,3.4,2.4,0,0,6.3);g.fill();ink(g,.8);g.stroke();g.fillStyle='#2a2420';g.beginPath();g.arc(x+3,y-.5,1.2,0,6.3);g.fill()}g.restore()}
@@ -7625,20 +7626,20 @@ function marchRender(dt){const g=mapBg.getContext('2d'),nx=marchNext();
 function marchPlace(){for(const b of $('mapNodes').children){const n=+b.dataset.n,p=m2(n),s=msc(p.y),o=BO2[n]||[0,0];b.style.left=(p.x+o[0]*s)+'px';b.style.top=(p.y+o[1]*s)+'px'}}
 function marchNodes(){const nx=marchNext();$('mapNodes').innerHTML=RDS().map((x,i)=>{const n=i+1,done=n<nx,open=n===nx;return`<button class="mnode${done?' done':open?' open':' lock nol'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?ROM8[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
 function marchInfo(){const ah=$('mapPanel').offsetHeight;marchInfo0();if(mpBase&&Math.abs($('mapPanel').offsetHeight-ah)>2){paintMarch();marchNodes()}}
-function marchInfo0(){const M=SV.march,nx=marchNext(),dn=regDone(),n=Math.min(mapSel||nx,RDS().length),R=RDS()[n-1],max=expTentMax();
-  $('mapCount').textContent=M?(ogMode()?'Fight '+nx+' of '+OGR.length:'Road '+nx+' of 8'):dn?'Every road is walked':'Eight roads';
+function marchInfo0(){const M=SV.march,nx=marchNext(),dn=false,n=Math.min(mapSel||nx,RDS().length),R=RDS()[n-1],max=expTentMax();
+  $('mapCount').textContent=M?(ogMode()?'Fight '+nx+' of '+OGR.length:'Road '+nx+' of 8'):ogMode()?'Six fights':'Eight roads';
   $('mapName').textContent=n<=nx?R.n:'Uncharted';
   const st=$('mapStat');st.hidden=false;$('mapAsc').hidden=true;
   const a=M?M.a||1:curReg();
   const ch=(l,v)=>`<span class="chip">${l} <b>${v}</b></span>`;$('mapLine').hidden=true;
-  st.innerHTML=M?ch('Tent',M.camp+'/'+max)+ch('Archer',marchHp()+'/'+hmaxNow())+ch('Gold',M.gold.toLocaleString('en-US')):a>1&&!dn?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'';st.hidden=!st.innerHTML;
+  st.innerHTML=M?ch('Tent',M.camp+'/'+max)+ch('Archer',marchHp()+'/'+hmaxNow())+ch('Gold',M.gold.toLocaleString('en-US')):a>1&&!ogMode()?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'';st.hidden=!st.innerHTML;
   $('mapGo').hidden=dn;$('mapGo').textContent=M?'March on':'Set out';$('mapAll').hidden=true;
   const k=$('mapKit');k.hidden=!M;if(M){k.disabled=false;k.textContent='Go to the tent'}
-  $('mapOgre').hidden=!!M||!SV.ogreOpen;const h=$('mapHome');h.hidden=!M;if(M)h.textContent='Go home';$('mapBack').hidden=!!M}
+  $('mapOgre').hidden=!!M||!SV.ogreOpen||ogMode();const h=$('mapHome');h.hidden=!M;if(M)h.textContent='Go home';$('mapBack').hidden=!!M}
 function marchSel(n){mapSel=n;marchNodes();marchInfo();snd(520,.06,'sine',.04)}
 function openMarch(){mapMode='march';state='map';CP.joy=null;mapGo=null;mapSel=marchNext();mapSetMode();$('mapTitle').textContent=ogMode()?'The Ogre Fells':REG().n;
   show('mapUI');marchInfo0();paintMarch();mpFoc=m2(Math.min(mapSel,RDS().length)).y;marchNodes();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
-function marchGo(){if(mapGo||(!SV.march&&regDone()))return;if(!SV.march){SV.march={r:1,camp:expTentMax(),kits:3,gold:0,a:curReg(),hp:hmaxNow()};save()}const r=SV.march.r;mapSel=r;marchNodes();
+function marchGo(){if(mapGo)return;if(!SV.march){SV.march=regDone()?{og:1,r:1,camp:expTentMax(),kits:3,gold:0,a:1,hp:hmaxNow()}:{r:1,camp:expTentMax(),kits:3,gold:0,a:curReg(),hp:hmaxNow()};save()}const r=SV.march.r;mapSel=r;marchNodes();
   state='mapgo';$('mapPanel').classList.add('leave');mapGo={x:r,pts:[marchAt(),m2(r)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)}
 function marchDepart(r){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
   $('trNum').textContent=(ogMode()?'The Ogre Fells':REG().n)+' · '+ROM8[r-1];$('trName').textContent=RDS()[r-1].n;$('trLine').textContent=RDS()[r-1].f;
