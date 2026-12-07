@@ -271,7 +271,7 @@ h2{font-size:30px}
 .mnode.sel{box-shadow:0 0 0 2px #140b04,0 0 0 6px rgba(245,179,36,.95),0 0 22px rgba(255,170,60,.8);animation:mpulse 1.3s infinite}@keyframes mpulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
 #mapPanel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(90vw,370px);padding:12px 14px;border-radius:8px;background:linear-gradient(#3a2614,#1e1309);border:1.5px solid #b8862f;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.35);color:#f3e3bd;text-align:center;pointer-events:auto}
 #mapPanel.leave{opacity:0;pointer-events:none;transition:opacity .3s}
-#mapAsc[hidden]{display:none}#ffHud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);z-index:3;pointer-events:none;padding:0 14px}#ffHud[hidden]{display:none}#ffTop{display:flex;justify-content:space-between}#ffTop .pill{display:flex;gap:6px;align-items:center;font:800 18px Nunito,sans-serif;color:#ffe9a8}#ffBar{position:relative;height:8px;margin:12px 6px 0;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(247,226,124,.4)}#ffBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);border-radius:4px;background:linear-gradient(90deg,#c9a83a,#f7e27c);box-shadow:0 0 10px #f7e27c}#ffBar em{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:#fff6c8}#ownBelt{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}.bslot{width:68px;height:68px;border-radius:12px;border:2px dashed #8a6a3a;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#8a7a5a;font:italic 600 12px Alegreya,Georgia,serif;cursor:pointer}.bslot.on{border-style:solid;border-color:#e9c46a;background:radial-gradient(circle,#2f4a30,#1a1209)}.bslot{position:relative}.bslot svg{width:42px;height:42px}.bslot em{position:absolute;right:4px;bottom:2px;font:800 12px Nunito,sans-serif;font-style:normal;color:#ffd77a}.stashRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(184,134,47,.5);border-radius:8px;background:rgba(0,0,0,.2);font:700 15px Alegreya,Georgia,serif;color:#f3e3bd;text-align:left}.stashRow b{margin-left:auto;font:800 20px Nunito,sans-serif;color:#ffd77a}.mnode.lock.nol i{display:none}
+#mapAsc[hidden]{display:none}.gtog{margin-top:6px;padding:4px 10px;border-radius:12px;border:1px solid rgba(216,232,112,.5);background:rgba(0,0,0,.25);color:#cfc79a;font:700 12px Nunito,sans-serif}.gtog.on{background:linear-gradient(#e8f070,#b8c840);color:#2a2a08;border-color:#f0f8a0;box-shadow:0 0 10px rgba(216,240,96,.6)}#ffHud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);z-index:3;pointer-events:none;padding:0 14px}#ffHud[hidden]{display:none}#ffTop{display:flex;justify-content:space-between}#ffTop .pill{display:flex;gap:6px;align-items:center;font:800 18px Nunito,sans-serif;color:#ffe9a8}#ffBar{position:relative;height:8px;margin:12px 6px 0;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(247,226,124,.4)}#ffBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);border-radius:4px;background:linear-gradient(90deg,#c9a83a,#f7e27c);box-shadow:0 0 10px #f7e27c}#ffBar em{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:#fff6c8}#ownBelt{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}.bslot{width:68px;height:68px;border-radius:12px;border:2px dashed #8a6a3a;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#8a7a5a;font:italic 600 12px Alegreya,Georgia,serif;cursor:pointer}.bslot.on{border-style:solid;border-color:#e9c46a;background:radial-gradient(circle,#2f4a30,#1a1209)}.bslot{position:relative}.bslot svg{width:42px;height:42px}.bslot em{position:absolute;right:4px;bottom:2px;font:800 12px Nunito,sans-serif;font-style:normal;color:#ffd77a}.stashRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(184,134,47,.5);border-radius:8px;background:rgba(0,0,0,.2);font:700 15px Alegreya,Georgia,serif;color:#f3e3bd;text-align:left}.stashRow b{margin-left:auto;font:800 20px Nunito,sans-serif;color:#ffd77a}.mnode.lock.nol i{display:none}
 @media (max-height:760px){#mapPanel{padding:8px 12px;bottom:12px}#mapName{font-size:16px}#mapLine,#mapAll{font-size:13px;margin:2px 0 4px}#mapStat{font-size:11.5px;margin-bottom:4px}#mapPanel .go{min-height:40px;padding:8px 12px;font-size:17px;margin-top:4px}#mapRow .go{min-height:34px;font-size:12.5px}#mapAsc{margin-bottom:4px}#mapAsc button{height:26px}}
 #mapAsc{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px}#mapAsc span{font:700 14px Cinzel,Georgia,serif;color:#f3d27a;min-width:150px}#mapAsc button{width:34px;height:30px;border-radius:6px;border:1.5px solid #b8862f;background:#2a1a0c;color:#f3d27a;font:700 18px/1 Georgia,serif}#mapAsc button:disabled{opacity:.3}#mapStat{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 2px}#mapStat[hidden]{display:none}#mapStat .chip{padding:3px 9px;border:1px solid rgba(184,134,47,.6);border-radius:11px;background:rgba(0,0,0,.28);font:700 12px Nunito,sans-serif;color:#cdb58a}#mapStat .chip b{color:#f3d27a;font-weight:800}#mapRow{display:flex;gap:6px}#mapRow .go{font-size:13px;padding:8px 6px;min-height:40px}#mapRow .go:disabled{opacity:.45}
 .pwb{position:relative}.pcnt{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#140b04;border:1.5px solid #e9c46a;color:#f3d27a;font:800 11px/17px Nunito,sans-serif;font-style:normal;text-align:center;box-sizing:border-box}
@@ -5351,7 +5351,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.53';
+const VERSION='Beta 0.6.54';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6770,6 +6770,7 @@ function villageDraw2d(t){
 }
 /* ---------- trader shops ---------- */
 let shopNpc=null;
+const shopGlow={surge:false,eye:false};
 function openShop(n){if(state!=='camp')return;shopNpc=n;CP.joy=null;state='shop';renderShop();show('ovShop');snd(520,.12,'sine',.05,780)}
 function closeShop(){hide('ovShop');state='camp';shopNpc=null}
 function pips(lv,mx=BOWMAX){let h='';for(let i=1;i<=mx;i++)h+=`<i class="${i<=lv?'on':''}${i%5===0?' big':''}"></i>`;return h}
@@ -6783,8 +6784,12 @@ const SHAM={
 const shamPrice=(k,lv)=>Math.round(SHAM[k].base*Math.pow(1.7,lv)/10)*10;
 const healPrice=(k,lv)=>Math.round(HEAL[k].base*Math.pow(1.45,lv)/10)*10;
 function shopRowsData(){
-  if(shopNpc&&shopNpc.t.id==='sofie'){const row=(t,nm,d,c,pr,svg,st)=>({id:'sofie:'+t,name:nm,d,stat:'Owned',c,ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr,cur:`${SV[{pot:'pot',eye:'eye',gpot:'gpot',geye:'geye'}[t]]||0}</span> · Stock <span>${st}`,svg});
-    const gw=SV.glow||0;return[row('pot','Quickthorn surge','Triple attack speed · 10 s','#5fcf8a',15,potSvg('surge',34),SV.herb||0),...(SV.eyeFound?[row('eye','Eyebright draught','Every shot crits · 6 s','#5aa8f0',25,potSvg('eye',34),SV.eyeHerb||0)]:[]),...(SV.glowFound?[row('gpot','Glowing Quickthorn','Surge · sparks hit the next foe · 10 s','#d8e870',30,potSvg('gsurge',34),Math.min(gw,SV.herb||0))]:[]),...(SV.glowFound&&SV.eyeFound?[row('geye','Glowing Eyebright','Crits stagger · 6 s','#e6f4ff',50,potSvg('geye',34),Math.min(gw,SV.eyeHerb||0))]:[])]}
+  if(shopNpc&&shopNpc.t.id==='sofie'){const gw=SV.glow||0,gf=!!SV.glowFound;
+    const row=(base,glo,nm,gnm,d,gd,c,pr,ht,inv,ginv)=>{const on=gf&&shopGlow[base],t=on?glo:base,st=on?Math.min(gw,SV[ht]||0):SV[ht]||0;
+      return{id:'sofie:'+(on?ginv:inv),name:on?gnm:nm,d:on?gd:d,stat:'Owned',c,ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:on?pr*2:pr,cur:`${SV[on?ginv:inv]||0}</span> · Stock <span>${st}`,svg:potSvg(t,34),
+        x:gf?`<button class="gtog${on?' on':''}" data-g="${base}">✦ Glowing</button>`:''}};
+    return[row('surge','gsurge','Quickthorn surge','Glowing Quickthorn','Triple attack speed · 10 s','Surge · sparks hit the next foe · 10 s','#5fcf8a',15,'herb','pot','gpot'),
+      ...(SV.eyeFound?[row('eye','geye','Eyebright draught','Glowing Eyebright','Every shot crits · 6 s','Crits stagger · 6 s','#5aa8f0',25,'eyeHerb','eye','geye')]:[])]}
   if(shopNpc&&shopNpc.t.id==='torv'){const lv=SV.tent||0,max=lv>=3;return[{id:'torv:tent',name:'Stouter tent',d:'Thicker canvas and doubled ropes for the tent you take on the roads east.',stat:'Expedition tent',c:'#c9a46a',ic:'build',lv,mx:3,max,pr:max?0:TENTPR[lv],cur:expTentMax(lv)+' HP',nxt:max?'':expTentMax(lv+1)+' HP',big:false}]}
   if(shopNpc&&shopNpc.t.id==='heal')return Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   if(shopNpc&&shopNpc.t.id==='sham')return Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
@@ -6794,7 +6799,7 @@ function renderShop(){
   $('shopRows').innerHTML=rows.map(r=>`<div class="srow" style="--c:${r.c}"><div class="sic">${r.svg||gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.d?`<div class="sst" style="font-size:12px;opacity:.8;font-style:italic">${r.d}</div>`:''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max||r.noNx?'':` → <span class="nx">${r.nxt}</span>`}</div>${r.x?`<div class="sst">${r.x}</div>`:''}<div class="pips">${pips(r.lv,r.mx)}</div></div>
       <button class="buy" data-k="${r.id}" ${r.max||SV.gold<r.pr?'disabled':''}>${r.max?(r.maxT||'MAX'):`<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/></svg>${r.pr.toLocaleString('en-US')}`}</button></div>`).join('');
   $('shopNote').textContent=n.t.id==='sofie'?'':rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
-$('shopRows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
+$('shopRows').addEventListener('click',e=>{const g=e.target.closest('.gtog');if(g){shopGlow[g.dataset.g]=!shopGlow[g.dataset.g];renderShop();snd(shopGlow[g.dataset.g]?990:520,.08,'sine',.05);return}const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
   if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.heal[k]++}
   else if(sh==='sham'){const lv=SV.sham[k],pr=shamPrice(k,lv);if(lv>=SHAM[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.sham[k]++}
   else if(sh==='sofie'&&(k==='gpot'||k==='geye')){const pr=k==='gpot'?30:50,hk=k==='gpot'?'herb':'eyeHerb';if((SV[hk]||0)<=0||(SV.glow||0)<=0||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV[hk]--;SV.glow--;SV[k]=(SV[k]||0)+1}
@@ -6802,7 +6807,7 @@ $('shopRows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!
   else if(sh==='sofie'){if((SV.herb||0)<=0||SV.gold<15)return;SV.gold-=15;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-15);SV.herb--;SV.pot=(SV.pot||0)+1}
   else if(sh==='torv'){const lv=SV.tent||0;if(lv>=3||SV.gold<TENTPR[lv])return;SV.gold-=TENTPR[lv];if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-TENTPR[lv]);SV.tent=lv+1;if(SV.march)SV.march.camp+=3}
   else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.bow[k]++}
-  save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);bubble(shopNpc,say(shopNpc.t.buy))});
+  save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);if(!shopNpc.t.dlg)bubble(shopNpc,say(shopNpc.t.buy))});
 $('btnShopClose').onclick=closeShop;
 /* ---------- the Book of Waves: choose which wave to fight ---------- */
 let bkSel=0;
@@ -7032,6 +7037,7 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.54',['Sofie and Torvald now talk to you in a dialogue box when you walk up, and you choose whether to open their shop.','Sofie shows one card per potion, with a Glowing switch to pick the normal or glowing version.']],
 ['Beta 0.6.53',['Hannah now introduces herself in a short scene the first time you meet her, and afterwards she asks you herself whether you have time to catch fireflies.']],
 ['Beta 0.6.52',['The firefly night is shorter and harder: 45 seconds, fewer fireflies, and they leave sooner.','The first time the bat shows up, the game pauses to tell you how to scare it off.','Hannah no longer talks before her panel opens.','Caught fireflies now fly into a glass jar next to Hannah, which lights up as it fills.']],
 ['Beta 0.6.51',['Hannah has come to camp once Sofie opens her shop, and she wants help catching fireflies in the meadow at night. Catch 15 for 3 glow, or 25 for 5, but leave the moths alone and wave off the bat.','Sofie turns firefly glow into glowing potions at double price. Glowing Quickthorn sends sparks into the next enemy in the lane, and Glowing Eyebright makes crits knock enemies back.']],
@@ -7459,12 +7465,12 @@ $('ascL').onclick=()=>{if(ascSel>1){ascSel--;marchInfo();snd(440,.06,'sine',.04)
 $('ascR').onclick=()=>{if(ascSel<(SV.ascMax||1)){ascSel++;marchInfo();snd(560,.06,'sine',.04)}};
 /* ---------- Sofie the herbalist and Torvald the tentmaker, by the east gate ---------- */
 const STALLS=[
- {id:'sofie',x:17.2,z:-5.5,yaw:0,kk:{m:'Rogue',show:[]},name:'Sofie',title:'Herbalist',open:false,
+ {id:'sofie',x:17.2,z:-5.5,yaw:0,kk:{m:'Rogue',show:[]},name:'Sofie',title:'Herbalist',open:false,dlg:1,
   hiShut:['I have the pots and the fire ready, but nothing to brew until somebody brings me quickthorn from the roads east.','Quickthorn only grows along the eastern roads, so walk one of them and I will have something on this shelf when you come back.','Every potion I make starts with a sprig of quickthorn, and you will find it on the roads beyond the east gate.'],
   hiOpen:['Any traveller would pay forty for one of these, but you carried the herbs in yourself, so fifteen will do.','Every road you walk brings back a little more quickthorn, and every handful of it is another potion on my shelf.','Drink it when the road gets crowded and not a moment before, because the surge does not last long.','If you drink a second one while the first is still working, it simply keeps you going for longer.'],
   hiEmpty:['The shelf is bare until you bring me more quickthorn, so walk another road and I will brew the moment you are back.','You have bought every potion I could make, which is flattering, but I need more quickthorn before I can make another.'],
   buy:['Mind the cork, because it has a habit of flying off when you least expect it.','That one came out a little greener than usual, which is always a good sign.','Drink it quickly, because it tastes a good deal better that way.','Another one off the shelf, and you earned every drop of it.']},
- {id:'torv',x:21.6,z:-5.5,yaw:0,kk:{m:'Barbarian',show:[]},name:'Torvald',title:'Tentmaker',open:false,
+ {id:'torv',x:21.6,z:-5.5,yaw:0,kk:{m:'Barbarian',show:[]},name:'Torvald',title:'Tentmaker',open:false,dlg:1,
   hiShut:['A tent is only as good as the roads it has seen, and you have not walked any yet, so come back when you have.','I make tents for people who leave the camp, and so far you have only been as far as the river.'],
   hiOpen:['Canvas, rope and good ash poles are all a tent needs, along with a little of my know-how, which is the expensive part.','Bandits cut the ropes before they do anything else, so the first thing I do with any tent is double them.','I have patched tents from here to the sea, and I can tell yours has been somewhere rough.','On the High Road your tent is all you have, so let me make it a proper one before you go.'],
   hiMax:['There is nothing more I can do to that tent without turning it into a house, and you would never get a house up the High Road.','That is the finest tent I have ever stitched, so try to bring it back in one piece.'],
@@ -7502,9 +7508,13 @@ function buildStalls(){stallsBuilt=true;for(const S of STALLS){const st=new THRE
     for(const[lx,lz,r]of[[0,.85,.85],[.8,.85,.6],[-.8,.85,.6],[-1.05,-1.05,.2],[1.05,-1.05,.2]]){const[x,z]=w(lx,lz);col(x,z,r)}
     if(S.id==='sofie'){const[x,z]=w(1.45,.55);col(x,z,.5);const gl=glow('#5fcf8a',.9,1.45,.62,.55,st);S.glow=gl}else{const[x,z]=w(-1.55,.2);col(x,z,.5)}
     const k=kkMake(S.kk.m,{show:S.kk.show,shadow:true,sc:1.14}),g=k.g;stallLook(k,S.id);g.position.set(S.x,0,S.z);g.rotation.y=S.yaw;CS.add(g);mk(SHADOW,SHM,1,1,1,S.x,.02,S.z,CS,1).rotation.x=-H2;
-    S.hi=S.hiShut;NPCS.push({t:S,g,k,x:S.x,z:S.z,ph:rnd()*6,talk:0,nr:2.9,h:3.6,ly:3.25})}}
+    S.hi=null;S.onOpen=()=>stallTalk(S);NPCS.push({t:S,g,k,x:S.x,z:S.z,ph:rnd()*6,talk:0,nr:2.9,h:3.6,ly:3.25})}}
 function stallsTick(dt){if(!stallsBuilt)buildStalls();const on=stallOpen();
-  for(const S of STALLS){S.open=on;S.hi=!on?S.hiShut:S.id==='sofie'&&!(SV.herb>0)?S.hiEmpty:S.id==='torv'&&(SV.tent||0)>=3?S.hiMax:S.hiOpen;if(S.glow)S.glow.material.opacity=.55+Math.sin(performance.now()/500)*.2}}
+  for(const S of STALLS){S.open=on;S.lines=!on?S.hiShut:S.id==='sofie'&&!(SV.herb>0)?S.hiEmpty:S.id==='torv'&&(SV.tent||0)>=3?S.hiMax:S.hiOpen;S.hi=null;S.open=true;S.shut=!on;if(S.glow)S.glow.material.opacity=.55+Math.sin(performance.now()/500)*.2}}
+function stallTalk(S){if(state!=='camp')return;const n=NPCS.find(q=>q.t===S);if(!n)return;state='stalltalk';CP.joy=null;
+  $('dlgName').textContent=S.name;$('dlg').classList.add('pick');$('dlgTxt').textContent=say(S.lines);$('dlgNext').hidden=true;
+  $('dlgPick').innerHTML=(S.shut?'':`<button class="dpk" data-st="buy"><b>${S.id==='sofie'?'Buy potions':'Improve my tent'}</b></button>`)+'<button class="dpk" data-st="leave"><b>Leave</b></button>';show('dlg');n.k.once&&n.k.once('Interact');snd(520,.1,'sine',.05,700);stallTalk.n=n}
+$('dlg').addEventListener('click',e=>{if(state!=='stalltalk')return;const b=e.target.closest('.dpk');if(!b||!b.dataset.st)return;const n=stallTalk.n;hide('dlg');$('dlg').classList.remove('pick');state='camp';CP.closed=n;if(b.dataset.st==='buy')openShop(n)});
 /* ---------- Old Ulla's thanks, once every road is walked ---------- */
 const ULLA_LINES=['You have walked every road east of the gate and come back from each of them. Every night I read the bones for you, and every night they said you would die in the marsh, so I am glad to be wrong for once.',
  'Those bandits were paying the Warlord for passage on the eastern roads. With the roads closed his coin has dried up, and the marsh-folk tell me his war chest is a good deal lighter tonight. The ones who got away have fled past Gallows Hill and up the High Road into the mountains, and the bones tell me that is where his paymaster keeps what is left of the coin.',
@@ -7690,7 +7700,7 @@ function loop(now){
   if(state==='map'||state==='mapgo'){mapRender(dt);requestAnimationFrame(loop);return}
   if(state==='tent'||state==='tentbook'||(state==='tentgo'&&CA.g.parent===IS)){tentUpdate(dt);R.render(IS,IC);tentDraw2d();requestAnimationFrame(loop);return}
   if(FF.on&&(state==='ff'||state==='fftip'||state==='ffend'||state==='ffgo')){ffUpdate(dt);R.render(FS,FC);ffDraw2d(dt);requestAnimationFrame(loop);return}
-  if(state==='camp'||state==='cut'||state==='filip'||state==='tentgo'||state==='shop'||state==='own'||state==='han'||(state==='ffgo'&&!FF.on)||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
+  if(state==='camp'||state==='cut'||state==='filip'||state==='tentgo'||state==='shop'||state==='own'||state==='han'||state==='stalltalk'||(state==='ffgo'&&!FF.on)||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
   if(state==='play'&&G)update(dt);
   pose(dt);
   if(state==='intro'&&G)camPan(dt);else{const sh=G?G.shake*.5:0;cam.position.set(camBase.x+(rnd()-.5)*sh,camBase.y+(rnd()-.5)*sh,camBase.z)}
