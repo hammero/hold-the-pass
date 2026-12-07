@@ -154,6 +154,15 @@ h2{font-size:30px}
   <p class="note" id="shopNote"></p>
   <button class="go alt" id="btnShopClose">Leave</button>
 </div></div>
+<div class="ov" id="ovOwn"><div class="card shop">
+  <h2>Your tent</h2>
+  <div class="sgold">Potion belt <b id="ownBeltN"></b></div>
+  <div id="ownBelt"></div>
+  <div class="sgold">In your chest</div>
+  <div id="ownStash"></div>
+  <p class="note" id="ownNote"></p>
+  <button class="go alt" id="btnOwnClose">Leave</button>
+</div></div>
 <div class="ov" id="ovBoard"><div class="card">
   <h2>Camp records</h2>
   <div class="stats" id="bdStats"></div>
@@ -250,7 +259,7 @@ h2{font-size:30px}
 .mnode.sel{box-shadow:0 0 0 2px #140b04,0 0 0 6px rgba(245,179,36,.95),0 0 22px rgba(255,170,60,.8);animation:mpulse 1.3s infinite}@keyframes mpulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
 #mapPanel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(90vw,370px);padding:12px 14px;border-radius:8px;background:linear-gradient(#3a2614,#1e1309);border:1.5px solid #b8862f;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.35);color:#f3e3bd;text-align:center;pointer-events:auto}
 #mapPanel.leave{opacity:0;pointer-events:none;transition:opacity .3s}
-#mapAsc[hidden]{display:none}.mnode.lock.nol i{display:none}
+#mapAsc[hidden]{display:none}#ownBelt{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}.bslot{width:68px;height:68px;border-radius:12px;border:2px dashed #8a6a3a;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#8a7a5a;font:italic 600 12px Alegreya,Georgia,serif;cursor:pointer}.bslot.on{border-style:solid;border-color:#e9c46a;background:radial-gradient(circle,#2f4a30,#1a1209)}.bslot svg{width:42px;height:42px}.stashRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(184,134,47,.5);border-radius:8px;background:rgba(0,0,0,.2);font:700 15px Alegreya,Georgia,serif;color:#f3e3bd;text-align:left}.stashRow b{margin-left:auto;font:800 20px Nunito,sans-serif;color:#ffd77a}.mnode.lock.nol i{display:none}
 @media (max-height:760px){#mapPanel{padding:8px 12px;bottom:12px}#mapName{font-size:16px}#mapLine,#mapAll{font-size:13px;margin:2px 0 4px}#mapStat{font-size:11.5px;margin-bottom:4px}#mapPanel .go{min-height:40px;padding:8px 12px;font-size:17px;margin-top:4px}#mapRow .go{min-height:34px;font-size:12.5px}#mapAsc{margin-bottom:4px}#mapAsc button{height:26px}}
 #mapAsc{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px}#mapAsc span{font:700 14px Cinzel,Georgia,serif;color:#f3d27a;min-width:150px}#mapAsc button{width:34px;height:30px;border-radius:6px;border:1.5px solid #b8862f;background:#2a1a0c;color:#f3d27a;font:700 18px/1 Georgia,serif}#mapAsc button:disabled{opacity:.3}#mapStat{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 2px}#mapStat[hidden]{display:none}#mapStat .chip{padding:3px 9px;border:1px solid rgba(184,134,47,.6);border-radius:11px;background:rgba(0,0,0,.28);font:700 12px Nunito,sans-serif;color:#cdb58a}#mapStat .chip b{color:#f3d27a;font-weight:800}#mapRow{display:flex;gap:6px}#mapRow .go{font-size:13px;padding:8px 6px;min-height:40px}#mapRow .go:disabled{opacity:.45}
 .pwb{position:relative}.pcnt{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#140b04;border:1.5px solid #e9c46a;color:#f3d27a;font:800 11px/17px Nunito,sans-serif;font-style:normal;text-align:center;box-sizing:border-box}
@@ -5330,7 +5339,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.46';
+const VERSION='Beta 0.6.48';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5895,7 +5904,7 @@ function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.
 function newGame(tut,lvl,ex,mr){
   clearMeshes();LX0=ex?2:3.5;XM=ex?2.9:4.45;setTheme(!!ex);
   const hl=SV.heal||{};const rpl=!tut&&lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]);G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.ex=ex||0;G.mr=mr||0;G.asc=G.mr&&SV.march?SV.march.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if(G.mr&&SV.march)G.camp=clamp(SV.march.camp,1,G.cmax)}
+  G.ex=ex||0;G.mr=mr||0;G.belt=tut?0:beltSurge();G.asc=G.mr&&SV.march?SV.march.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if(G.mr&&SV.march)G.camp=clamp(SV.march.camp,1,G.cmax)}
   hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';$('potw').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
@@ -6437,9 +6446,9 @@ function campUpdate(dt){
   // traders: walk up, they speak, the shop opens
   let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<(n.nr||2.1))near=n}
   if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near)bubble(near,say(near.t.hi))}else CP.closed=null}
-  if(near&&state==='camp'&&near.t.open&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;openShop(near)}}
+  if(near&&state==='camp'&&near.t.open&&!near.t.noShop&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;openShop(near)}}
   if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>3.2)CP.bub=null}
-  filipTick(dt);stallsTick(dt);for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
+  filipTick(dt);stallsTick(dt);ownTick(dt);cageTick(dt);for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
   if(CP.cut)ullaCam(dt);else{const tx=CP.x,tz=CP.z+11,ty=13;if(!CP.cam0){CC.position.set(tx,ty,tz);CP.cam0=true}CC.position.x+=(tx-CC.position.x)*Math.min(1,dt*4);CC.position.z+=(tz-CC.position.z)*Math.min(1,dt*4);CC.position.y=ty;CC.lookAt(CC.position.x,.6,CC.position.z-10.6);}
   // ambient motion
@@ -6463,6 +6472,7 @@ function campDraw2d(){
     c2.beginPath();c2.moveTo(p.x-8,p.y-16+bob);c2.lineTo(p.x+8,p.y-16+bob);c2.lineTo(p.x,p.y-27+bob);c2.closePath();c2.fill()}}
   villageDraw2d(t);
   {const p=cscr(BWELL.x,2.9,BWELL.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta well',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta well',p.x,p.y)}}
+  ownLabel(c2);
   {const p=cscr(BETA.x,2.1,BETA.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta test chest',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta test chest',p.x,p.y)}}
   {const d=arcDoor(),p=cscr(d.x,2.7,d.z),dd=Math.hypot(CP.x-d.x,CP.z-d.z);if(!p.b&&dd<10){const bob=Math.sin(t*3)*3;c2.globalAlpha=clamp(1.4-dd/8,.4,1);c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Knut\u2019s Archive',p.x,p.y+bob);c2.fillStyle='#f3d27a';c2.fillText('Knut\u2019s Archive',p.x,p.y+bob);c2.font='italic 600 12px Alegreya,Georgia,serif';c2.strokeText('walk in',p.x,p.y+15+bob);c2.fillStyle='#e8dcc4';c2.fillText('walk in',p.x,p.y+15+bob);c2.globalAlpha=1}}
   {const p=cscr(41,3.2,0);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Expeditions',p.x,p.y);c2.fillStyle='#f3d27a';c2.fillText('Expeditions',p.x,p.y)}}
@@ -6482,7 +6492,7 @@ $('btnCampMenu').onclick=()=>{if(state!=='camp')return;arcMenuBtns();CP.boardClo
 $('btnCmHero').onclick=()=>{hide('ovCampMenu');const h=SV.heal||{},d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bow.spd),c=.05+bowVal('crit',SV.bow.crit),done=Object.keys(SV.ex||{}).length;
   $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Roads walked',exCount()+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
   const sm=SV.sham||{},hp=[];if(sm.pix)hp.push(['Pixie','Level '+sm.pix+'. Zaps barbarians near the camp.']);if(sm.bliss)hp.push(['Inspirational bliss','Inspirations recharge in 15 s or less.']);if(sm.alch)hp.push(['Alchemy',Math.round(ALCH[sm.alch]*100)+'% of kills pay double gold.']);
-  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+`<div class="hp1"><b>Quickthorn potions</b>${SV.pot||0} in your pack.</div><div class="hp1"><b>Expedition tent</b>${expTentMax()} HP.</div>`;show('ovHero')};
+  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+`<div class="hp1"><b>Quickthorn potions</b>${SV.pot||0} in your tent, ${beltSurge()} on your belt.</div><div class="hp1"><b>Expedition tent</b>${expTentMax()} HP.</div>`;show('ovHero')};
 $('btnHeroClose').onclick=()=>{hide('ovHero');show('ovCampMenu')};
 $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
@@ -6757,7 +6767,7 @@ const SHAM={
 const shamPrice=(k,lv)=>Math.round(SHAM[k].base*Math.pow(1.7,lv)/10)*10;
 const healPrice=(k,lv)=>Math.round(HEAL[k].base*Math.pow(1.45,lv)/10)*10;
 function shopRowsData(){
-  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Triple shooting speed for 10 seconds. Another potion adds 10 more seconds.',stat:'In your pack',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`In stock: <span>${st}</span>`:'Sold out until you bring back more quickthorn'}]}
+  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Triple shooting speed for 10 seconds. Another potion adds 10 more seconds.',stat:'In your tent',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`In stock: <span>${st}</span>`:'Sold out until you bring back more quickthorn'}]}
   if(shopNpc&&shopNpc.t.id==='torv'){const lv=SV.tent||0,max=lv>=3;return[{id:'torv:tent',name:'Stouter tent',d:'Thicker canvas and doubled ropes for the tent you take on the roads east.',stat:'Expedition tent',c:'#c9a46a',ic:'build',lv,mx:3,max,pr:max?0:TENTPR[lv],cur:expTentMax(lv)+' HP',nxt:max?'':expTentMax(lv+1)+' HP',big:false}]}
   if(shopNpc&&shopNpc.t.id==='heal')return Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   if(shopNpc&&shopNpc.t.id==='sham')return Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
@@ -7003,6 +7013,8 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.48',['No more than three of the same potion can go on your belt.','A small cage now stands in the south-west corner of the camp. Its prisoner, Bonas Jrun, has a lot to say about a goat.']],
+['Beta 0.6.47',['Your own tent stands in the north-east corner of the camp. Potions you buy from Sofie go into its chest, and you fill a potion belt with two slots there.','Only the potions on your belt can be drunk in a fight. The belt refills from the chest before every wave, every expedition and every road of the High Road.']],
 ['Beta 0.6.46',['If you took the Old Keep before Ascents existed, Ascent II is now open for you.']],
 ['Beta 0.6.45',['The High Road map panel is cleaner: the road name, a few small stats and the buttons, without the long sentences.']],
 ['Beta 0.6.44',['Ascents: bringing a march home from the Old Keep opens the next Ascent of the High Road. Each Ascent gives enemies 20% more health and 1 more armour, and pays 25% more gold. Pick your Ascent on the map before you set out.','The High Road map now fits between the title and the panel, so no road hides behind the buttons.']],
@@ -7050,6 +7062,25 @@ const NEWS=[
 ];
 function openNews(){$('newsList').innerHTML=NEWS.map(([v,l])=>`<div class="nw"><h3>${v}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');show('ovNews')}
 $('btnNews').onclick=$('btnNews2').onclick=openNews;$('btnNewsClose').onclick=()=>hide('ovNews');
+/* ---------- Bonas Jrun, in the cage at the south-west corner of the camp ---------- */
+const CAGE={x:-7.4,z:16.4};let cageBuilt=false;
+const BONAS={id:'bonas',name:'Bonas Jrun',title:'Prisoner',open:true,noShop:true,
+  hi:['They say I stole a goat, but the goat followed me home of its own free will, and I will tell that to any judge who cares to listen.',
+   'If you happen to find a key on your travels, I would be very grateful, and I would never tell a soul where it came from.',
+   'The guards bring me soup twice a day, and to be honest it is better than anything I ever cooked for myself.',
+   'I have counted every bar in this cage, and there are still sixteen of them, which is exactly the number I was hoping not to find.',
+   'Bonas Jrun is the name, and one day the songs will tell how I got out of here, as soon as I have worked out that part myself.']};
+function buildCage(){cageBuilt=true;const{x,z}=CAGE,K=new Kit(),r=1.05;
+  K.add(RB2,'#4a3a2a',2.5,.16,2.5,x,.08,z).add(RB2,'#3a2a1e',2.5,.12,2.5,x,2.3,z).add(RB2,'#5a4a3a',2.7,.1,2.7,x,2.42,z);
+  for(let i=0;i<4;i++){const sx=i%2?1:-1,sz=i<2?1:-1;K.add(RB2,'#2e2a26',.14,2.3,.14,x+sx*r*1.12,1.15,z+sz*r*1.12)}
+  for(const s of[-1,1])for(let i=1;i<5;i++){const o=-r*1.12+i*(r*2.24/5);K.add(CYL6,'#3a3632',.035,2.2,.035,x+o,1.2,z+s*r*1.12).add(CYL6,'#3a3632',.035,2.2,.035,x+s*r*1.12,1.2,z+o)}
+  for(const y of[.9,1.7])K.add(RB2,'#2e2a26',2.3,.06,.06,x,y,z+r*1.12).add(RB2,'#2e2a26',2.3,.06,.06,x,y,z-r*1.12).add(RB2,'#2e2a26',.06,.06,2.3,x+r*1.12,y,z).add(RB2,'#2e2a26',.06,.06,2.3,x-r*1.12,y,z);
+  K.add(RB,'#8a6a2a',.22,.26,.08,x+.4,1.0,z+r*1.15).add(CYL,'#6b5a4a',.2,.14,.2,x-.55,.2,z-.5).add(CYL,'#c9a46a',.17,.02,.17,x-.55,.27,z-.5).add(RB2,'#7a6a4a',.9,.08,.5,x+.3,.2,z-.55);
+  CS.add(K.mesh(VCM,true,true));col(x,z,1.35);
+  const k=kkMake('Knight',{show:[],shadow:true,sc:1.0}),g=k.g;g.position.set(x,.16,z+.1);g.rotation.y=0;CS.add(g);
+  try{const m=k.mat;if(m&&m.map){m.map=cellTex(m.map,{'0,1':'#5a3a1e','1,1':'#5a3a1e','0,3':'#8a7a5a','1,3':'#8a7a5a','0,6':'#6b5a42','0,7':'#6b5a42','1,6':'#6b5a42','1,7':'#6b5a42'});m.needsUpdate=true}}catch(e){}
+  NPCS.push({t:BONAS,g,k,x,z,ph:rnd()*6,talk:0,nr:2.5,ly:2.95})}
+function cageTick(dt){if(!cageBuilt)buildCage()}
 /* ---------- Filip the fletcher: fire arrows, after wave 3 ---------- */
 const FIL={x:-8.4,z:-10.8,built:false,o:null};
 const FIL_LINES=['So you are the one who has been keeping the barbarians off our river. I am Filip, and I make arrows, which I suppose makes us partners of a sort.',
@@ -7089,6 +7120,38 @@ function filipChoose(a,inCut){if(a!=='leave'){SV.arrow=a;SV.filip=1;save();snd(a
   const t=a==='leave'?'Come back whenever you change your mind.':a==='fire'?'Fire arrows it is, so mind your fingers when you light them.':'Plain arrows it is, straight and true.';
   $('dlgPick').innerHTML='';$('dlgTxt').textContent=t;if(inCut){ullaEnd(1600,null)}else setTimeout(()=>{hide('dlg');$('dlg').classList.remove('pick');state='camp'},1300)}
 $('dlg').addEventListener('click',e=>{if(state!=='filip')return;const b=e.target.closest('.dpk');if(b&&b.dataset.ar)filipChoose(b.dataset.ar,false)});
+/* ---------- your own tent: the potion chest and the belt you carry into a fight ---------- */
+const OWN={x:15.6,z:-15};let ownBuilt=false,ownFlag=null;
+const beltSlots=()=>SV.belt||2;
+function beltSet(){if(!Array.isArray(SV.beltSet))SV.beltSet=[];while(SV.beltSet.length<beltSlots())SV.beltSet.push('surge');SV.beltSet.length=beltSlots();return SV.beltSet}
+const POTCAP=3,beltSurge=()=>Math.min(POTCAP,beltSet().filter(x=>x==='surge').length);
+const beltLeft=()=>G?Math.min(G.belt||0,SV.pot||0):0;
+function buildOwn(){ownBuilt=true;const{x,z}=OWN,K=new Kit();
+  K.add(CONE,'#3d6b45',1.75,2.5,1.75,x,1.25,z).add(BAND,'#d9b45a',1.76,.14,1.76,x,.5,z).add(BAND,'#d9b45a',.9,.1,.9,x,1.75,z);
+  K.add(RB,'#1c120a',.62,1.0,.06,x,.5,z+1.32,.5,0,0).add(RB2,'#2f5236',.42,1.05,.05,x-.42,.52,z+1.3,.5,0,.35).add(RB2,'#2f5236',.42,1.05,.05,x+.42,.52,z+1.3,.5,0,-.35);
+  K.add(CYL6,'#4a2f18',.04,3.4,.04,x+.15,2.6,z);
+  // the potion rack beside the door
+  K.add(RB2,'#6b4a2e',1.0,.08,.4,x+1.9,.55,z+.9).add(RB2,'#6b4a2e',1.0,.08,.4,x+1.9,1.05,z+.9);for(const s of[-1,1])K.add(RB2,'#5a3d25',.08,1.1,.4,x+1.9+s*.48,.55,z+.9);
+  for(let i=0;i<4;i++)K.add(CYL,'#5fcf8a',.07,.2,.07,x+1.6+i*.2,.69,z+.9).add(CYL,'#8a6238',.035,.05,.035,x+1.6+i*.2,.82,z+.9);
+  K.add(CYL,'#9ff0bf',.07,.2,.07,x+1.75,1.19,z+.9).add(CYL,'#5fcf8a',.07,.2,.07,x+2.05,1.19,z+.9);
+  // bedroll and quiver stand on the other side
+  K.add(CYL,'#8a3a2a',.2,.9,.2,x-1.85,.2,z+.7,0,0,H2).add(CYL6,'#5a3d25',.04,1.2,.04,x-1.9,.6,z+1.4).add(CYL,'#6b4a2e',.12,.5,.12,x-1.9,.75,z+1.4);
+  CS.add(K.mesh(VCM,true,true));col(x,z,1.8);col(x+1.9,z+.9,.6);col(x-1.85,z+.9,.5);
+  const fg=new THREE.Group();fg.position.set(x+.15,3.15,z);const fk=new Kit().add(RB2,'#b5342c',.7,.38,.02,.36,0,0);fg.add(fk.mesh(VCM,false,false));CS.add(fg);ownFlag=fg;
+  glow('#9ff0bf',.7,x+1.9,.9,z+.9,CS)}
+function ownTick(dt){if(!ownBuilt)buildOwn();if(ownFlag)ownFlag.rotation.y=Math.sin(performance.now()/700)*.35;
+  const d=Math.hypot(CP.x-OWN.x,CP.z-(OWN.z+1.9));if(d>2.6)CP.ownClosed=false;if(state==='camp'&&d<1.5&&!CP.ownClosed)openOwn()}
+function ownLabel(c2){const p=cscr(OWN.x,3.7,OWN.z);if(p.b)return;c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Your tent',p.x,p.y);c2.fillStyle='#f3d27a';c2.fillText('Your tent',p.x,p.y)}
+const POTBIG='<svg width="34" height="34" viewBox="0 0 24 24"><g transform="translate(1.5 1) scale(.88)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#e9f7ee"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></g></svg>';
+function renderOwn(){const B=beltSet(),n=SV.pot||0;
+  $('ownBeltN').textContent=B.filter(Boolean).length+' of '+B.length;
+  $('ownBelt').innerHTML=B.map((x,i)=>`<button class="bslot${x?' on':''}" data-i="${i}" aria-label="Belt slot ${i+1}">${x?POTBIG:'<span>empty</span>'}</button>`).join('');
+  $('ownStash').innerHTML=`<div class="stashRow">${POTBIG}<span>Quickthorn surge potion</span><b>${n}</b></div>`;
+  $('ownNote').textContent=n<beltSurge()?'Sofie by the east gate brews more from the quickthorn you bring home.':''}
+function openOwn(){if(state!=='camp')return;CP.joy=null;state='own';renderOwn();show('ovOwn');snd(392,.12,'sine',.05,523)}
+function closeOwn(){hide('ovOwn');state='camp';CP.ownClosed=true;save()}
+$('btnOwnClose').onclick=closeOwn;
+$('ownBelt').addEventListener('click',e=>{const b=e.target.closest('.bslot');if(!b)return;const B=beltSet(),i=+b.dataset.i;if(!B[i]&&B.filter(x=>x==='surge').length>=POTCAP){snd(200,.12,'square',.04);return}B[i]=B[i]?null:'surge';save();renderOwn();snd(B[i]?620:420,.08,'sine',.05)});
 /* ---------- the High Road: Quickthorn potions, the expedition tent, and the long march ---------- */
 const ROM8=['I','II','III','IV','V','VI','VII','VIII'];
 const MAR=[
@@ -7108,15 +7171,15 @@ if(((SV.marchBest||0)>=8||(SV.marchWins||0)>0)&&(SV.ascMax||1)<2){SV.ascMax=2;sa
 /* ---- in battle: the potion and the repair kit ---- */
 const POTSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></svg>';
 const KITSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M14.5 3.5l3-1.5 4.5 4.5-1.5 3-2-.6-2.4 2.4-3.4-3.4 2.4-2.4z" fill="#fff"/><path d="M11.4 9.2l3.4 3.4L5.6 21.8a2.4 2.4 0 0 1-3.4-3.4z" fill="#fff"/></svg>';
-function powExtraKey(){return!G.tut&&((SV.pot||0)>0||G.surge>0)?'p'+(SV.pot||0)+(G.surge>0?'a':''):''}
+function powExtraKey(){return!G.tut&&(beltLeft()>0||G.surge>0)?'p'+beltLeft()+(G.surge>0?'a':''):''}
 function powExtraHtml(){let h='';
-  if(!G.tut&&((SV.pot||0)>0||G.surge>0))h+=`<button class="pwb" data-id="surge" style="--c:#5fcf8a" aria-label="Quickthorn potion"><div>${POTSVG}<span></span></div><em class="pcnt">${SV.pot||0}</em></button>`;
+  if(!G.tut&&(beltLeft()>0||G.surge>0))h+=`<button class="pwb" data-id="surge" style="--c:#5fcf8a" aria-label="Quickthorn potion"><div>${POTSVG}<span></span></div><em class="pcnt">${beltLeft()}</em></button>`;
   return h}
 function powExtraTick(b){const s=b.querySelector('span');let t;
   if(b.dataset.id==='surge'){const on=G.surge>0;b.style.setProperty('--p',on?(G.surge/(G.surgeM||10)).toFixed(3):1);b.classList.toggle('act',on);t=on?Math.ceil(G.surge)+'s':'GO'}
   else{const ok=!!(SV.march&&SV.march.kits>0&&G.camp<G.cmax);b.style.setProperty('--p',ok?1:0);b.classList.toggle('cdn',!ok);t=ok?'MEND':''}
   if(s.textContent!==t)s.textContent=t}
-function drinkSurge(){if(state!=='play'||!G||G.tut||(SV.pot||0)<=0)return;SV.pot--;save();const was=G.surge>0;G.surge+=10;G.surgeM=was?G.surge:10;powK='';
+function drinkSurge(){if(state!=='play'||!G||G.tut||beltLeft()<=0)return;SV.pot--;G.belt--;save();const was=G.surge>0;G.surge+=10;G.surgeM=was?G.surge:10;powK='';
   toast(was?'Ten more seconds of surge':'Quickthorn surge!','#5fcf8a');snd(520,.18,'triangle',.05,880);snd(880,.25,'sine',.04,1320);burst(G.a.x,1.2,0,'#7be0a0',12,90)}
 function useKit(){if(state!=='play'||!G||!G.mr||!SV.march||SV.march.kits<=0||G.camp>=G.cmax)return;SV.march.kits--;G.camp=G.cmax;save();powK='';hudK='';
   toast('The tent is mended','#7bb8e8');snd(300,.12,'square',.04,240);setTimeout(()=>snd(360,.12,'square',.04,300),140)}
@@ -7461,7 +7524,7 @@ function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bo
   else s+=`<p class="cdxNote">No pixie yet.</p>`;
   const lst=rows=>rows.map(([a,b])=>`<div class="rkL"><b>${a}</b>${b}</div>`).join('');
   s+=`${lst([['Alchemy',sm.alch?Math.round(ALCH[sm.alch]*100)+'% of kills pay double, about ×'+(1+ALCH[sm.alch]).toFixed(2)+' gold':'Not learned'],['Inspirational bliss',sm.bliss?'Recharge capped at 15 s':'Not learned']])}`;
-  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s. Each extra potion adds 10 s.'],['Potions in your pack',String(SV.pot||0)],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
+  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s. Each extra potion adds 10 s.'],['Potions in your tent',String(SV.pot||0)],['Potion belt',beltSurge()+' of '+beltSlots()+' slots filled, refilled before every fight and every road'],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
   $('reckBody').innerHTML=s}
 /* wiring */
 $('cdxBody').addEventListener('click',e=>{const b=e.target.closest('.cdxE');if(!b||b.classList.contains('lock'))return;cdxSel=b.dataset.k;renderCodex();$('cdxBody').scrollTop=0;snd(520,.06,'sine',.04)});
@@ -7489,7 +7552,7 @@ function loop(now){
   const raw=(now-last)/1000;const dt=Math.min(.05,raw);last=now;perfAdapt(raw);
   if(state==='map'||state==='mapgo'){mapRender(dt);requestAnimationFrame(loop);return}
   if(state==='tent'||state==='tentbook'||(state==='tentgo'&&CA.g.parent===IS)){tentUpdate(dt);R.render(IS,IC);tentDraw2d();requestAnimationFrame(loop);return}
-  if(state==='camp'||state==='cut'||state==='filip'||state==='tentgo'||state==='shop'||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
+  if(state==='camp'||state==='cut'||state==='filip'||state==='tentgo'||state==='shop'||state==='own'||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
   if(state==='play'&&G)update(dt);
   pose(dt);
   if(state==='intro'&&G)camPan(dt);else{const sh=G?G.shake*.5:0;cam.position.set(camBase.x+(rnd()-.5)*sh,camBase.y+(rnd()-.5)*sh,camBase.z)}
