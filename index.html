@@ -5330,7 +5330,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.45';
+const VERSION='Beta 0.6.46';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -7003,6 +7003,7 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.46',['If you took the Old Keep before Ascents existed, Ascent II is now open for you.']],
 ['Beta 0.6.45',['The High Road map panel is cleaner: the road name, a few small stats and the buttons, without the long sentences.']],
 ['Beta 0.6.44',['Ascents: bringing a march home from the Old Keep opens the next Ascent of the High Road. Each Ascent gives enemies 20% more health and 1 more armour, and pays 25% more gold. Pick your Ascent on the map before you set out.','The High Road map now fits between the title and the panel, so no road hides behind the buttons.']],
 ['Beta 0.6.43',['The Quickthorn surge no longer mends hearts. It is pure speed now.']],
@@ -7102,6 +7103,7 @@ const MAR=[
 const exCount=()=>Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length,exAll=()=>exCount()>=6;
 const TENTPR=[250,500,900],expTentMax=lv=>10+3*(lv===undefined?(SV.tent||0):lv),stallOpen=()=>exCount()>=1;
 if(!SV.v5){SV.v5=1;SV.herb=(SV.herb||0)+4*exCount();save()}
+if(((SV.marchBest||0)>=8||(SV.marchWins||0)>0)&&(SV.ascMax||1)<2){SV.ascMax=2;save()}
 
 /* ---- in battle: the potion and the repair kit ---- */
 const POTSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></svg>';
