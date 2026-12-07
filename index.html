@@ -15,7 +15,7 @@
 :root{color-scheme:dark;--ink:#fff7ea;--panel:rgba(14,14,26,.66);--gold:#f5b324;--card:#1c1f2e;--line:#3a3f5c}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#24263d;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.travel .trBtn,.travel .trGo{opacity:1!important}}
 </style>
 </head>
 <body>
@@ -5358,7 +5358,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.68';
+const VERSION='Beta 0.6.70';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5977,7 +5977,7 @@ function flashPill(id){const el=$(id);el.classList.remove('hit');void el.offsetW
 
 let EID=0;
 function mkE(ty,lane,o={}){
-  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(.4+.6*Math.min(1,G.t/600))*(1+G.t/260)*endX():WHP[G.lvl||1]*(G.mr?(1+.1*(G.mr-1))*(1+.2*((G.asc||1)-1)):G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
+  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(.7+.3*Math.min(1,G.t/600))*(1+G.t/260)*endX():WHP[G.lvl||1]*(G.mr?(1+.1*(G.mr-1))*(1+.2*((G.asc||1)-1)):G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
   const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ogre'||ty==='ally'?0:Math.floor(G.t/70)+(G.mr?(G.mr>=7?2:G.mr>=4?1:0)+(G.asc||1)-1:G.tut||G.ex?0:(G.lvl>=7?Math.min(2,Math.floor(G.t/150))+Math.max(0,Math.floor((G.t-360)/90)):Math.min(2,Math.floor(((G.lvl||1)-1)/2))))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
   e.ally=ty==='ally';e.role=o.role||null;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[(G.ex?'b_':'')+ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
 const endX=()=>G.t>360?Math.pow(1.22,(G.t-360)/60):1;
@@ -7052,6 +7052,8 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.70',['Fixed the missing Start the fight button on computers that have animations turned off.']],
+['Beta 0.6.69',['Without End starts harder again, about as tough as wave 4 from the first second.']],
 ['Beta 0.6.68',['Once the High Road, the Frost Pass and the Ash Steps are all finished, the east gate takes you straight to the Ogre Fells instead of a finished map.']],
 ['Beta 0.6.67',['An expedition is a whole journey again and the roads are the stops along it, so the first map is The Roads East once more, with six roads.','The camp keeps up with you. Bram, Sigrid, Ulla, Knut, Sofie, Torvald, Filip, Hannah, Bonas and the villagers all have new things to say as you beat the Warlord, climb the High Road, the Frost Pass and the Ash Steps, and meet the ogres.','Now and then the gate guards get into a spat with each other, and you get to listen.','The guards want to know about the goat theft.','Every road you win has a small chance of turning up a little iron key. Nobody knows what it opens.','Hannah sells a bigger jar for 400 gold. It holds 32 fireflies and a full one gives Sofie 8 glow. The night ends as soon as the jar is full.']],
 ['Beta 0.6.65',['The three ascents are now three places on the map: the High Road, the Frost Pass and the Ash Steps. The roads are just as hard as the ascents were, and each place has its own eight roads on a map much like the High Road, with snow in the pass and embers on the steps.','When you take the last road of a place, it is finished for good and the next one opens, and Old Ulla tells you about it. Until then you can go home and set out again as often as you like.','Every ogre fight you win now has a one in three chance of 3 quickthorn and a one in three chance of 3 eyebright, on top of the ironroot.']],
