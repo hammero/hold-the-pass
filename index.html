@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#24263d;color:var(--in
 body.tut #toasts{top:170px}
 #pows.tutpulse .pwb{animation:tp 1s infinite}
 @keyframes tp{50%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(245,179,36,.6)}}
-#pows{position:fixed;right:10px;bottom:14px;display:flex;gap:8px;z-index:3}
+#pows{position:fixed;right:10px;bottom:14px;display:flex;gap:8px;z-index:3}#potw{position:fixed;left:10px;bottom:14px;display:flex;gap:8px;z-index:3}
 .pwb{width:62px;height:62px;border-radius:50%;border:0;padding:4px;cursor:pointer;background:conic-gradient(var(--c) calc(var(--p)*360deg),rgba(255,255,255,.15) 0);display:grid;place-items:center;touch-action:manipulation}
 .pwb>div{width:100%;height:100%;border-radius:50%;background:#161827;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;line-height:1;transition:background .15s}
 .pwb.cdn{opacity:.6}.pwb.act>div{background:var(--c);box-shadow:0 0 18px var(--c)}
@@ -66,7 +66,7 @@ body.tut #toasts{top:170px}
   <span class="pill" id="time">0:00</span>
   <button class="ib" id="btnPause" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
 </div>
-<div id="pows"></div>
+<div id="pows"></div><div id="potw"></div>
 <div id="campHud" hidden><div class="pill" id="chestP"><svg width="18" height="16" viewBox="0 0 18 16"><rect x="1" y="5" width="16" height="10" rx="2" fill="#8a5a2b" stroke="#3a2410" stroke-width="1.2"/><path d="M1 7Q9 0 17 7" fill="#a06d3a" stroke="#3a2410" stroke-width="1.2"/><rect x="7.5" y="6.5" width="3" height="4" rx="1" fill="#f5b324"/></svg><span id="chestTxt">0</span></div><span class="sp"></span>
   <button class="ib" id="btnCampMenu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="2.4" rx="1.2" fill="currentColor"/><rect x="2" y="8" width="14" height="2.4" rx="1.2" fill="currentColor"/><rect x="2" y="13" width="14" height="2.4" rx="1.2" fill="currentColor"/></svg></button></div>
 <div id="fade"></div>
@@ -178,13 +178,13 @@ h2{font-size:30px}
 <div class="ov" id="ovTravel"><div class="travel">
   <p class="trNum" id="trNum"></p><h2 id="trName"></h2>
   <svg id="trRoute" viewBox="0 0 260 70" width="260" height="70"><path d="M14 52 C 60 10, 100 64, 140 34 S 210 18, 246 30" fill="none" stroke="#6b4a26" stroke-width="2.4" stroke-dasharray="4 6" stroke-linecap="round"/><circle cx="14" cy="52" r="5" fill="#6b4a26"/><path class="trX" d="M240 24 l12 12 M252 24 l-12 12" stroke="#a0221c" stroke-width="3" stroke-linecap="round"/><circle class="trDot" r="5" fill="#a0221c"/></svg>
-  <p id="trLine"></p><p class="trGo">You leave through the east gate…</p>
+  <p id="trLine"></p><button class="go trBtn" id="trBtn">Start the fight</button>
 </div></div>
 <div id="mapUI"><canvas id="mapBg"></canvas>
   <div id="mapHead"><div class="mtl" id="mapTitle">The Roads East</div><span id="mapCount"></span></div>
   <button id="mapBack">‹ Camp</button>
   <div id="mapNodes"></div>
-  <div id="mapPanel"><b id="mapName"></b><p id="mapLine"></p><p id="mapAll" hidden>Every road is walked. Your arrows remember the way.</p>
+  <div id="mapPanel"><div id="mapAsc" hidden><button id="ascL" aria-label="Lower ascent">‹</button><span id="ascT"></span><button id="ascR" aria-label="Higher ascent">›</button></div><b id="mapName"></b><p id="mapLine"></p><p id="mapAll" hidden>Every road is walked. Your arrows remember the way.</p>
     <p id="mapStat" hidden></p><button class="go" id="mapGo">Set out</button><div id="mapRow"><button class="go alt" id="mapKit" hidden>Mend the tent</button><button class="go alt" id="mapHome" hidden>Go home</button></div></div>
 </div>
 <div class="ov" id="ovLog"><div class="book">
@@ -250,7 +250,9 @@ h2{font-size:30px}
 .mnode.sel{box-shadow:0 0 0 2px #140b04,0 0 0 6px rgba(245,179,36,.95),0 0 22px rgba(255,170,60,.8);animation:mpulse 1.3s infinite}@keyframes mpulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
 #mapPanel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(90vw,370px);padding:12px 14px;border-radius:8px;background:linear-gradient(#3a2614,#1e1309);border:1.5px solid #b8862f;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.35);color:#f3e3bd;text-align:center;pointer-events:auto}
 #mapPanel.leave{opacity:0;pointer-events:none;transition:opacity .3s}
-#mapStat{margin:0 0 6px;font:700 12.5px Nunito,sans-serif;color:#e9c46a}#mapRow{display:flex;gap:6px}#mapRow .go{font-size:13px;padding:8px 6px;min-height:40px}#mapRow .go:disabled{opacity:.45}
+#mapAsc[hidden]{display:none}.mnode.lock.nol i{display:none}
+@media (max-height:760px){#mapPanel{padding:8px 12px;bottom:12px}#mapName{font-size:16px}#mapLine,#mapAll{font-size:13px;margin:2px 0 4px}#mapStat{font-size:11.5px;margin-bottom:4px}#mapPanel .go{min-height:40px;padding:8px 12px;font-size:17px;margin-top:4px}#mapRow .go{min-height:34px;font-size:12.5px}#mapAsc{margin-bottom:4px}#mapAsc button{height:26px}}
+#mapAsc{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px}#mapAsc span{font:700 14px Cinzel,Georgia,serif;color:#f3d27a;min-width:150px}#mapAsc button{width:34px;height:30px;border-radius:6px;border:1.5px solid #b8862f;background:#2a1a0c;color:#f3d27a;font:700 18px/1 Georgia,serif}#mapAsc button:disabled{opacity:.3}#mapStat{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 2px}#mapStat[hidden]{display:none}#mapStat .chip{padding:3px 9px;border:1px solid rgba(184,134,47,.6);border-radius:11px;background:rgba(0,0,0,.28);font:700 12px Nunito,sans-serif;color:#cdb58a}#mapStat .chip b{color:#f3d27a;font-weight:800}#mapRow{display:flex;gap:6px}#mapRow .go{font-size:13px;padding:8px 6px;min-height:40px}#mapRow .go:disabled{opacity:.45}
 .pwb{position:relative}.pcnt{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#140b04;border:1.5px solid #e9c46a;color:#f3d27a;font:800 11px/17px Nunito,sans-serif;font-style:normal;text-align:center;box-sizing:border-box}
 #mapName{font:700 18px Cinzel,Georgia,serif;color:#f3d27a}#mapLine,#mapAll{margin:4px 0 8px;font:italic 600 15px Alegreya,Georgia,serif}
 body.maping #campHud,body.maping #hud,body.maping #ov2d,body.cutting #ov2d{display:none!important}
@@ -326,7 +328,7 @@ body.tut #toasts{top:186px}
 #ovTravel{z-index:14;background:radial-gradient(ellipse at center,#2a1d0e,#080502)}
 .travel{width:min(88vw,360px);padding:22px 20px 18px;border-radius:10px;text-align:center;color:#3a2410;background:linear-gradient(#efe0bc,#d9c393);box-shadow:0 12px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(120,80,30,.35);animation:trIn .5s ease-out}
 .travel h2{font:700 22px Cinzel,Georgia,serif;margin:0 0 6px;color:#4a2a0c}.travel .trNum{font:700 12px Cinzel,Georgia,serif;letter-spacing:.16em;color:#a0221c;margin:0 0 2px;text-transform:uppercase}
-.travel p{font:italic 600 14px Alegreya,Georgia,serif;margin:6px 0 0}.travel .trGo{font-size:13px;color:#6b4a26;opacity:0;animation:trFade .6s 1.2s forwards}
+.travel p{font:italic 600 14px Alegreya,Georgia,serif;margin:6px 0 0}.travel .trBtn{margin-top:16px;width:100%;opacity:0;animation:trFade .6s 1.4s forwards}.travel .trGo{font-size:13px;color:#6b4a26;opacity:0;animation:trFade .6s 1.2s forwards}
 #trRoute path:first-child{stroke-dashoffset:300}#trRoute.run path:first-child{animation:trDash 2.2s linear forwards}
 #trRoute .trDot{offset-path:path('M14 52 C 60 10, 100 64, 140 34 S 210 18, 246 30');offset-distance:0%}#trRoute.run .trDot{animation:trMove 2.2s ease-in-out forwards}
 @keyframes trMove{to{offset-distance:100%}}@keyframes trDash{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}@keyframes trIn{from{opacity:0;transform:scale(.94)}}@keyframes trFade{to{opacity:1}}
@@ -5328,7 +5330,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.40';
+const VERSION='Beta 0.6.45';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5893,11 +5895,11 @@ function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.
 function newGame(tut,lvl,ex,mr){
   clearMeshes();LX0=ex?2:3.5;XM=ex?2.9:4.45;setTheme(!!ex);
   const hl=SV.heal||{};const rpl=!tut&&lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]);G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.ex=ex||0;G.mr=mr||0;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if(G.mr&&SV.march)G.camp=clamp(SV.march.camp,1,G.cmax)}
-  hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';
+  G.ex=ex||0;G.mr=mr||0;G.asc=G.mr&&SV.march?SV.march.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if(G.mr&&SV.march)G.camp=clamp(SV.march.camp,1,G.cmax)}
+  hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';$('potw').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
-  state='intro';if(G.mr)banner('Road '+ROM8[G.mr-1],MAR[G.mr-1].n);else if(G.ex)banner('Expedition '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
+  state='intro';if(G.mr)banner((G.asc>1?'Ascent '+rom(G.asc)+' · ':'')+'Road '+ROM8[G.mr-1],MAR[G.mr-1].n);else if(G.ex)banner('Expedition '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
 }
 function camStart(){
   const tut=!!G.tut;$('hud').hidden=false;$('tut').hidden=!tut;state='play';
@@ -5944,8 +5946,8 @@ function flashPill(id){const el=$(id);el.classList.remove('hit');void el.offsetW
 
 let EID=0;
 function mkE(ty,lane,o={}){
-  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.ex?.85:1)*(G.mr?1+.03*(G.mr-1):1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
-  const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ally'?0:Math.floor(G.t/70)+(G.tut||G.ex?0:Math.min(2,Math.floor(((G.lvl||1)-1)/2)))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
+  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.mr?(1+.1*(G.mr-1))*(1+.2*((G.asc||1)-1)):G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
+  const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ally'?0:Math.floor(G.t/70)+(G.mr?(G.mr>=7?2:G.mr>=4?1:0)+(G.asc||1)-1:G.tut||G.ex?0:Math.min(2,Math.floor(((G.lvl||1)-1)/2)))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
   e.ally=ty==='ally';e.role=o.role||null;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[(G.ex?'b_':'')+ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
 const LF=()=>G.lvl>=7?1:clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
@@ -5955,7 +5957,7 @@ function pickType(t){
   for(const k in TYI){const[iw,w]=TYI[k];if(G.lvl>iw)o.push([k,w]);else if(G.lvl===iw){const r=clamp((f-.25)/.5,0,1);if(r>0)o.push([k,w*r])}}
   let s=o.reduce((a,b)=>a+b[1],0)*rnd();for(const[k,w]of o){s-=w;if(s<=0)return k}return'grunt'}
 function spawnGroup(){
-  if(G.ex){const f=LF(),n=2+(rnd()<.6?1:0)+(f>.5&&rnd()<.6?1:0)+((G.mr?G.mr>3:G.ex>3)&&rnd()<.5?1:0),ls=[0,1,2,3,4].sort(()=>rnd()-.5).slice(0,Math.min(5,n));for(const l of ls)mkE(pickType(G.t),l,{dz:rnd()*3});return}
+  if(G.ex){const f=LF(),n=2+(rnd()<.6?1:0)+(f>.5&&rnd()<.6?1:0)+((G.mr?G.mr>3:G.ex>3)&&rnd()<.5?1:0)+(G.mr>6&&rnd()<.5?1:0),ls=[0,1,2,3,4].sort(()=>rnd()-.5).slice(0,Math.min(5,n));for(const l of ls)mkE(pickType(G.t),l,{dz:rnd()*3});return}
   const t=G.t,f=LF(),lv=G.lvl,n=2+rint(2)+(f>.35?1:0)+(f>.65?1:0)+(f>.85?1:0)+(lv>=4?1:0)+(lv>=6?1:0)+(lv===6&&f>.8?Math.min(3,Math.floor((f-.8)*15)+1):0)+(lv>=7?Math.min(3,Math.floor(t/70)+1):0);
   const lanes=[0,1,2,3,4,5,6,7].sort(()=>rnd()-.5).slice(0,Math.min(8,n));
   for(const l of lanes){if(!G.d1){G.d1=1;G.gotD=1;mkE('grunt',l,{sp:'dmg',dz:rnd()*3});continue}const ty=pickType(t);let sp=null;if(ty==='grunt'){G.noUp++;if(rnd()<lerp(.14,.2,f)||G.noUp>=13){sp=pickSp();G.noUp=0;if((sp==='build'&&G.camp>=CAMPMAX)||(sp==='medic'&&G.hp>=HPMAX))sp=['spd','dmg','crit'][rint(3)];if(sp!=='build'&&sp!=='medic'){G.spc=(G.spc||0)+1;if(sp==='dmg')G.gotD=1;else if(!G.gotD&&G.spc>=3){sp='dmg';G.gotD=1}}}}
@@ -5974,8 +5976,7 @@ function spawnWall(){
 function spawnChief(){let l=1+rint(6);if(wallUp()){const w=wallLanes(),ok=[1,2,3,4,5,6].filter(k=>!w.some(q=>Math.abs(k-q)<=2));if(ok.length)l=ok[rint(ok.length)]}mkE('chief',l,{hpm:1+G.chiefs*.5});mkE('grunt',l-1,{dz:2});mkE('grunt',l+1,{dz:2});banner('A chief approaches','Kill him for a power')}
 function startBoss(){G.bossPhase=true;const e=mkE('boss',null);e.st='enter';e.atk=0;e.ph=0;e.dbl=false;G.boss=e;banner('The Warlord','Kill him to save the camp');snd(70,1,'sawtooth',.08,40)}
 function shoot(){
-  if(G.surge>0&&rnd()<1/12&&G.hp<G.hmax){G.hp++;txt(G.a.x,2,0,'+1 HP','#7be07b',1);snd(660,.15,'sine',.05,990)}
-  const vl=G.pw.volley||1,offs=G.act.volley?(vl>=3?[-2*L,-L,0,L,2*L]:[-L,0,L]):[0];
+    const vl=G.pw.volley||1,offs=G.act.volley?(vl>=3?[-2*L,-L,0,L,2*L]:[-L,0,L]):[0];
   for(const o of offs){const x=G.a.x+o;if(Math.abs(x)>5.1)continue;const hm=!!G.fire,m=arrowMesh(hm);archer.kick=1;G.ar.push({x,z:-.4,dmg:Math.max(1,dmg()-(hm?2:0)),fire:hm,left:G.act.pierce?2+(G.pw.pierce||1):1,pc:!!G.act.pierce,hit:new Set(),m,homing:false,tg:null,tb:0,vx:0})}
 }
 function throwAxe(x0,z0,tx,s){const dx=tx-x0,dz=0-z0,d=Math.hypot(dx,dz),sp=13;G.axes.push({x:x0,z:z0,vx:dx/d*sp,vz:dz/d*sp,r:0,m:axeMesh(s||1),dead:false});snd(400,.15,'sawtooth',.03,200)}
@@ -6005,21 +6006,22 @@ function kill(e,rew){
   if(e.ty==='bomb')dropBomb(e);
   if(e.ally){burst(e.x,1,e.z,SP[e.role].c,10,110);toast(e.role==='build'?'You shot the builder':'You shot the healer','#ff8a5a');snd(140,.3,'triangle',.06,70);return}
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
-  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
+  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);if(G.asc>1)c=Math.round(c*(1+.25*(G.asc-1)));const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
   if(e.sp){const s=SP[e.sp];if(s.ap()){G.got++;ring2(e.x,1.2*e.sz,e.z,s.c,60,.55);txt(e.x,2.2*e.sz,e.z,s.txt,s.c,1);toast(s.txt,s.c);snd(880,.14,'sine',.06,1320)}else{txt(e.x,2.2*e.sz,e.z,e.sp==='build'?'Camp already full':'Already full HP',s.c,1)}}
-  if(e.ty==='chief'&&!e.gift)setTimeout(()=>{if(!openPick()){G.gold+=12;toast('+12 gold: your inspirations are at their best','#f5b324')}},400);
+  if(e.ty==='chief'&&!e.gift)setTimeout(pickOrGold,400);
   if(e.ty==='boss'){G.shake=.6;G.bossDead=true;banner('Warlord down!','Finish off the rest of them')}}
 
 /* ---------- update ---------- */
 const keys={};
 function update(dt){
+  if(G.pq>0){G.pqd=(G.pqd||0)+dt;if(G.pqd>.5){G.pqd=0;G.pq--;pickOrGold()}}
   G.t+=dt;const a=G.a;
   if((G.bossDead||G.lvlEnd)&&G.en.every(e=>e.dead||e.ally)){G.endT+=dt;if(G.endT>1.6)return end('win')}
   if(G.tut)tutUpdate(dt);
   else if((G.lvl<6||G.ex)&&!G.bossPhase&&G.t>=LTG()){G.bossPhase=G.lvlEnd=true;toast('No more are coming: clear the path!','#f3d27a')}
   else if(!G.bossPhase){
-    G.spawnT-=dt;if(G.spawnT<=0){spawnGroup();G.spawnT=(G.ex?lerp(3.1,2.5,LF()):lerp(3.0,2.4,LF()))*(.85+rnd()*.3)*(G.lvl===6?1-.4*clamp((LF()-.7)/.3,0,1):1)}
-    if(G.ex&&!G.gift&&G.t>=LTG()*.2){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;(SV.seen||(SV.seen={})).gift=1;banner('A gold-marked brute','Bring him down');}
+    G.spawnT-=dt;if(G.spawnT<=0){spawnGroup();G.spawnT=(G.ex?lerp(3.1,2.5,LF())*(G.mr?1-.025*(G.mr-1):1):lerp(3.0,2.4,LF()))*(.85+rnd()*.3)*(G.lvl===6?1-.4*clamp((LF()-.7)/.3,0,1):1)}
+    if(G.ex&&!G.gift&&G.t>=LTG()*.2){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;if(e.m.ring)e.m.ring.visible=false;for(const o of e.m.g.children)if(o.isSprite&&o.position.y===.4&&o.position.x===0)o.visible=false;(SV.seen||(SV.seen={})).gift=1;banner('The bandit champion','Bring him down');}
     if(!G.ex&&G.chiefs<CHL[G.lvl].length&&G.t>=CHL[G.lvl][G.chiefs]){spawnChief();G.chiefs++}
     if(G.t>=G.wallT){G.wallT+=WALLGAP;if(G.lvl>=3&&!G.ex&&!wallUp()&&G.t<LT[G.lvl]-20)spawnWall()}
     if(G.lvl===6&&G.t>=LT[6])startBoss()}
@@ -6170,7 +6172,7 @@ function draw2d(){
       if(e.st==='chargeW'){const pts=[scr(e.cx-1.7,.03,e.z),scr(e.cx+1.7,.03,e.z),scr(e.cx+1.7,.03,.8),scr(e.cx-1.7,.03,.8)];c2.fillStyle=`rgba(230,30,30,${pulse*.6})`;c2.beginPath();pts.forEach((p,i)=>i?c2.lineTo(p.x,p.y):c2.moveTo(p.x,p.y));c2.fill()}
       if(e.st!=='enter'){c2.strokeStyle='rgba(255,210,90,.55)';c2.lineWidth=2;for(const o of BOSSOFF){const q=scr(e.x+o,1.8,e.z);c2.beginPath();c2.arc(q.x,q.y,.45*ppu,0,7);c2.stroke()}}}
     const top=scr(e.x,1.75*e.sz,e.z),sc=Math.max(.5,Math.min(1.3,ppu/40)),boss=e.ty==='boss';
-    if(e.hp<e.max||boss){const w=boss?150:36*sc*(e.sz>1.2?1.4:1),hh=boss?8:5;c2.fillStyle='rgba(0,0,0,.65)';c2.fillRect(top.x-w/2,top.y,w,hh);c2.fillStyle=e.ally?'#4ade80':e.ty==='chief'||boss?'#f5b324':'#ef4444';c2.fillRect(top.x-w/2,top.y,w*Math.max(0,e.hp/e.max),hh);
+    if(e.hp<e.max||boss){const w=boss?150:36*sc*(e.sz>1.2?1.4:1),hh=boss?8:5;c2.fillStyle='rgba(0,0,0,.65)';c2.fillRect(top.x-w/2,top.y,w,hh);c2.fillStyle=e.ally?'#4ade80':(e.ty==='chief'&&!e.gift)||boss?'#f5b324':'#ef4444';c2.fillRect(top.x-w/2,top.y,w*Math.max(0,e.hp/e.max),hh);
       if(e.ar>0){const sx=top.x+w/2+4,sy=top.y-2;c2.fillStyle='#cbd5e1';c2.beginPath();c2.moveTo(sx,sy);c2.lineTo(sx+8,sy);c2.lineTo(sx+8,sy+5);c2.lineTo(sx+4,sy+9);c2.lineTo(sx,sy+5);c2.fill();c2.font=`900 ${Math.round(10*sc)}px Nunito,sans-serif`;c2.textAlign='left';c2.fillText(e.ar,sx+10,sy+8)}}
     if(e.sp||e.ally)glyph(e.sp||e.role,top.x,top.y-12*sc,Math.max(7,11*sc));
     if((e.ty==='axe'||e.ty==='thrower')&&e.st==='aim'){c2.font='900 24px Cinzel,Georgia,serif';c2.textAlign='center';c2.fillStyle='#ff4a3a';c2.fillText('!',top.x,top.y-6)}
@@ -6197,16 +6199,19 @@ function hud(){
   if(k!==hudK){hudK=k;$('goldTxt').textContent=G.gold;$('campTxt').textContent=G.camp;$('hearts').innerHTML=Array.from({length:G.hmax},(_,i)=>heart(i<G.hp)).join('')}
   const owned=POW.filter(p=>G.pw[p.id]>0),pk=owned.map(p=>p.id+G.pw[p.id]).join();
   const sgk=powExtraKey();
-  if(pk+sgk!==powK){powK=pk+sgk;$('pows').innerHTML=powExtraHtml()+owned.map(p=>`<button class="pwb" data-id="${p.id}" style="--c:${p.c}" aria-label="${p.name}"><div>${picon(p,22)}<span></span></div></button>`).join('')}
-  for(const b of $('pows').children){if(b.dataset.id==='surge'||b.dataset.id==='kit'){powExtraTick(b);continue}const id=b.dataset.id,lv=G.pw[id]||1,on=!!G.act[id],cdv=G.cd[id]||0;b.style.setProperty('--p',(on?G.at[id]/pdur(lv):1-cdv/pcd(lv)).toFixed(3));b.classList.toggle('act',on);b.classList.toggle('cdn',!on&&cdv>0);const s=b.querySelector('span'),t=on?Math.ceil(G.at[id])+'s':cdv>0?Math.ceil(cdv)+'s':'GO';if(s.textContent!==t)s.textContent=t}
+  if(pk+sgk!==powK){powK=pk+sgk;$('potw').innerHTML=powExtraHtml();$('pows').innerHTML=owned.map(p=>`<button class="pwb" data-id="${p.id}" style="--c:${p.c}" aria-label="${p.name}"><div>${picon(p,22)}<span></span></div></button>`).join('')}
+  for(const b of $('potw').children)powExtraTick(b);
+  for(const b of $('pows').children){const id=b.dataset.id,lv=G.pw[id]||1,on=!!G.act[id],cdv=G.cd[id]||0;b.style.setProperty('--p',(on?G.at[id]/pdur(lv):1-cdv/pcd(lv)).toFixed(3));b.classList.toggle('act',on);b.classList.toggle('cdn',!on&&cdv>0);const s=b.querySelector('span'),t=on?Math.ceil(G.at[id])+'s':cdv>0?Math.ceil(cdv)+'s':'GO';if(s.textContent!==t)s.textContent=t}
 }
 function togglePow(id){if(state!=='play'||!G.pw[id]||G.act[id]||G.cd[id]>0)return;G.act[id]=true;G.at[id]=pdur(G.pw[id]);snd(740,.1,'sine',.05)}
-$('pows').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('.pwb');if(b){initAudio();if(b.dataset.id==='surge')drinkSurge();else if(b.dataset.id==='kit')useKit();else togglePow(b.dataset.id)}});
+$('pows').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('.pwb');if(b){initAudio();togglePow(b.dataset.id)}});
+$('potw').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('.pwb');if(b){initAudio();drinkSurge()}});
 
 /* ---------- overlays ---------- */
 function show(id){$(id).classList.add('on')}function hide(id){$(id).classList.remove('on')}
+function pickOrGold(){if(G&&!openPick()){G.gold+=12;toast('+12 gold: your inspirations are at their best','#f5b324')}}
 function openPick(){
-  if(state!=='play')return true;
+  if(state!=='play'){G.pq=(G.pq||0)+1;return true}
   const unown=POW.filter(p=>!G.pw[p.id]),up=unown.length===0;
   const ch=up?POW.filter(p=>G.pw[p.id]<3):unown;if(!ch.length)return false;
   const owned=POW.filter(p=>G.pw[p.id]>0);
@@ -6403,7 +6408,7 @@ function campResize(){CC.aspect=W/H;CC.fov=W/H<.7?58:50;CC.updateProjectionMatri
 /* entering and leaving the camp */
 function fadeTo(fn){const f=$('fade');f.classList.add('on');setTimeout(()=>{fn();requestAnimationFrame(()=>f.classList.remove('on'))},380)}
 function enterCamp(result,ex){
-  clearMeshes();G=null;LX0=3.5;XM=4.45;setTheme(false);state='camp';$('hud').hidden=true;$('tut').hidden=true;$('pows').innerHTML='';document.body.classList.remove('tut');$('campHud').hidden=false;campHud();
+  clearMeshes();G=null;LX0=3.5;XM=4.45;setTheme(false);state='camp';$('hud').hidden=true;$('tut').hidden=true;$('pows').innerHTML='';$('potw').innerHTML='';document.body.classList.remove('tut');$('campHud').hidden=false;campHud();
   CP.x=ex?37:0;CP.z=ex?0:(result?-23:4);CP.ang=ex?H2:(result?PI:0);CP.exClosed=!!ex;if(dog){dog.x=CP.x+1;dog.z=CP.z+1}CP.closed=null;CP.near=null;CP.bub=null;CP.joy=null;CP.cam0=false;CP.result=result||null;
   if(exAll()&&!SV.ullaGift)setTimeout(()=>{if(state==='camp')ullaScene()},ex?1100:700);
   else if(filipOpen()&&!SV.filip)setTimeout(()=>{if(state==='camp'&&FIL.o)filipScene()},900);
@@ -6752,7 +6757,7 @@ const SHAM={
 const shamPrice=(k,lv)=>Math.round(SHAM[k].base*Math.pow(1.7,lv)/10)*10;
 const healPrice=(k,lv)=>Math.round(HEAL[k].base*Math.pow(1.45,lv)/10)*10;
 function shopRowsData(){
-  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Triple shooting speed for 10 seconds, and each shot has a 1 in 12 chance to mend a heart. Another potion adds 10 more seconds.',stat:'In your pack',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`In stock: <span>${st}</span>`:'Sold out until you bring back more quickthorn'}]}
+  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Triple shooting speed for 10 seconds. Another potion adds 10 more seconds.',stat:'In your pack',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`In stock: <span>${st}</span>`:'Sold out until you bring back more quickthorn'}]}
   if(shopNpc&&shopNpc.t.id==='torv'){const lv=SV.tent||0,max=lv>=3;return[{id:'torv:tent',name:'Stouter tent',d:'Thicker canvas and doubled ropes for the tent you take on the roads east.',stat:'Expedition tent',c:'#c9a46a',ic:'build',lv,mx:3,max,pr:max?0:TENTPR[lv],cur:expTentMax(lv)+' HP',nxt:max?'':expTentMax(lv+1)+' HP',big:false}]}
   if(shopNpc&&shopNpc.t.id==='heal')return Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   if(shopNpc&&shopNpc.t.id==='sham')return Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
@@ -6983,7 +6988,7 @@ function mapInfo(){const n=mapSel,x=EXP[n-1],done=exDone(n),open=exOpen(n),w=Obj
   $('mapCount').textContent=w+' of 6 roads walked';$('mapName').textContent=open||done?x.n:'Uncharted';
   $('mapLine').textContent=done?x.won:open?x.f:n===6?'Fog hides the hill. Walk both the marsh and the heights first.':n>=4?'Fog lies beyond the inn. Walk the Ferryman\'s Rest first.':'Fog lies on this road. Walk the one before it first.';
   $('mapGo').hidden=done||!open;$('mapAll').hidden=!!exNext()}
-function openMap(){if(state!=='camp')return;if(exAll())return openMarch();mapMode='roads';$('mapTitle').textContent='The Roads East';$('mapBack').hidden=false;for(const id of['mapHome','mapKit','mapStat'])$(id).hidden=true;$('mapGo').textContent='Set out';state='map';CP.joy=null;mapGo=null;mapSel=exNext()||1;
+function openMap(){if(state!=='camp')return;if(exAll())return openMarch();mapMode='roads';$('mapLine').hidden=false;$('mapTitle').textContent='The Roads East';$('mapBack').hidden=false;for(const id of['mapHome','mapKit','mapStat'])$(id).hidden=true;$('mapGo').textContent='Set out';state='map';CP.joy=null;mapGo=null;mapSel=exNext()||1;
   for(let n=1;n<=6;n++)if(!exDone(n)&&exOpen(n)){mapSel=n;break}
   paintMap();mpFoc=mpx(mapSel).y;mapNodes();mapInfo();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
 function closeMap(){hide('mapUI');document.body.classList.remove('maping');state='camp'}
@@ -6993,10 +6998,16 @@ $('mapGo').onclick=()=>{if(mapMode==='march'){marchGo();return}const x=mapSel;if
 function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
   $('trNum').textContent='Expedition '+EXI[x-1];$('trName').textContent=EXP[x-1].n;$('trLine').textContent=EXP[x-1].f;
   const r=$('trRoute');r.classList.remove('run');void r.offsetWidth;r.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
-  setTimeout(()=>{hide('ovTravel');state='camp';startExp(x)},2200)}
+  trStart=()=>{hide('ovTravel');state='camp';startExp(x)}}
+let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.45',['The High Road map panel is cleaner: the road name, a few small stats and the buttons, without the long sentences.']],
+['Beta 0.6.44',['Ascents: bringing a march home from the Old Keep opens the next Ascent of the High Road. Each Ascent gives enemies 20% more health and 1 more armour, and pays 25% more gold. Pick your Ascent on the map before you set out.','The High Road map now fits between the title and the panel, so no road hides behind the buttons.']],
+['Beta 0.6.43',['The Quickthorn surge no longer mends hearts. It is pure speed now.']],
+['Beta 0.6.42',['Tent repair kits are used on the High Road map between roads, not in battle.','After choosing a road, the travel page waits for you to press Start the fight.','The bandit champion has lost his gold ring, since he no longer gives anything special.','The High Road is harder: enemy health grows 10% with every road, armour rises on roads IV and VII, and the later roads send bigger groups more often.','The potion button has moved to the left side of the screen.']],
+['Beta 0.6.41',['Fixed a bug where killing a second chief while the first one’s inspiration choice was still open, or while the game was paused, gave nothing. The choice now waits its turn.']],
 ['Beta 0.6.40',['Old Ulla now makes it clear that the High Road lies beyond Gallows Hill, through the east gate, not up at the pass.']],
 ['Beta 0.6.39',['Clearer text on Sofie’s potion card, which now shows how many are in stock.']],
 ['Beta 0.6.38',['Old Ulla no longer speaks as if the six roads were the last ones, and she points you north to the High Road.']],
@@ -7095,10 +7106,9 @@ if(!SV.v5){SV.v5=1;SV.herb=(SV.herb||0)+4*exCount();save()}
 /* ---- in battle: the potion and the repair kit ---- */
 const POTSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></svg>';
 const KITSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M14.5 3.5l3-1.5 4.5 4.5-1.5 3-2-.6-2.4 2.4-3.4-3.4 2.4-2.4z" fill="#fff"/><path d="M11.4 9.2l3.4 3.4L5.6 21.8a2.4 2.4 0 0 1-3.4-3.4z" fill="#fff"/></svg>';
-function powExtraKey(){return(!G.tut&&((SV.pot||0)>0||G.surge>0)?'p'+(SV.pot||0)+(G.surge>0?'a':''):'')+(G.mr&&SV.march?'k'+SV.march.kits:'')}
+function powExtraKey(){return!G.tut&&((SV.pot||0)>0||G.surge>0)?'p'+(SV.pot||0)+(G.surge>0?'a':''):''}
 function powExtraHtml(){let h='';
   if(!G.tut&&((SV.pot||0)>0||G.surge>0))h+=`<button class="pwb" data-id="surge" style="--c:#5fcf8a" aria-label="Quickthorn potion"><div>${POTSVG}<span></span></div><em class="pcnt">${SV.pot||0}</em></button>`;
-  if(G.mr&&SV.march)h+=`<button class="pwb" data-id="kit" style="--c:#7bb8e8" aria-label="Tent repair kit"><div>${KITSVG}<span></span></div><em class="pcnt">${SV.march.kits}</em></button>`;
   return h}
 function powExtraTick(b){const s=b.querySelector('span');let t;
   if(b.dataset.id==='surge'){const on=G.surge>0;b.style.setProperty('--p',on?(G.surge/(G.surgeM||10)).toFixed(3):1);b.classList.toggle('act',on);t=on?Math.ceil(G.surge)+'s':'GO'}
@@ -7113,9 +7123,9 @@ function useKit(){if(state!=='play'||!G||!G.mr||!SV.march||SV.march.kits<=0||G.c
 function marchLost(){const M=SV.march;const lost=(M?M.gold||0:0)+(G?G.gold:0);SV.goldLost=(SV.goldLost||0)+lost;SV.march=null;return lost}
 function endMarch(why){state='over';const r=G.mr,M=SV.march||{r,camp:G.camp,kits:0,gold:0};SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows;
   if(why==='win'){const hb=r>=8?8:4;SV.herb=(SV.herb||0)+hb;SV.marchBest=Math.max(SV.marchBest||0,r);M.gold+=G.gold;M.camp=G.camp;M.r=r+1;
-    if(r>=8){const add=Math.max(0,Math.min(M.gold,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.marchWins=(SV.marchWins||0)+1;SV.march=null;
-      T=['The Old Keep is taken',MAR[7].won+' The gold is in the chest.'];rows=[['Gold brought home','+'+add.toLocaleString('en-US')+(add<M.gold?' (chest full)':'')],['Quickthorn found',hb+' sprigs, for Sofie']];$('btnAgain').textContent='Home to the camp'}
-    else{SV.march=M;T=['Road '+ROM8[r-1]+' is taken',MAR[r-1].won];rows=[['Gold from this road','+'+G.gold],['Gold carried',M.gold.toLocaleString('en-US')],['Quickthorn found',hb+' sprigs, for Sofie'],['Tent',M.camp+' of '+G.cmax+' HP'],['Repair kits',M.kits]];$('btnAgain').textContent='To the map'}}
+    const a=M.a||1;if(r>=8){const nu=a>=(SV.ascMax||1);if(nu)SV.ascMax=a+1;const add=Math.max(0,Math.min(M.gold,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.marchWins=(SV.marchWins||0)+1;SV.march=null;
+      T=['The Old Keep is taken',MAR[7].won+' The gold is in the chest.'+(nu?` The road climbs higher, and Ascent ${rom(a+1)} is open.`:'')];rows=[['Gold brought home','+'+add.toLocaleString('en-US')+(add<M.gold?' (chest full)':'')],['Quickthorn found',hb+' sprigs, for Sofie']];$('btnAgain').textContent='Home to the camp'}
+    else{SV.march=M;T=['Road '+ROM8[r-1]+' is taken'+(a>1?' · Ascent '+rom(a):''),MAR[r-1].won];rows=[['Gold from this road','+'+G.gold],['Gold carried',M.gold.toLocaleString('en-US')],['Quickthorn found',hb+' sprigs, for Sofie'],['Tent',M.camp+' of '+G.cmax+' HP'],['Repair kits',M.kits]];$('btnAgain').textContent='To the map'}}
   else{const lost=marchLost();T=[why==='camp'?'The tent has fallen':'The archer fell','The march is over, and the gold you carried is lost with it.'];rows=[['Gold lost',lost.toLocaleString('en-US')],['Roads taken',(r-1)+' of 8']]}
   rows.push(['Time',fmt(G.t)],['Bandits stopped',G.kills]);save();applyOpen();
   $('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('endUnl').hidden=true;G.result=why;show('ovEnd')}
@@ -7124,7 +7134,10 @@ function endMarch(why){state='over';const r=G.mr,M=SV.march||{r,camp:G.camp,kits
 const MFR2={camp:[.50,.685],1:[.30,.628],2:[.68,.578],3:[.31,.515],4:[.31,.41],5:[.70,.37],6:[.40,.303],7:[.71,.245],8:[.49,.17]};
 const LO2={1:[-46,-4],2:[56,-6],3:[-54,-4],5:[50,-8],6:[-58,-2],7:[62,0],8:[0,-30]},BO2={8:[0,10]};
 const GORGE=.462;
-const m2=k=>({x:mapX0+MFR2[k][0]*mapWc,y:MFR2[k][1]*H});
+let mT=70,mB=600;function mFit(){const P=$('mapPanel').getBoundingClientRect(),hd=$('mapHead').getBoundingClientRect();mT=Math.max(60,hd.bottom+6);mB=Math.min(H-40,(P.height?P.top:H*.75)-26)}
+const mY=f=>{const o=Math.min(70,(mB-mT)*.16);return mT+o+(f-.17)/(.685-.17)*(mB-mT-o-8)};
+const m2=k=>({x:mapX0+MFR2[k][0]*mapWc,y:mY(MFR2[k][1])});
+const rom=n=>{let s='';for(const[v,c]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=c;n-=v}return s};let ascSel=1;
 const m2l=k=>{const p=m2(k),s=msc(p.y),o=LO2[k]||[0,0];return{x:p.x+o[0]*s,y:p.y+o[1]*s}};
 const marchNext=()=>SV.march?SV.march.r:1;
 function hrPens(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);drawHouse(g,10,-4,.62,'#c9b48e','#6e3a1e',true);
@@ -7151,7 +7164,7 @@ function paintMarch(){
   const g=mpBase.getContext('2d'),R=mkRng(41);g.setTransform(mpDpr,0,0,mpDpr,0,0);
   let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#152434');gr.addColorStop(1,'#080f18');g.fillStyle=gr;g.fillRect(0,0,W,H);
   for(let i=0;i<90;i++){const x=R()*W,y=R()*H;g.strokeStyle=`rgba(150,190,220,${.05+R()*.07})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x-9,y);g.quadraticCurveTo(x,y-4,x+9,y);g.stroke()}
-  const lcx=W/2,lcy=H*.43,lrx=mapWc*.5,lry=H*.4,LR=()=>mkRng(9);
+  mFit();const lcx=W/2,lcy=(mT+mB)/2,lrx=mapWc*.5,lry=(mB-mT)/2+40,LR=()=>mkRng(9);
   g.fillStyle='rgba(60,110,130,.3)';blobPath(g,lcx,lcy,lrx+18,lry+16,30,.07,LR());g.fill();
   g.fillStyle='#7c6c4e';blobPath(g,lcx,lcy,lrx+5,lry+5,30,.07,LR());g.fill();
   gr=g.createLinearGradient(0,lcy-lry,0,lcy+lry);gr.addColorStop(0,'#c9cdd2');gr.addColorStop(.2,'#8c9a78');gr.addColorStop(.5,'#5d7d48');gr.addColorStop(1,'#2d4a30');g.fillStyle=gr;blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.fill();
@@ -7159,12 +7172,12 @@ function paintMarch(){
   for(let i=0;i<40;i++){const y=lcy+(R()-.5)*lry*2;g.fillStyle=y<H*.3?'rgba(240,245,250,.16)':R()<.45?'rgba(220,200,130,.09)':'rgba(10,30,20,.18)';g.beginPath();g.ellipse(lcx+(R()-.5)*lrx*2,y,26+R()*60,14+R()*30,R()*3,0,6.3);g.fill()}
   for(let i=0;i<1200;i++){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;g.strokeStyle=y<H*.28?'rgba(255,255,255,.18)':R()<.5?'rgba(20,45,25,.26)':'rgba(190,200,140,.15)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*3);g.stroke()}
   // the gorge
-  const gy=GORGE*H,gp=[];for(let i=0;i<=30;i++){const x=lcx-lrx-30+i/30*(lrx*2+60);gp.push([x,gy+Math.sin(i*1.3)*5+(R()-.5)*6])}
+  const gy=(m2(3).y+m2(4).y)/2,gp=[];for(let i=0;i<=30;i++){const x=lcx-lrx-30+i/30*(lrx*2+60);gp.push([x,gy+Math.sin(i*1.3)*5+(R()-.5)*6])}
   const gs=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='miter';g.beginPath();gp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
   gs(30,'rgba(15,8,4,.45)');gs(22,'#4a3a2c');gs(15,'#1c120a');gs(6,'#08040a');
   g.restore();g.save();ink(g,2.2);blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.stroke();g.restore();
   // mountains across the north
-  {const Rm=mkRng(23),b0=H*.12;g.fillStyle='#2a2838';g.beginPath();g.moveTo(lcx-lrx*1.1,b0+H*.04);for(let i=0;i<=12;i++)g.lineTo(lcx-lrx*1.1+i/12*lrx*2.2,b0-34-Rm()*26);g.lineTo(lcx+lrx*1.1,b0+H*.04);g.closePath();g.fill();
+  {const Rm=mkRng(23),b0=mT+46;g.fillStyle='#2a2838';g.beginPath();g.moveTo(lcx-lrx*1.1,b0+H*.04);for(let i=0;i<=12;i++)g.lineTo(lcx-lrx*1.1+i/12*lrx*2.2,b0-34-Rm()*26);g.lineTo(lcx+lrx*1.1,b0+H*.04);g.closePath();g.fill();
    for(let i=0;i<8;i++){const x=lcx-lrx*1.05+i/7*lrx*2.1+(Rm()-.5)*20;drawPeak(g,x,b0,110+Rm()*40,90+Rm()*40,Rm,true)}
    for(let i=0;i<6;i++){const x=lcx-lrx*.95+i/5*lrx*1.9+(Rm()-.5)*16;if(Math.abs(x-lcx)<40)continue;drawPeak(g,x,b0+H*.035,76+Rm()*30,58+Rm()*30,Rm,false)}}
   // road
@@ -7175,7 +7188,7 @@ function paintMarch(){
   {const a=m2(3),b=m2(4),k=(gy-a.y)/(b.y-a.y),bx=a.x+(b.x-a.x)*k;lmBridge(g,{x:bx,y:gy},.62)}
   // forest
   const nodes=[...keys.map(m2),...keys.filter(k=>LO2[k]).map(m2l)],trees=[];let n=0,tries=0;
-  while(n<120&&tries++<3500){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;if(((x-lcx)/lrx)**2+((y-lcy)/lry)**2>.8)continue;if(y<H*.17)continue;if(Math.abs(y-gy)<22)continue;
+  while(n<120&&tries++<3500){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;if(((x-lcx)/lrx)**2+((y-lcy)/lry)**2>.8)continue;if(y<mT+50)continue;if(Math.abs(y-gy)<22)continue;
     if(segDist(x,y,segs)<22)continue;let ok=true;for(const q of nodes)if(Math.hypot(x-q.x,y-q.y)<52){ok=false;break}if(!ok)continue;
     for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<15){ok=false;break}if(!ok)continue;trees.push({x,y,s:.62+y/H*.5,p:R()<.8});n++}
   trees.sort((a,b)=>a.y-b.y);for(const t of trees)(t.p?drawPine:drawTree)(g,t.x,t.y,t.s,R);
@@ -7186,7 +7199,7 @@ function paintMarch(){
   g.save();g.globalCompositeOperation='soft-light';gr=g.createRadialGradient(W*.85,H*.03,10,W*.85,H*.03,H*.95);gr.addColorStop(0,'rgba(255,170,120,.85)');gr.addColorStop(1,'rgba(255,170,120,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.globalCompositeOperation='multiply';gr=g.createLinearGradient(0,H*.15,0,H);gr.addColorStop(0,'rgba(110,120,170,0)');gr.addColorStop(1,'rgba(60,70,140,.6)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore();
   gr=g.createRadialGradient(W/2,H*.44,H*.28,W/2,H*.44,H*.82);gr.addColorStop(0,'rgba(5,3,0,0)');gr.addColorStop(1,'rgba(5,3,0,.78)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  {const cx=mapX0+mapWc*.13,cy=H*.80;g.save();g.translate(cx,cy);g.globalAlpha=.85;g.strokeStyle='#d9b45a';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,6.3);g.stroke();g.beginPath();g.arc(0,0,15,0,6.3);g.stroke();
+  {const cx=mapX0+mapWc*.13,cy=mB-34;g.save();g.translate(cx,cy);g.globalAlpha=.85;g.strokeStyle='#d9b45a';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,6.3);g.stroke();g.beginPath();g.arc(0,0,15,0,6.3);g.stroke();
    g.fillStyle='#b5342c';g.beginPath();g.moveTo(0,-27);g.lineTo(4.5,0);g.lineTo(-4.5,0);g.fill();g.fillStyle='#d9b45a';g.beginPath();g.moveTo(0,27);g.lineTo(4.5,0);g.lineTo(-4.5,0);g.fill();g.beginPath();g.moveTo(-25,0);g.lineTo(0,-3.5);g.lineTo(25,0);g.lineTo(0,3.5);g.closePath();g.fill();
    g.font='700 10px Cinzel,Georgia,serif';g.textAlign='center';g.fillText('N',0,-31);g.restore()}
   g.save();g.lineWidth=12;g.strokeStyle='#1a1007';g.strokeRect(6,6,W-12,H-12);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(13,13,W-26,H-26);g.lineWidth=.8;g.strokeRect(17,17,W-34,H-34);g.restore()}
@@ -7216,27 +7229,33 @@ function marchRender(dt){const g=mapBg.getContext('2d'),nx=marchNext();
   for(let i=0;i<2;i++){const x=((mapT*14+i*190)%(W+60))-30,y=H*(.2+i*.07)+Math.sin(mapT*2+i)*5,f=Math.sin(mapT*10+i)*3;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-f);g.quadraticCurveTo(x,y+2,x+6,y-f);g.stroke()}
   mapTilt(dt,mapGo&&pos?pos.y:m2(mapSel||nx).y);marchPlace()}
 function marchPlace(){for(const b of $('mapNodes').children){const n=+b.dataset.n,p=m2(n),s=msc(p.y),o=BO2[n]||[0,0];b.style.left=(p.x+o[0]*s)+'px';b.style.top=(p.y+o[1]*s)+'px'}}
-function marchNodes(){const nx=marchNext();$('mapNodes').innerHTML=MAR.map((x,i)=>{const n=i+1,done=n<nx,open=n===nx;return`<button class="mnode${done?' done':open?' open':' lock'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?ROM8[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
-function marchInfo(){const M=SV.march,nx=marchNext(),n=mapSel||nx,R=MAR[n-1],max=expTentMax();
+function marchNodes(){const nx=marchNext();$('mapNodes').innerHTML=MAR.map((x,i)=>{const n=i+1,done=n<nx,open=n===nx;return`<button class="mnode${done?' done':open?' open':' lock nol'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?ROM8[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
+function marchInfo(){const ah=$('mapPanel').offsetHeight;marchInfo0();if(mpBase&&Math.abs($('mapPanel').offsetHeight-ah)>2){paintMarch();marchNodes()}}
+function marchInfo0(){const M=SV.march,nx=marchNext(),n=mapSel||nx,R=MAR[n-1],max=expTentMax();
   $('mapCount').textContent=M?'Road '+nx+' of 8':SV.marchBest?'Furthest: road '+SV.marchBest+' of 8':'Eight roads';
-  $('mapName').textContent=n<=nx?R.n:'Uncharted';$('mapLine').textContent=n<nx?R.won:n===nx?R.f:'Fog lies on this road. Take the ones before it first.';
-  const st=$('mapStat');st.hidden=false;st.textContent=M?`Tent ${M.camp} of ${max} HP · ${M.kits} repair kit${M.kits===1?'':'s'} · ${M.gold.toLocaleString('en-US')} gold carried`:`Tent ${max} HP · 3 repair kits · gold is only safe once you are home`;
+  $('mapName').textContent=n<=nx?R.n:'Uncharted';
+  const st=$('mapStat');st.hidden=false;const A=$('mapAsc'),am=SV.ascMax||1;A.hidden=!!M||am<2;if(!A.hidden){$('ascT').textContent='Ascent '+rom(ascSel);$('ascL').disabled=ascSel<=1;$('ascR').disabled=ascSel>=am}
+  const a=M?M.a||1:ascSel;if(a>1)$('mapCount').textContent+=' · Ascent '+rom(a);
+  const ch=(l,v)=>`<span class="chip">${l} <b>${v}</b></span>`;$('mapLine').hidden=true;
+  st.innerHTML=M?ch('Tent',M.camp+'/'+max)+ch('Kits',M.kits)+ch('Gold',M.gold.toLocaleString('en-US')):a>1?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'';st.hidden=!st.innerHTML;
   $('mapGo').hidden=false;$('mapGo').textContent=M?'March on':'Set out';$('mapAll').hidden=true;
   const k=$('mapKit');k.hidden=!M;if(M){k.disabled=!(M.kits>0&&M.camp<max);k.textContent=M.kits?'Mend the tent':'No kits left'}
-  const h=$('mapHome');h.hidden=!M;if(M)h.textContent=M.gold?'Go home with '+M.gold.toLocaleString('en-US')+' gold':'Go home';$('mapBack').hidden=!!M}
+  const h=$('mapHome');h.hidden=!M;if(M)h.textContent='Go home';$('mapBack').hidden=!!M}
 function marchSel(n){mapSel=n;marchNodes();marchInfo();snd(520,.06,'sine',.04)}
-function openMarch(){mapMode='march';state='map';CP.joy=null;mapGo=null;mapSel=marchNext();$('mapTitle').textContent='The High Road';
-  paintMarch();mpFoc=m2(mapSel).y;marchNodes();marchInfo();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
-function marchGo(){if(mapGo)return;if(!SV.march){SV.march={r:1,camp:expTentMax(),kits:3,gold:0};save()}const r=SV.march.r;mapSel=r;marchNodes();
+function openMarch(){mapMode='march';state='map';CP.joy=null;mapGo=null;mapSel=marchNext();$('mapTitle').textContent='The High Road';ascSel=Math.min(ascSel>1?ascSel:(SV.ascMax||1),SV.ascMax||1);
+  show('mapUI');marchInfo0();paintMarch();mpFoc=m2(mapSel).y;marchNodes();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
+function marchGo(){if(mapGo)return;if(!SV.march){SV.march={r:1,camp:expTentMax(),kits:3,gold:0,a:ascSel};save()}const r=SV.march.r;mapSel=r;marchNodes();
   state='mapgo';$('mapPanel').classList.add('leave');mapGo={x:r,pts:[marchAt(),m2(r)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)}
 function marchDepart(r){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
-  $('trNum').textContent='The High Road · '+ROM8[r-1];$('trName').textContent=MAR[r-1].n;$('trLine').textContent=MAR[r-1].f;
+  $('trNum').textContent='The High Road · '+ROM8[r-1]+((SV.march&&SV.march.a)>1?' · Ascent '+rom(SV.march.a):'');$('trName').textContent=MAR[r-1].n;$('trLine').textContent=MAR[r-1].f;
   const t=$('trRoute');t.classList.remove('run');void t.offsetWidth;t.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
-  setTimeout(()=>{hide('ovTravel');state='camp';startMarchRoad(r)},2200)}
+  trStart=()=>{hide('ovTravel');state='camp';startMarchRoad(r)}}
 function startMarchRoad(r){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,MAR[r-1].tier,1,r)})}
 $('mapKit').onclick=()=>{const M=SV.march;if(!M||mapGo||M.kits<=0||M.camp>=expTentMax())return;M.kits--;M.camp=expTentMax();save();marchInfo();snd(300,.12,'square',.04,240);setTimeout(()=>snd(360,.12,'square',.04,300),140)};
 $('mapHome').onclick=()=>{const M=SV.march;if(!M||mapGo)return;const add=Math.max(0,Math.min(M.gold,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.march=null;save();
   closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5);campHud();snd(880,.12,'sine',.06,1320)};
+$('ascL').onclick=()=>{if(ascSel>1){ascSel--;marchInfo();snd(440,.06,'sine',.04)}};
+$('ascR').onclick=()=>{if(ascSel<(SV.ascMax||1)){ascSel++;marchInfo();snd(560,.06,'sine',.04)}};
 /* ---------- Sofie the herbalist and Torvald the tentmaker, by the east gate ---------- */
 const STALLS=[
  {id:'sofie',x:17.2,z:-5.5,yaw:0,kk:{m:'Rogue',show:[]},name:'Sofie',title:'Herbalist',open:false,
@@ -7440,7 +7459,7 @@ function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bo
   else s+=`<p class="cdxNote">No pixie yet.</p>`;
   const lst=rows=>rows.map(([a,b])=>`<div class="rkL"><b>${a}</b>${b}</div>`).join('');
   s+=`${lst([['Alchemy',sm.alch?Math.round(ALCH[sm.alch]*100)+'% of kills pay double, about ×'+(1+ALCH[sm.alch]).toFixed(2)+' gold':'Not learned'],['Inspirational bliss',sm.bliss?'Recharge capped at 15 s':'Not learned']])}`;
-  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s, and every shot has a 1 in 12 chance to mend a heart. Each extra potion adds 10 s.'],['Potions in your pack',String(SV.pot||0)],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
+  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s. Each extra potion adds 10 s.'],['Potions in your pack',String(SV.pot||0)],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
   $('reckBody').innerHTML=s}
 /* wiring */
 $('cdxBody').addEventListener('click',e=>{const b=e.target.closest('.cdxE');if(!b||b.classList.contains('lock'))return;cdxSel=b.dataset.k;renderCodex();$('cdxBody').scrollTop=0;snd(520,.06,'sine',.04)});
