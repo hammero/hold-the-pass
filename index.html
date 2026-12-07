@@ -5328,7 +5328,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.37';
+const VERSION='Beta 0.6.40';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6752,7 +6752,7 @@ const SHAM={
 const shamPrice=(k,lv)=>Math.round(SHAM[k].base*Math.pow(1.7,lv)/10)*10;
 const healPrice=(k,lv)=>Math.round(HEAL[k].base*Math.pow(1.45,lv)/10)*10;
 function shopRowsData(){
-  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Ten seconds of furious shooting, three times as fast, and every shot has a 1 in 12 chance to mend a heart. A second potion adds ten more seconds. Works on waves and expeditions.',stat:'In your pack',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`Herbs on the shelf for ${st} more`:'The shelf is empty until you bring back more quickthorn'}]}
+  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Triple shooting speed for 10 seconds, and each shot has a 1 in 12 chance to mend a heart. Another potion adds 10 more seconds.',stat:'In your pack',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`In stock: <span>${st}</span>`:'Sold out until you bring back more quickthorn'}]}
   if(shopNpc&&shopNpc.t.id==='torv'){const lv=SV.tent||0,max=lv>=3;return[{id:'torv:tent',name:'Stouter tent',d:'Thicker canvas and doubled ropes for the tent you take on the roads east.',stat:'Expedition tent',c:'#c9a46a',ic:'build',lv,mx:3,max,pr:max?0:TENTPR[lv],cur:expTentMax(lv)+' HP',nxt:max?'':expTentMax(lv+1)+' HP',big:false}]}
   if(shopNpc&&shopNpc.t.id==='heal')return Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   if(shopNpc&&shopNpc.t.id==='sham')return Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
@@ -6997,6 +6997,9 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.40',['Old Ulla now makes it clear that the High Road lies beyond Gallows Hill, through the east gate, not up at the pass.']],
+['Beta 0.6.39',['Clearer text on Sofie’s potion card, which now shows how many are in stock.']],
+['Beta 0.6.38',['Old Ulla no longer speaks as if the six roads were the last ones, and she points you north to the High Road.']],
 ['Beta 0.6.37',['Sofie and Torvald now share a row of bigger stalls north of the path to the east gate, each with a painted sign. Sofie has copper hair, a plum dress, an apron and a basket of quickthorn, and Torvald is a grey-bearded tentmaker in a leather apron with his mallet.','The carpenter has moved his sawhorse closer to the woodpile.']],
 ['Beta 0.6.36',['Sofie the herbalist brews Quickthorn surge potions from the herbs you bring back from the roads east: four per road, fifteen gold each. Drink one on any wave or expedition for ten seconds of furious shooting.','Torvald the tentmaker makes your expedition tent stouter, three times over.','Once all six roads are walked, the High Road opens: eight roads in a row, with your tent carrying its damage from one to the next and three repair kits to mend it. Turn home after any road to keep your gold, or lose it all if the tent falls.','The gold-marked brute no longer gives powers, and Needle Point is gone for good.']],
 ['Beta 0.6.35',['Enemies in waves 5 and 6 have about 10% less health.']],
@@ -7283,8 +7286,8 @@ function buildStalls(){stallsBuilt=true;for(const S of STALLS){const st=new THRE
 function stallsTick(dt){if(!stallsBuilt)buildStalls();const on=stallOpen();
   for(const S of STALLS){S.open=on;S.hi=!on?S.hiShut:S.id==='sofie'&&!(SV.herb>0)?S.hiEmpty:S.id==='torv'&&(SV.tent||0)>=3?S.hiMax:S.hiOpen;if(S.glow)S.glow.material.opacity=.55+Math.sin(performance.now()/500)*.2}}
 /* ---------- Old Ulla's thanks, once every road is walked ---------- */
-const ULLA_LINES=['All six roads walked, and you came back from every one of them. Every night I read the bones for you, and every night they said you would die in the marsh, so I am glad to be wrong for once.',
- 'Those bandits were paying the Warlord for passage on the eastern roads. With the roads closed his coin has dried up, and the marsh-folk tell me his war chest is a good deal lighter tonight.',
+const ULLA_LINES=['You have walked every road east of the gate and come back from each of them. Every night I read the bones for you, and every night they said you would die in the marsh, so I am glad to be wrong for once.',
+ 'Those bandits were paying the Warlord for passage on the eastern roads. With the roads closed his coin has dried up, and the marsh-folk tell me his war chest is a good deal lighter tonight. The ones who got away have fled past Gallows Hill and up the High Road into the mountains, and the bones tell me that is where his paymaster keeps what is left of the coin.',
  'The spirits are pleased with you, which is rare, and they have asked me to give you something for your trouble. Choose whatever you like from my wares, and keep your gold in your pocket this time.'];
 function ullaScene(){const n=NPCS.find(x=>x.t.id==='sham');if(!n)return;state='cut';CP.joy=null;CP.bub=null;$('campHud').hidden=true;fadeTo(()=>{CP.cut={n,i:0,cam:null,snap:true,lines:ULLA_LINES,after:ullaPick};document.body.classList.add('cutting');n.k.once('Interact');snd(220,.6,'sine',.05,330);
   const d=$('dlg');$('dlgName').textContent='Old Ulla';d.classList.remove('pick');show('dlg');ullaLine()})}
