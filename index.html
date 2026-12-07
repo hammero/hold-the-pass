@@ -163,11 +163,10 @@ h2{font-size:30px}
   <p class="note" id="ownNote"></p>
   <button class="go alt" id="btnOwnClose">Leave</button>
 </div></div>
-<div class="ov" id="ovHan"><div class="card">
-  <h2>Hannah</h2>
-  <div class="stats"><span>Glow on Sofie's shelf</span><span id="hanGlow">0</span><span>Best night</span><span id="hanBest">0</span></div>
-  <button class="go" id="btnHanGo">Catch fireflies</button>
-  <button class="go alt" id="btnHanNo">Leave</button>
+<div class="ov" id="ovFFTip"><div class="card">
+  <h2>The bat!</h2>
+  <p>Tap it once to scare it off, or it eats the fireflies it flies through.</p>
+  <button class="go" id="btnFFTip">Got it</button>
 </div></div>
 <div class="ov" id="ovFF"><div class="card">
   <h2 id="ffEndT"></h2>
@@ -5352,7 +5351,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.51';
+const VERSION='Beta 0.6.53';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6462,8 +6461,8 @@ function campUpdate(dt){
   if(state==='camp'){const onB=Math.abs(CP.x)<BRIDGE.hw&&CP.z<BRIDGE.z1-.4&&CP.z>BRIDGE.z0-1;if(onB&&!CP.bookClosed)openBook();if(!onB)CP.bookClosed=false;const onE=CP.x>39&&Math.abs(CP.z)<1.9;if(onE&&!CP.exClosed)openMap();if(!onE)CP.exClosed=false;arcCampCheck()}
   // traders: walk up, they speak, the shop opens
   let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<(n.nr||2.1))near=n}
-  if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near)bubble(near,say(near.t.hi))}else CP.closed=null}
-  if(near&&state==='camp'&&near.t.open&&!near.t.noShop&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;if(near.t.onOpen)near.t.onOpen();else openShop(near)}}
+  if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near&&near.t.hi)bubble(near,say(near.t.hi))}else CP.closed=null}
+  if(near&&state==='camp'&&near.t.open&&!near.t.noShop&&CP.closed!==near){near.talk+=dt;if(near.talk>(near.t.hi?1.1:.35)){CP.closed=near;if(near.t.onOpen)near.t.onOpen();else openShop(near)}}
   if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>3.2)CP.bub=null}
   filipTick(dt);stallsTick(dt);ownTick(dt);cageTick(dt);hanTick(dt);for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
@@ -7033,6 +7032,8 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.53',['Hannah now introduces herself in a short scene the first time you meet her, and afterwards she asks you herself whether you have time to catch fireflies.']],
+['Beta 0.6.52',['The firefly night is shorter and harder: 45 seconds, fewer fireflies, and they leave sooner.','The first time the bat shows up, the game pauses to tell you how to scare it off.','Hannah no longer talks before her panel opens.','Caught fireflies now fly into a glass jar next to Hannah, which lights up as it fills.']],
 ['Beta 0.6.51',['Hannah has come to camp once Sofie opens her shop, and she wants help catching fireflies in the meadow at night. Catch 15 for 3 glow, or 25 for 5, but leave the moths alone and wave off the bat.','Sofie turns firefly glow into glowing potions at double price. Glowing Quickthorn sends sparks into the next enemy in the lane, and Glowing Eyebright makes crits knock enemies back.']],
 ['Beta 0.6.50',['Sofie’s shop is trimmed down to the potion, its effect, how many you own and how many she has in stock.']],
 ['Beta 0.6.49',['Each belt slot now holds a stack of three potions, so two slots carry up to six. Both slots can hold the same kind.','New potion: the Eyebright draught makes every shot a critical hit for six seconds. Roads won on Ascent II or higher sometimes bring back eyebright instead of quickthorn, and Sofie brews it for 25 gold.']],
@@ -7146,18 +7147,26 @@ $('dlg').addEventListener('click',e=>{if(state!=='filip')return;const b=e.target
 /* ---------- Hannah and the firefly meadow ---------- */
 const HAN={x:-15.4,z:-.4};let hanBuilt=false,hanNpc=null;
 const HANNAH={id:'hannah',name:'Hannah',title:'Firefly catcher',open:true,
-  hi:['The meadow is full of fireflies tonight, and Sofie says their glow makes her potions shine, so will you help me fill my jar?',
-   'If you grab one of the pale moths by mistake, it wriggles free and lets a firefly out of the jar on its way.',
-   'The bat comes for my fireflies every night, but it is a coward really, and one good wave of your hand sends it off.'],
-  onOpen:()=>openHannah()};
+  hi:null,
+  onOpen:()=>hanTalk()};
+const HAN_LINES=['Hello! I am Hannah, and every night when the camp goes quiet I sneak down to the meadow behind the laundry lines to catch fireflies in my jar.',
+ 'Sofie told me that firefly glow stirred into her pots makes her potions shine brighter than anything you have ever seen, and she promised to brew you something special if I bring her enough of it.',
+ 'The trouble is that the fireflies are quick, the pale moths keep getting in the way, and a bat swoops down to eat them, so I could really use someone with a good eye.'];
 const hanOpen=()=>stallOpen();
 function hanLook(k){try{const m=k.mat;if(m&&m.map){m.map=cellTex(m.map,{'0,1':'#e3b866','1,1':'#e3b866','2,0':'#5b7fbf','3,0':'#5b7fbf','2,1':'#efe4cc','3,1':'#efe4cc'});m.needsUpdate=true}}catch(e){}
   const J=new Kit().add(CYL,'#f7e27c',.12,.2,.12,0,-.08,0).add(CYL,'#8a6238',.1,.04,.1,0,.04,0);attachRest(k,'Rogue','handslotl',J.geo(),.88,.95,.1,0)}
 function hanTick(){if(!hanOpen())return;if(!hanBuilt){hanBuilt=true;const k=kkMake('Rogue',{show:[],shadow:true,sc:.7}),g=k.g;hanLook(k);g.position.set(HAN.x,0,HAN.z);g.rotation.y=H2;CS.add(g);mk(SHADOW,SHM,.7,1,.7,HAN.x,.02,HAN.z,CS,1).rotation.x=-H2;
-  glow('#f7e27c',.6,HAN.x+.35,.75,HAN.z+.3,CS);col(HAN.x,HAN.z,.35);hanNpc={t:HANNAH,g,k,x:HAN.x,z:HAN.z,ph:rnd()*6,talk:0,nr:2.3,h:1.9,ly:1.75};NPCS.push(hanNpc)}}
-function openHannah(){if(state!=='camp')return;CP.joy=null;state='han';$('hanGlow').textContent=SV.glow||0;$('hanBest').textContent=SV.ffBest||0;show('ovHan');snd(660,.12,'sine',.05,880)}
-$('btnHanNo').onclick=()=>{hide('ovHan');state='camp'};
-$('btnHanGo').onclick=()=>{hide('ovHan');state='ffgo';fadeTo(ffStart)};
+  glow('#f7e27c',.6,HAN.x+.35,.75,HAN.z+.3,CS);col(HAN.x,HAN.z,.35);hanNpc={t:HANNAH,g,k,x:HAN.x,z:HAN.z,ph:rnd()*6,talk:0,nr:2.3,h:1.9,ly:1.75,camY:1.35,lookY:.75,camD:3.1};NPCS.push(hanNpc)}}
+const HAN_PICK='<button class="dpk" data-hn="go"><b>Catch fireflies</b></button><button class="dpk" data-hn="no"><b>Not tonight</b></button>';
+function hanScene(){if(state!=='camp'||!hanNpc)return;state='cut';CP.joy=null;CP.bub=null;$('campHud').hidden=true;fadeTo(()=>{CP.x=HAN.x+1.7;CP.z=HAN.z+2.3;CP.ang=-.6;CP.cut={n:hanNpc,i:0,cam:null,snap:true,lines:HAN_LINES,after:()=>{$('dlg').classList.add('pick');$('dlgTxt').textContent='Will you help me tonight?';$('dlgNext').hidden=true;$('dlgPick').innerHTML=HAN_PICK}};
+  document.body.classList.add('cutting');hanNpc.k.once('Interact');snd(660,.4,'sine',.05,880);const d=$('dlg');$('dlgName').textContent='Hannah';d.classList.remove('pick');show('dlg');ullaLine()})}
+function hanTalk(){if(!SV.hanMet){hanScene();return}if(state!=='camp')return;state='han';CP.joy=null;const b=SV.ffBest||0;
+  const L=['The fireflies are out again and Sofie has room on her shelf for more glow, so shall we go down to the meadow?','My jar is empty again, which makes it the perfect night to fill it, if you have the time.',...(b?[`Our best night so far was ${b} fireflies, and I have a feeling we can do even better tonight.`]:[])];
+  $('dlgName').textContent='Hannah';$('dlg').classList.add('pick');$('dlgTxt').textContent=L[Math.floor(rnd()*L.length)];$('dlgNext').hidden=true;$('dlgPick').innerHTML=HAN_PICK;show('dlg');hanNpc.k.once('Interact');snd(660,.12,'sine',.05,880)}
+function hanChoose(a,inCut){SV.hanMet=1;save();$('dlgPick').innerHTML='';
+  if(a==='go'){if(inCut){CP.cut.done=true;fadeTo(()=>{hide('dlg');document.body.classList.remove('cutting');$('dlg').classList.remove('pick');CP.cut=null;CP.cam0=false;ffStart()})}else{hide('dlg');$('dlg').classList.remove('pick');state='ffgo';fadeTo(ffStart)}return}
+  $('dlgTxt').textContent='Come and find me whenever you have a moment, because the fireflies are out every single night.';if(inCut)ullaEnd(1600,{});else setTimeout(()=>{hide('dlg');$('dlg').classList.remove('pick');state='camp';CP.closed=hanNpc},1400)}
+$('dlg').addEventListener('click',e=>{if(state!=='han')return;const b=e.target.closest('.dpk');if(b&&b.dataset.hn)hanChoose(b.dataset.hn,false)});
 
 /* ---- the meadow ---- */
 let FS=null,FC=null,FH=null,FJ=null;const FF={};
@@ -7178,15 +7187,18 @@ function buildFF(){FS=new THREE.Scene();FS.background=new THREE.Color('#0a1226')
   const moon=new THREE.Mesh(new THREE.SphereGeometry(1.1,20,14),new THREE.MeshBasicMaterial({color:'#eef2ff',fog:false}));moon.position.set(-7,11,-34);FS.add(moon);ffSprite('#cfe0ff',9,.35,FS).position.copy(moon.position);
   for(let i=0;i<70;i++){const s=ffSprite('#ffffff',.25+R()*.3,.4+R()*.4,FS);s.position.set((R()-.5)*70,7+R()*20,-40);s.material.fog=false}
   const k=kkMake('Rogue',{show:[],shadow:true,sc:.7});hanLook(k);FS.add(k.g);FH=k;
-  FJ=ffSprite('#f7e27c',.6,.5,FS);const pl=new THREE.PointLight('#ffd27a',.9,6);FS.add(pl);FF.pl=pl}
+  FJ=new THREE.Group();const gl=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.46,18,1,true),new THREE.MeshPhongMaterial({color:'#cfe6ee',transparent:true,opacity:.28,shininess:90,side:THREE.DoubleSide,depthWrite:false}));gl.position.y=.23;FJ.add(gl);
+  const JK=new Kit().add(CYL,'#cfe6ee',.21,.02,.21,0,.005,0).add(CYL,'#7a5230',.17,.07,.17,0,.5,0).add(CYL,'#a87a48',.19,.03,.19,0,.47,0).add(TORT,'#c9b48a',.2,.2,.03,0,.42,0,H2,0,0);FJ.add(JK.mesh(VCM,true,false));
+  FF.jg=ffSprite('#f2c040',.6,0,FJ);FF.jg.position.y=.24;FF.dots=[];for(let i=0;i<25;i++){const d=ffSprite('#ffe680',.07,0,FJ);d.position.set((Math.random()-.5)*.26,.06+Math.random()*.34,(Math.random()-.5)*.26);d.userData.ph=Math.random()*6;FF.dots.push(d)}
+  FS.add(FJ);const pl=new THREE.PointLight('#ffc860',0,4);FS.add(pl);FF.pl=pl}
 let FFhw=.3;const ffXW=z=>Math.max(1.2,(FC.position.z-z)*FFhw*.85);
 function ffStart(){if(!FS)buildFF();
-  for(const a of[FF.flies,FF.moths])if(a)for(const o of a)FS.remove(o.g);if(FF.bat)FS.remove(FF.bat.g);
-  Object.assign(FF,{on:true,t:0,len:60,n:0,mo:0,flies:[],moths:[],bat:null,bats:[12,31,47],sp:0,msp:3,pops:[],end:false});
+  for(const a of[FF.flies,FF.moths,FF.trail])if(a)for(const o of a)FS.remove(o.g||o.s);if(FF.bat)FS.remove(FF.bat.g);
+  Object.assign(FF,{on:true,trail:[],jl:0,t:0,len:45,n:0,mo:0,flies:[],moths:[],bat:null,bats:[9,23,35],sp:0,msp:3,pops:[],end:false});
   FC.fov=58;FC.aspect=W/H;FC.updateProjectionMatrix();FC.position.set(0,2.3,7.4);FC.lookAt(0,1.5,-3.5);FFhw=Math.tan(Math.atan(Math.tan(29*Math.PI/180)*W/H));
-  {const hz=1.4,hx=-ffXW(1.4)*.72;FH.g.position.set(hx,0,hz);FH.g.rotation.y=.35;FJ.position.set(hx+.3,.78,hz+.35);FF.pl.position.set(hx+.3,1,hz+.6)}
+  {const hz=1.4,hx=-ffXW(1.4)*.72;FH.g.position.set(hx,0,hz);FH.g.rotation.y=.35;FJ.position.set(hx+.62,0,hz+.45);FF.pl.position.set(hx+.62,.45,hz+.7)}
   state='ff';$('campHud').hidden=true;$('ffHud').hidden=false;ffHud();snd(392,.3,'triangle',.05,523)}
-function ffFly(){const g=new THREE.Group();const o={g,k:'fly',ph:rnd()*6,bs:1.5+rnd()*2.5,tx:0,ty:0,tz:0,re:0,life:9+rnd()*6};o.halo=ffSprite('#e8a820',.8,.7,g);o.core=ffSprite('#ffe680',.16,.95,g);
+function ffFly(){const g=new THREE.Group();const o={g,k:'fly',ph:rnd()*6,bs:1.5+rnd()*2.5,tx:0,ty:0,tz:0,re:0,life:7+rnd()*4};o.halo=ffSprite('#e8a820',.8,.7,g);o.core=ffSprite('#ffe680',.16,.95,g);
   {const z=-1-rnd()*8;g.position.set((rnd()*2-1)*ffXW(z),.4+rnd()*.6,z)}FS.add(g);FF.flies.push(o)}
 function ffMoth(){const g=new THREE.Group(),K=new Kit();K.add(SPHS,'#8a8070',.05,.05,.11,0,0,0);g.add(K.mesh(VCM,false,false));
   const w=[];for(const s of[-1,1]){const p=new THREE.Group(),W2=new Kit().add(RB2,'#d9cfb4',.24,.01,.17,s*.12,0,0);p.add(W2.mesh(VCM,false,false));g.add(p);w.push(p)}
@@ -7199,11 +7211,11 @@ function ffPop(x,y,t,c){FF.pops.push({x,y,t,c,l:1})}
 function ffScr(o){const v=o.g.position.clone().project(FC);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H,b:v.z>1}}
 function ffWander(o,dt,sp){o.re-=dt;if(o.re<=0){o.re=1+rnd()*2;o.tz=2.2-rnd()*10;o.tx=(rnd()*2-1)*ffXW(o.tz);o.ty=.6+rnd()*2.6}
   const p=o.g.position;p.x+=(o.tx-p.x)*Math.min(1,dt*sp);p.y+=(o.ty-p.y)*Math.min(1,dt*sp);p.z+=(o.tz-p.z)*Math.min(1,dt*sp)}
-function ffUpdate(dt){const F=FF;if(FH)FH.mixer.update(dt);
+function ffUpdate(dt){const F=FF;if(state==='fftip')return;if(FH)FH.mixer.update(dt);
   if(state==='ff'&&!F.end){F.t+=dt;const f=F.t/F.len;
-    F.sp-=dt;if(F.sp<=0&&F.flies.length<11){ffFly();F.sp=lerp(1.1,1.6,f)*(.7+rnd()*.6)}
+    F.sp-=dt;if(F.sp<=0&&F.flies.length<8){ffFly();F.sp=lerp(1.3,1.8,f)*(.75+rnd()*.5)}
     F.msp-=dt;if(F.msp<=0&&F.moths.length<1+Math.floor(f*5)){ffMoth();F.msp=lerp(5,2.2,f)}
-    if(F.bats.length&&F.t>=F.bats[0]&&!F.bat){F.bats.shift();ffBat();snd(180,.3,'sawtooth',.03,120)}
+    if(F.bats.length&&F.t>=F.bats[0]&&!F.bat){F.bats.shift();ffBat();snd(180,.3,'sawtooth',.03,120);if(!SV.ffBat){SV.ffBat=1;save();state='fftip';show('ovFFTip')}}
     if(F.t>=F.len)ffEnd()}
   const T=performance.now()/1000;
   for(let i=F.flies.length-1;i>=0;i--){const o=F.flies[i];o.life-=dt;ffWander(o,dt,.5);const b=Math.max(0,Math.sin(T*o.bs+o.ph));o.halo.scale.setScalar(.35+.55*b);o.core.scale.setScalar(.1+.12*b);o.halo.material.opacity=.25+.45*b;
@@ -7215,7 +7227,9 @@ function ffUpdate(dt){const F=FF;if(FH)FH.mixer.update(dt);
     else{p.x+=B.d*dt*Math.max(1.3,ffXW(-3.5)*.55);p.y=2.4+Math.sin(B.t*1.7)*.9;p.z=-3.5+Math.sin(B.t*.9)*2.5;B.g.rotation.y=B.d>0?H2:-H2;
       for(let i=F.flies.length-1;i>=0;i--){const q=F.flies[i];if(q.g.position.distanceTo(p)<1.0){FS.remove(q.g);F.flies.splice(i,1);B.eaten++;const s=ffScr(B);ffPop(s.x,s.y-20,'gulp','#ff8a7a');snd(140,.1,'square',.03)}}
       if(Math.abs(p.x)>ffXW(p.z)+3&&B.t>2){FS.remove(B.g);F.bat=null}}}
-  FJ.scale.setScalar(.5+Math.min(1.3,F.n*.045));FJ.material.opacity=.35+Math.min(.5,F.n*.02);
+  {const k=Math.min(1,F.n/25);F.jl=(F.jl||0)+(k-(F.jl||0))*Math.min(1,dt*4);FF.jg.material.opacity=F.jl*.9;FF.jg.scale.setScalar(.35+F.jl*1.1);FF.pl.intensity=F.jl*1.6;
+   FF.dots.forEach((d,i)=>{const on=i<F.n;d.material.opacity=on?.6+.4*Math.sin(T*3+d.userData.ph):0})}
+  for(let i=F.trail.length-1;i>=0;i--){const q=F.trail[i];q.t+=dt*2.6;const k=Math.min(1,q.t),j=FJ.position;q.s.position.set(q.x+(j.x-q.x)*k,q.y+(j.y+.3-q.y)*k+Math.sin(k*Math.PI)*.8,q.z+(j.z-q.z)*k);if(k>=1){FS.remove(q.s);F.trail.splice(i,1)}}
   if(state==='ff')ffHud()}
 function ffTap(cx,cy){const F=FF;if(F.end)return;
   if(F.bat&&!F.bat.flee){const s=ffScr(F.bat);if(Math.hypot(cx-s.x,cy-s.y)<60){F.bat.flee=.01;ffPop(s.x,s.y-24,'Shoo!','#ffd77a');snd(520,.12,'triangle',.05,330);return}}
@@ -7223,9 +7237,9 @@ function ffTap(cx,cy){const F=FF;if(F.end)return;
   for(const o of F.flies){const s=ffScr(o),d=Math.hypot(cx-s.x,cy-s.y);if(!s.b&&d<bd){bd=d;best=o}}
   for(const o of F.moths){const s=ffScr(o),d=Math.hypot(cx-s.x,cy-s.y);if(!s.b&&d<bd*.85){bd=d;best=o}}
   if(!best)return;const s=ffScr(best);
-  if(best.k==='fly'){F.n++;FS.remove(best.g);F.flies.splice(F.flies.indexOf(best),1);ffPop(s.x,s.y-18,'+1','#f7e27c');snd(880+F.n*12,.08,'sine',.05,1320);if(F.n===15||F.n===25)snd(660,.4,'triangle',.06,990)}
+  if(best.k==='fly'){F.n++;{const p=best.g.position,sp=ffSprite('#ffe680',.35,.95,FS);sp.position.copy(p);F.trail.push({s:sp,x:p.x,y:p.y,z:p.z,t:0})}FS.remove(best.g);F.flies.splice(F.flies.indexOf(best),1);ffPop(s.x,s.y-18,'+1','#f7e27c');snd(880+F.n*12,.08,'sine',.05,1320);if(F.n===15||F.n===25)snd(660,.4,'triangle',.06,990)}
   else{F.mo++;F.n=Math.max(0,F.n-1);FS.remove(best.g);F.moths.splice(F.moths.indexOf(best),1);ffPop(s.x,s.y-18,'−1','#c9b8a8');snd(200,.15,'square',.04,140)}}
-function ffHud(){const F=FF;$('ffN').textContent=F.n;$('ffBar').style.setProperty('--p',Math.min(1,F.n/25).toFixed(3));const r=Math.max(0,Math.ceil(F.len-F.t));$('ffT').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}
+function ffHud(){const F=FF;$('ffN').textContent=F.n;$('ffBar').style.setProperty('--p',Math.min(1,F.n/25).toFixed(3));const r=Math.max(0,Math.ceil(F.len-F.t));$('ffT').textContent='0:'+String(r).padStart(2,'0')}
 function ffDraw2d(dt){c2.clearRect(0,0,W,H);for(let i=FF.pops.length-1;i>=0;i--){const p=FF.pops[i];p.l-=dt*1.4;if(p.l<=0){FF.pops.splice(i,1);continue}
   c2.globalAlpha=Math.min(1,p.l*1.5);c2.textAlign='center';c2.font='800 20px Nunito,sans-serif';c2.lineWidth=3;c2.strokeStyle='rgba(0,0,0,.6)';const y=p.y-(1-p.l)*30;c2.strokeText(p.t,p.x,y);c2.fillStyle=p.c;c2.fillText(p.t,p.x,y)}c2.globalAlpha=1}
 function ffEnd(){const F=FF;F.end=true;state='ffend';$('ffHud').hidden=true;const n=F.n,gl=n>=25?5:n>=15?3:0;
@@ -7236,6 +7250,7 @@ function ffEnd(){const F=FF;F.end=true;state='ffend';$('ffHud').hidden=true;cons
   show('ovFF');snd(gl?660:300,.5,'triangle',.05,gl?990:220)}
 $('btnFFBack').onclick=()=>{hide('ovFF');state='ffgo';fadeTo(()=>{FF.on=false;c2.clearRect(0,0,W,H);state='camp';$('campHud').hidden=false;campHud();CP.closed=hanNpc})};
 ov.addEventListener('pointerdown',e=>{if(state!=='ff')return;initAudio();ffTap(e.clientX,e.clientY)});
+$('btnFFTip').onclick=()=>{hide('ovFFTip');state='ff'};
 /* ---------- your own tent: the potion chest and the belt you carry into a fight ---------- */
 const OWN={x:15.6,z:-15};let ownBuilt=false,ownFlag=null;
 const beltSlots=()=>SV.belt||2;
@@ -7503,6 +7518,7 @@ function ullaPick(){const d=$('dlg');d.classList.add('pick');$('dlgTxt').textCon
   $('dlgPick').innerHTML=ks.map(k=>`<button class="dpk" data-k="${k}"><b>${SHAM[k].name}${all?' +1':''}</b><span>${SHAM[k].desc}</span></button>`).join('')}
 $('dlg').addEventListener('click',e=>{const c=CP.cut;if(!c)return;const b=e.target.closest('.dpk');
   if(b&&b.dataset.ar){filipChoose(b.dataset.ar,true);return}
+  if(b&&b.dataset.hn){hanChoose(b.dataset.hn,true);return}
   if(b){const k=b.dataset.k;SV.sham[k]=Math.min(SHAM[k].max,SV.sham[k]+1);SV.ullaGift=1;save();$('dlgPick').innerHTML='';$('dlgTxt').textContent=SHAM[k].name+' is yours now, so go on before the spirits change their minds.';snd(660,.3,'sine',.06,990);snd(990,.4,'triangle',.04,1320);ullaEnd(2200);return}
   if($('dlg').classList.contains('pick'))return;c.i++;if(c.i<c.lines.length)ullaLine();else c.after()});
 function ullaEnd(ms,cl){CP.cut.done=true;setTimeout(()=>fadeTo(()=>{hide('dlg');document.body.classList.remove('cutting');$('dlg').classList.remove('pick');CP.cut=null;CP.cam0=false;$('campHud').hidden=false;campHud();state='camp';CP.closed=cl||NPCS.find(x=>x.t.id==='sham')}),ms)}
@@ -7673,7 +7689,7 @@ function loop(now){
   const raw=(now-last)/1000;const dt=Math.min(.05,raw);last=now;perfAdapt(raw);
   if(state==='map'||state==='mapgo'){mapRender(dt);requestAnimationFrame(loop);return}
   if(state==='tent'||state==='tentbook'||(state==='tentgo'&&CA.g.parent===IS)){tentUpdate(dt);R.render(IS,IC);tentDraw2d();requestAnimationFrame(loop);return}
-  if(FF.on&&(state==='ff'||state==='ffend'||state==='ffgo')){ffUpdate(dt);R.render(FS,FC);ffDraw2d(dt);requestAnimationFrame(loop);return}
+  if(FF.on&&(state==='ff'||state==='fftip'||state==='ffend'||state==='ffgo')){ffUpdate(dt);R.render(FS,FC);ffDraw2d(dt);requestAnimationFrame(loop);return}
   if(state==='camp'||state==='cut'||state==='filip'||state==='tentgo'||state==='shop'||state==='own'||state==='han'||(state==='ffgo'&&!FF.on)||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
   if(state==='play'&&G)update(dt);
   pose(dt);
