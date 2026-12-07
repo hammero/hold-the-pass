@@ -222,7 +222,7 @@ h2{font-size:30px}
   <button class="go alt" id="lgBack">Return to the camp</button>
 </div></div>
 <div class="ov" id="ovBook"><div class="book">
-  <h2>The Book of Waves</h2><div class="bkTabs"><button class="on">Chapter 1</button><button disabled>Chapter 2 · to be written</button></div>
+  <h2>The Book of Waves</h2><div class="bkTabs" id="bkTabs"><button class="on" data-ch="1">Chapter 1</button><button data-ch="2" disabled>Chapter 2 · to be written</button></div>
   <div id="bkList"></div><p id="bkNote"></p>
   <button class="go" id="bkGo">Begin this wave</button>
   <button class="go alt" id="bkBack">Close the book</button>
@@ -5358,7 +5358,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.73';
+const VERSION='Beta 0.7.1';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5390,7 +5390,7 @@ const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,
 const chestMax=()=>(typeof SV!=='undefined'&&SV.lvl>=7)?10000:3000;
 const EXGOLD=30,EXP=[{n:'The Toll Road',len:30,tier:1,f:'Bandits tax travellers on the old road.',won:'The toll is lifted.'},{n:'The Reed Crossing',len:40,tier:1,f:'Cutpurses hide in the reeds by the ford.',won:'The ford is safe to cross.'},{n:'The Ferryman\'s Rest',len:50,tier:1,f:'The inn has new owners. Nobody asked them.',won:'The ferryman thanks you with a free crossing.'},{n:'The Burnt Mill',len:60,tier:2,f:'Deserters have made the mill their fort.',won:'The mill wheel turns again.'},{n:'The Drowned Ditch',len:70,tier:2,f:'Poachers wait where the road sinks.',won:'The ditch is quiet.'},{n:'Gallows Hill',len:80,tier:2,f:'Their leader waits at the top of the hill.',won:'The hill is yours.'}],EXI=['I','II','III','IV','V','VI'];
 const EXW=[{grunt:1,runner:.25},{grunt:1,runner:.3,axe:.15},{grunt:1,runner:.3,axe:.25},{grunt:1,runner:.3,axe:.15,brute:.14},{grunt:1,runner:.3,axe:.2,brute:.2},{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1}];
-const LTG=()=>G.mr?MAR[G.mr-1].len:G.ex?EXP[G.ex-1].len:LT[G.lvl];
+const LTG=()=>G.c2?LT2[G.c2]:G.mr?MAR[G.mr-1].len:G.ex?EXP[G.ex-1].len:LT[G.lvl];
 const WHP={1:1,2:1.1,3:1.3,4:1.6,5:1.8,6:2.35};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
@@ -5719,7 +5719,7 @@ function kkArmor(k,name,tier,hasOff){
   if(body&&tier>=1){const sm=new THREE.SkinnedMesh(armSkin(name,tier),VCS);body.parent.add(sm);sm.bind(body.skeleton,body.bindMatrix);sm.frustumCulled=false;(k.det||(k.det=[])).push(sm)}
   if(tier>=4&&!hasOff){const m=KK.Knight.acc['Spike_Shield'].clone();m.visible=true;m.frustumCulled=false;(k.det||(k.det=[])).push(m);const b=k.root.getObjectByName('handslotl');if(b)b.add(m)}}
 function buildBarb(ty,sp,tier=0){
-  const S=KSPEC[ty==='ally'?sp:(G&&G.ex&&KSPEC['x'+ty]?'x'+ty:ty)],o={show:S.show.slice(),tint:S.tint,accSc:S.accSc,anim:S.run?'Running_A':'Walking_A',extra:(S.extra||[]).slice()};
+  const S=KSPEC[ty==='ally'?sp:(G&&(G.ex||BDN)&&KSPEC['x'+ty]?'x'+ty:ty)],o={show:S.show.slice(),tint:S.tint,accSc:S.accSc,anim:S.run?'Running_A':'Walking_A',extra:(S.extra||[]).slice()};
   if(ty!=='ally'&&sp)o.tint='#'+new THREE.Color('#ffffff').lerp(new THREE.Color(SP[sp].c),.55).getHexString();
   if(ty!=='ally'&&ty!=='boss'&&ty!=='chief'&&tier>0)o.tint='#'+new THREE.Color(o.tint||'#ffffff').lerp(new THREE.Color('#7f8794'),Math.min(.25,tier*.06)).getHexString();
   const k=kkMake(S.m,o),g=new THREE.Group(),b=new THREE.Group();g.add(b);b.add(k.g);
@@ -5923,14 +5923,14 @@ const crit=()=>.05+G.bow.crit+.005*G.n.crit;
 const cmul=()=>2;
 function rmE(e){scene.remove(e.m.g);if(e.m.mat)e.m.mat.dispose();const k=e.m.k;if(k){k.mixer.stopAllAction();k.mixer.uncacheRoot(k.root);k.root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose()})}}
 function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.ar)scene.remove(a.m);for(const x of G.axes)scene.remove(x.m);for(const b of G.boom||[])scene.remove(b.s);for(const b of G.bombs||[])scene.remove(b.g);if(G.px){for(const z of G.px.zaps){for(const m of z.ms)scene.remove(m);scene.remove(z.fl)}scene.remove(G.px.g);G.px=null}}
-function newGame(tut,lvl,ex,mr,og){
+function newGame(tut,lvl,ex,mr,og,ch2){
   clearMeshes();LX0=ex?2:3.5;XM=ex?2.9:4.45;setTheme(!!ex);
-  const hl=SV.heal||{};const rpl=!tut&&lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]);G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.ex=ex||0;G.mr=mr||0;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&SV.march?SV.march.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if((G.mr||G.og)&&SV.march){G.camp=clamp(SV.march.camp,1,G.cmax);G.hp=marchHp()}}
+  const hl=SV.heal||{};const rpl=!tut&&(ch2?ch2<7&&!!C2().cl[ch2]:lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]));G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
+  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&SV.march?SV.march.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if((G.mr||G.og)&&SV.march){G.camp=clamp(SV.march.camp,1,G.cmax);G.hp=marchHp()}}
   hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';G.giant=!tut&&SV.arrow==='giant';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';$('potw').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
-  state='intro';if(G.og)banner('The Ogre Fells · '+ROM8[G.og-1],OGR[G.og-1].n);else if(G.mr)banner(REGS[clamp(G.asc||1,1,3)-1].n+' · '+ROM8[G.mr-1],REGS[clamp(G.asc||1,1,3)-1].r[G.mr-1].n);else if(G.ex)banner('The Roads East · '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
+  state='intro';if(G.og)banner('The Ogre Fells · '+ROM8[G.og-1],OGR[G.og-1].n);else if(G.mr)banner(REGS[clamp(G.asc||1,1,3)-1].n+' · '+ROM8[G.mr-1],REGS[clamp(G.asc||1,1,3)-1].r[G.mr-1].n);else if(G.ex)banner('The Roads East · '+EXI[G.ex-1],EXP[G.ex-1].n);else if(G.c2)banner('Chapter II · '+ROM[G.c2-1],W2[G.c2-1]);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
 }
 function camStart(){
   const tut=!!G.tut;$('hud').hidden=false;$('tut').hidden=!tut;state='play';
@@ -5977,9 +5977,9 @@ function flashPill(id){const el=$(id);el.classList.remove('hit');void el.offsetW
 
 let EID=0;
 function mkE(ty,lane,o={}){
-  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(.7+.3*Math.min(1,G.t/600))*(1+G.t/260)*endX()*Math.pow(Math.max(1,dmg()/22),.5):WHP[G.lvl||1]*(G.mr?(1+.1*(G.mr-1))*(1+.2*((G.asc||1)-1)):G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
-  const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ogre'||ty==='ally'?0:Math.floor(G.t/70)+(G.mr?(G.mr>=7?2:G.mr>=4?1:0)+(G.asc||1)-1:G.tut||G.ex?0:(G.lvl>=7?Math.min(2,Math.floor(G.t/150))+Math.max(0,Math.floor((G.t-360)/90)):Math.min(2,Math.floor(((G.lvl||1)-1)/2))))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
-  e.ally=ty==='ally';e.role=o.role||null;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[(G.ex?'b_':'')+ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
+  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:G.c2&&G.c2<=6?W2HP[G.c2]*(1+.25*Math.min(1,G.t/LTG())):(G.lvl>=7?(G.c2?1.6:1)*WHP[6]*(.7+.3*Math.min(1,G.t/600))*(1+G.t/260)*endX()*Math.pow(Math.max(1,dmg()/22),.5):WHP[G.lvl||1]*(G.mr?(1+.1*(G.mr-1))*(1+.2*((G.asc||1)-1)):G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
+  const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ogre'||ty==='ally'?0:Math.floor(G.t/70)+(G.mr?(G.mr>=7?2:G.mr>=4?1:0)+(G.asc||1)-1:G.tut||G.ex?0:(G.lvl>=7?Math.min(2,Math.floor(G.t/150))+Math.max(0,Math.floor((G.t-360)/90)):Math.min(2,Math.floor(((G.lvl||1)-1)/2))+(G.c2?1:0)))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
+  e.ally=ty==='ally';e.role=o.role||null;BDN=!e.ally&&ty!=='boss'&&KSPEC['x'+ty]&&c2Bandit();e.bd=BDN;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[(G.ex||e.bd?'b_':'')+ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));BDN=false;e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
 const endX=()=>G.t>300?Math.pow(1.22,(G.t-300)/60):1;
 const LF=()=>G.lvl>=7?clamp(G.t/360,0,1):clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
@@ -6008,8 +6008,8 @@ function spawnWall(){
 function spawnChief(){let l=1+rint(6);if(wallUp()){const w=wallLanes(),ok=[1,2,3,4,5,6].filter(k=>!w.some(q=>Math.abs(k-q)<=2));if(ok.length)l=ok[rint(ok.length)]}mkE('chief',l,{hpm:1+G.chiefs*.5});mkE('grunt',l-1,{dz:2});mkE('grunt',l+1,{dz:2});banner('A chief approaches','Kill him for a power')}
 function startBoss(){G.bossPhase=true;const e=mkE('boss',null);e.st='enter';e.atk=0;e.ph=0;e.dbl=false;G.boss=e;banner('The Warlord','Kill him to save the camp');snd(70,1,'sawtooth',.08,40)}
 function shoot(){
-    const vl=G.pw.volley||1,offs=G.act.volley?(vl>=3?[-2*L,-L,0,L,2*L]:[-L,0,L]):[0];
-  for(const o of offs){const x=G.a.x+o;if(Math.abs(x)>5.1)continue;const hm=!!G.fire,m=arrowMesh(G.giant?2:hm);archer.kick=1;G.ar.push({x,z:-.4,dmg:Math.max(1,dmg()-(hm?2:0)),fire:hm,gb:!!G.giant,left:G.act.pierce?2+(G.pw.pierce||1):1,pc:!!G.act.pierce,hit:new Set(),m,homing:false,tg:null,tb:0,vx:0})}
+    G.shotN=(G.shotN||0)+1;const iv=!!SV.inspired&&!G.tut&&G.shotN%3===0,vl=G.pw.volley||1,offs=G.act.volley?(vl>=3?[-2*L,-L,0,L,2*L]:[-L,0,L]):iv?[-L,0,L]:[0];
+  for(const o of offs){const x=G.a.x+o;if(Math.abs(x)>5.1)continue;const hm=!!G.fire,m=arrowMesh(G.giant?2:hm);archer.kick=1;G.ar.push({x,z:-.4,dmg:Math.max(1,dmg()-(hm?2:0)),fire:hm,gb:!!G.giant,left:G.act.pierce?2+(G.pw.pierce||1):iv?3:1,pc:!!G.act.pierce||iv,hit:new Set(),m,homing:false,tg:null,tb:0,vx:0})}
 }
 function throwAxe(x0,z0,tx,s){const dx=tx-x0,dz=0-z0,d=Math.hypot(dx,dz),sp=13;G.axes.push({x:x0,z:z0,vx:dx/d*sp,vz:dz/d*sp,r:0,m:axeMesh(s||1),dead:false});snd(400,.15,'sawtooth',.03,200)}
 function hurtArcher(n){n=soak(n);if(n<=0){txt(G.a.x,2,0,'Blocked','#c9a46a',1);return}G.hp=Math.max(0,G.hp-n);G.a.inv=1.2;G.shake=.4;$('hurt').classList.add('on');setTimeout(()=>$('hurt').classList.remove('on'),60);flashPill('hearts');txt(G.a.x,2,0,'-'+n+' HP','#ff5a5a',1);snd(120,.25,'sawtooth',.07,60)}
@@ -6038,7 +6038,7 @@ function explode(e){const R2=2.4;G.shake=Math.max(G.shake,.45);burst(e.x,1,e.z,'
   snd(60,.6,'sawtooth',.12,30);snd(200,.3,'square',.05,40);
   for(const o of G.en){if(o===e||o.dead||o.ty==='boss')continue;if(Math.abs(o.x-e.x)<R2&&Math.abs(o.z-e.z)<R2){const d=Math.min(16,Math.ceil(o.max*.6));o.hp-=d;o.flash=.15;txt(o.x,1.3*o.sz+.3,o.z,''+d,o.ally?'#ff9a9a':'#ffb347');if(o.hp<=0)kill(o,!o.ally)}}}
 function kill(e,rew){
-  if(e.dead)return;e.dead=true;if(e.ty==='ogre'&&G.og)G.ogK++;if(!e.ally&&!G.tut){const K=SV.kt||(SV.kt={}),q=e.gift?'gift':(G.ex?'b_':'')+e.ty;K[q]=(K[q]||0)+1;if(e.sp)K.marked=(K.marked||0)+1}e.dying=e.ty==='boss'?2:1.1;e.m.g.position.x=e.x;e.m.g.position.z=e.z;if(e.m.k)e.m.k.once(e.ty==='boss'?'Death_B':'Death_A');
+  if(e.dead)return;e.dead=true;if(e.ty==='ogre'&&G.og)G.ogK++;if(!e.ally&&!G.tut){const K=SV.kt||(SV.kt={}),q=e.gift?'gift':(G.ex||e.bd?'b_':'')+e.ty;K[q]=(K[q]||0)+1;if(e.sp)K.marked=(K.marked||0)+1}e.dying=e.ty==='boss'?2:1.1;e.m.g.position.x=e.x;e.m.g.position.z=e.z;if(e.m.k)e.m.k.once(e.ty==='boss'?'Death_B':'Death_A');
   if(e.ty==='bomb')dropBomb(e);
   if(e.ally){burst(e.x,1,e.z,SP[e.role].c,10,110);toast(e.role==='build'?'You shot the builder':'You shot the healer','#ff8a5a');snd(140,.3,'triangle',.06,70);return}
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
@@ -6055,13 +6055,13 @@ function update(dt){
   if((G.bossDead||G.lvlEnd)&&G.en.every(e=>e.dead||e.ally)){G.endT+=dt;if(G.endT>1.6)return end('win')}
   if(G.tut)tutUpdate(dt);
   else if(G.og){if(!G.lvlEnd)ogUpdate(dt)}
-  else if((G.lvl<6||G.ex)&&!G.bossPhase&&G.t>=LTG()){G.bossPhase=G.lvlEnd=true;toast('No more are coming: clear the path!','#f3d27a')}
+  else if((G.lvl<6||G.ex||(G.c2&&G.c2<=6))&&!G.bossPhase&&G.t>=LTG()){G.bossPhase=G.lvlEnd=true;toast('No more are coming: clear the path!','#f3d27a')}
   else if(!G.bossPhase){
     G.spawnT-=dt;if(G.spawnT<=0){spawnGroup();G.spawnT=(G.ex?lerp(3.1,2.5,LF())*(G.mr?1-.025*(G.mr-1):1):lerp(3.0,2.4,LF()))*(.85+rnd()*.3)*(G.lvl===6?1-.4*clamp((LF()-.7)/.3,0,1):1)*(G.lvl>=7&&G.t>360?Math.max(.5,Math.pow(.94,(G.t-360)/60)):1)}
     if(G.ex&&!G.gift&&G.t>=LTG()*.2){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;if(e.m.ring)e.m.ring.visible=false;for(const o of e.m.g.children)if(o.isSprite&&o.position.y===.4&&o.position.x===0)o.visible=false;(SV.seen||(SV.seen={})).gift=1;banner('The bandit champion','Bring him down');}
-    if(!G.ex&&G.chiefs<CHL[G.lvl].length&&G.t>=CHL[G.lvl][G.chiefs]){spawnChief();G.chiefs++}
-    if(G.t>=G.wallT){G.wallT+=WALLGAP;if(G.lvl>=3&&!G.ex&&!wallUp()&&G.t<LT[G.lvl]-20)spawnWall()}
-    if(G.lvl===6&&G.t>=LT[6])startBoss()}
+    if(!G.ex&&!G.c2&&G.chiefs<CHL[G.lvl].length&&G.t>=CHL[G.lvl][G.chiefs]){spawnChief();G.chiefs++}
+    if(G.t>=G.wallT){G.wallT+=WALLGAP;if(G.lvl>=3&&!G.ex&&!wallUp()&&G.t<LTG()-20)spawnWall()}
+    if(G.lvl===6&&!G.c2&&G.t>=LT[6])startBoss()}
   if(G.surge>0){G.surge-=dt;if(G.surge<=0){G.surge=0;toast('The surge fades','#c9b27a')}}
   if(G.ironT>0)G.ironT=Math.max(0,G.ironT-dt);if(G.gsT>0)G.gsT=Math.max(0,G.gsT-dt);if(G.geT>0)G.geT=Math.max(0,G.geT-dt);
   if(G.eyeT>0){G.eyeT-=dt;if(G.eyeT<=0){G.eyeT=0;toast('Your eyes clear again','#c9b27a')}}
@@ -6078,7 +6078,7 @@ function update(dt){
     if(e.ty==='boss'){bossAI(e,sdt);continue}
     if(e.ty==='ogre'){ogreAI(e,sdt);continue}
     let moving=true;
-    if(e.ty==='shield'&&e.z>=e.stopZ){if(e.shielding)e.stopZ+=.25*sdt;e.z=e.stopZ;moving=false;e.walk+=sdt*.6;if(!e.shielding){e.shielding=true;e.ar=e.arW;e.flash=.12;snd(180,.18,'square',.04,120)}}
+    if(e.ty==='shield'&&e.z>=e.stopZ){if(e.shielding)e.stopZ+=e.v*.2*sdt;e.z=e.stopZ;moving=false;e.walk+=sdt*.6;if(!e.shielding){e.shielding=true;e.ar=e.arW;e.flash=.12;snd(180,.18,'square',.04,120)}}
     if(e.ty==='thrower'){
       if(!e.rage&&e.bear.every(b=>b.dead)){e.rage=true;e.m.b.scale.setScalar(1.15);glow('#ff3b2a',1.6,0,.9,0,e.m.g);toast('The axe thrower goes berserk!','#ff5a3a');snd(160,.5,'sawtooth',.07,90);if(e.st==='aim')e.tm=Math.min(e.tm,.55)}
       if(!e.rage){let bz=-99;for(const b of e.bear)if(!b.dead&&b.shielding&&b.z>bz)bz=b.z;if(bz>-99&&e.z<bz-1.7){e.z=bz-1.7;e.stopZ=Math.max(e.stopZ,e.z)}}
@@ -6261,7 +6261,7 @@ function openPick(){
   $('picks').innerHTML=ch.map(p=>{const lv=G.pw[p.id]||0,n=lv+1;return`<button class="pk${lv?' own':''}" data-id="${p.id}">${psvg(p)}<span><b>${p.name}</b>${lv?`<em>LEVEL ${lv} to ${n}</em>`:'<em class="new">NEW</em>'}<br>${p.d}<small>${lv?plvTxt(p.id,n):`On for ${pdur(1)} s, then ${pcd(1)} s to recharge`}</small></span></button>`}).join('');
   state='pick';show('ovPick');snd(660,.3,'sine',.06,990);return true}
 function plvTxt(id,n){const b=`On for ${pdur(n)} s, recharge ${pcd(n)} s`;return b+(id==='volley'&&n>=3?', five arrows':id==='pierce'?`, through ${2+n} barbarians`:id==='fire'?`, burns ${15+5*(n-1)}% of your damage each second`:'')}
-function choose(id){if(G.tut)G.tut.picked=true;const p=POW.find(x=>x.id===id);G.pw[id]=(G.pw[id]||0)+1;if(G.act[id]===undefined){G.act[id]=false;G.at[id]=0;G.cd[id]=0}hide('ovPick');state='play';toast(G.pw[id]>1?`${p.name} level ${G.pw[id]}`:'Inspired: '+p.name,'#f5b324')}
+function choose(id){if(G.tut)G.tut.picked=true;const p=POW.find(x=>x.id===id);G.pw[id]=(G.pw[id]||0)+1;if(G.act[id]===undefined){G.act[id]=false;G.at[id]=0;G.cd[id]=0}hide('ovPick');state='play';inspiredCheck();toast(G.pw[id]>1?`${p.name} level ${G.pw[id]}`:'Inspired: '+p.name,'#f5b324')}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('.pk');if(b)choose(b.dataset.id)});
 function endEx(why){if(G.og)return endOgre(why);if(G.mr)return endMarch(why);state='over';const x=G.ex,T={win:['Road '+EXI[x-1]+' is taken',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null,nu=0;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
   let kr=null;if(why==='win'){SV.wn=(SV.wn||0)+1;kr=keyRoll();const first=!SV.ex[x];SV.ex[x]=1;if(x>=(SV.exu||1)&&x<6)SV.exu=x+1;const tot=G.gold+(first?EXGOLD:0),add=Math.max(0,Math.min(tot,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+(first?' (incl. 30 reward)':'')+(add<tot?' (chest full)':'')];
@@ -6269,7 +6269,7 @@ function endEx(why){if(G.og)return endOgre(why);if(G.mr)return endMarch(why);sta
     if(x<6&&first)T[1]+=' The map shows a new road.';if(first&&exCount()===1)T[1]+=' Sofie and Torvald have set up their stalls by the east gate.';if(first&&exAll())T[1]+=' Beyond Gallows Hill, the High Road climbs into the mountains.'}else SV.goldLost=(SV.goldLost||0)+G.gold;
   save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],...(nu?[['Quickthorn found',nu+' sprigs, for Sofie']]:[]),...(kr?[kr]:[]),['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;$('endUnl').hidden=true;show('ovEnd')}
 function end(why){$('endUnl').hidden=true;$('btnAgain').textContent='Back to camp';
-  if(G.ex)return endEx(why);
+  if(G.ex)return endEx(why);if(G.c2)return endC2(why);
   state='over';const T={win:['The pass holds!','The warlord is dead and the camp is safe.'],camp:['The camp has fallen','Too many barbarians reached the river. Blocking one with your body is sometimes worth the HP.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
   let gl;if(G.tut)gl=['Gold','tutorial: none'];else{SV.runs++;SV.best=Math.max(SV.best,Math.floor(G.t));SV.kills=(SV.kills||0)+G.kills;SV.bestKills=Math.max(SV.bestKills||0,G.kills);
     SV.cl=SV.cl||{};const first=!SV.cl[G.lvl],bank=why==='win'||G.lvl===7;let pay=G.gold,note='';
@@ -6454,12 +6454,14 @@ function enterCamp(result,ex){
   CP.x=ex?37:0;CP.z=ex?0:(result?-23:4);CP.ang=ex?H2:(result?PI:0);CP.exClosed=!!ex;if(dog){dog.x=CP.x+1;dog.z=CP.z+1}CP.closed=null;CP.near=null;CP.bub=null;CP.joy=null;CP.cam0=false;CP.result=result||null;
   if(SV.bonasFree&&!SV.bonasBack){SV.bonasBack=1;save()}
   if(exAll()&&!SV.ullaGift)setTimeout(()=>{if(state==='camp')ullaScene()},ex?1100:700);
+  else if(c2Open()&&!SV.c2seen)setTimeout(()=>{if(state==='camp')councilScene()},ex?1100:800);
+  else if(SV.inspired&&!SV.inspSeen)setTimeout(()=>{if(state==='camp')inspScene()},ex?1100:800);
   else if(ullaRegDue())setTimeout(()=>{const k=ullaRegDue();if(state==='camp'&&k)ullaRegScene(k)},ex?1100:700);
   else if(SV.ogreOpen&&!SV.ullaOgre)setTimeout(()=>{if(state==='camp')ullaOgreScene()},ex?1100:700);
   else if(filipOpen()&&!SV.filip)setTimeout(()=>{if(state==='camp'&&FIL.o)filipScene()},900);
   else if(SV.filip&&giantOpen()&&!SV.gbSeen)setTimeout(()=>{if(state==='camp'&&FIL.o)giantScene()},900);
   const bram=NPCS.find(n=>n.t.id==='bow');if(result&&bram&&!ex)setTimeout(()=>{if(state==='camp')bubble(bram,say(result==='win'?bram.t.win:bram.t.lose))},900)}
-function startBattle(w){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,clamp(w||SV.lvl,1,Math.min(7,SV.lvl)))})}
+function startBattle(w,ch){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(ch===2){const k=clamp(w||1,1,C2().lvl);newGame(false,k<=6?6:7,0,0,0,k)}else newGame(false,clamp(w||SV.lvl,1,Math.min(7,SV.lvl)))})}
 function startExp(x){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,EXP[x-1].tier,x)})}
 function campHud(){$('chestTxt').textContent=SV.gold.toLocaleString('en-US')}
 function bubble(n,txt){CP.bub={n,txt,t:0}}
@@ -6825,18 +6827,21 @@ $('shopRows').addEventListener('click',e=>{const g=e.target.closest('.gtog');if(
   save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);if(!shopNpc.t.dlg)bubble(shopNpc,say(shopNpc.t.buy))});
 $('btnShopClose').onclick=closeShop;
 /* ---------- the Book of Waves: choose which wave to fight ---------- */
-let bkSel=0;
+let bkSel=0,bkCh=1;
 const ROM=['I','II','III','IV','V','VI','\u221E'];
 function waveMeta(w){const L=LT[w],ch=CHL[w].length;if(w===7)return 'No end, no boss. Gold kept when you fall';return (L>=120?(L/60)+' minutes':'1 minute')+' \u00b7 '+ch+(ch===1?' chief':' chiefs')+(w===6?' \u00b7 the Warlord':'')}
-function renderBook(){
-  const open=SV.lvl;$('bkList').innerHTML=WAVES.map((n,i)=>{const w=i+1,lock=w>open,done=!!(SV.cl&&SV.cl[w]),isNew=!lock&&!done&&w===open&&w<=6;
-    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':waveMeta(w)}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
-  const w=bkSel,done=!!(SV.cl&&SV.cl[w]);
+function renderBook(){const c2=bkCh===2,C=c2?C2():null;
+  {const t=$('bkTabs').children;t[0].classList.toggle('on',!c2);t[1].classList.toggle('on',c2);t[1].disabled=!SV.c2seen;t[1].textContent=SV.c2seen?'Chapter 2':'Chapter 2 · to be written'}
+  const open=c2?C.lvl:SV.lvl;$('bkList').innerHTML=(c2?W2:WAVES).map((n,i)=>{const w=i+1,lock=w>open,done=c2?!!C.cl[w]:!!(SV.cl&&SV.cl[w]),isNew=!lock&&!done&&w===open&&w<=6;
+    return `<button class="bkEnt${w===bkSel?' sel':''}${lock?' lock':''}" data-w="${w}"><div class="num">${ROM[i]}</div><div class="tx"><b>${lock?'Not yet written':n}</b><span>${lock?'Win wave '+(w===7?6:w-1)+' to open this page':c2?waveMeta2(w):waveMeta(w)}</span></div>${lock||w===7?'':`<div class="coin${done?' dull':''}"></div>`}<div class="st">${lock?'<svg width="20" height="20" viewBox="0 0 24 24" fill="#6b4a26"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4a26" stroke-width="2.4"/></svg>':done?'<div class="seal">\u2713</div>':isNew?'<div class="rib"></div>':''}</div></button>`}).join('');
+  const w=bkSel,done=c2?!!C.cl[w]:!!(SV.cl&&SV.cl[w]);
   $('bkNote').textContent=w===7?'No last page. You keep what you carry out.':done?'Well thumbed. Replaying a cleared wave pays less gold.':'The ink is still wet.';
   $('bkGo').textContent=w===7?'Begin the endless wave':'Begin wave '+ROM[w-1]}
-function openBook(){if(state!=='camp')return;state='book';CP.joy=null;bkSel=Math.min(7,SV.lvl);renderBook();show('ovBook');snd(330,.2,'triangle',.05,440)}
+function waveMeta2(w){if(w===7)return 'No end, no boss. Gold kept when you fall';return (LT2[w]/60)+' minutes · bandits'+(w>=2?' and witches':'')+(w===6?' · the King and the Mother':'')}
+function openBook(){if(state!=='camp')return;state='book';CP.joy=null;bkCh=SV.c2seen&&SV.bkCh===2?2:1;bkSel=Math.min(7,bkCh===2?C2().lvl:SV.lvl);renderBook();show('ovBook');snd(330,.2,'triangle',.05,440)}
 $('bkList').addEventListener('click',e=>{const b=e.target.closest('.bkEnt');if(!b||b.classList.contains('lock'))return;bkSel=+b.dataset.w;renderBook();snd(520,.06,'sine',.04)});
-$('bkGo').onclick=()=>{hide('ovBook');state='camp';startBattle(bkSel)};
+$('bkGo').onclick=()=>{hide('ovBook');state='camp';startBattle(bkSel,bkCh)};
+$('bkTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bkCh=+b.dataset.ch;SV.bkCh=bkCh;bkSel=Math.min(7,bkCh===2?C2().lvl:SV.lvl);renderBook();snd(520,.06,'sine',.04)});
 $('bkBack').onclick=()=>{hide('ovBook');state='camp';CP.bookClosed=true};
 /* ---------- the Expedition Log: one-time trips beyond the east gate ---------- */
 let lgSel=0;
@@ -7052,6 +7057,8 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.1',['Shield walls creep forward faster once the shields are up, at a fifth of their normal walking pace.']],
+['Beta 0.7.0',['Chapter 2 begins. Once the Warlord is dead and the Ash Steps are finished, Knut calls a war council in his tent, and the bandits turn on the camp.','The Book of Waves has a second chapter: six new waves and a new endless night, with bandits marching among the barbarians. There are no chiefs and no inspirations in Chapter 2. Witches, the upgrade trees and the final pair of bosses are still to come.','The Inspired trait: hold both inspirations at level 3 in the same endless night of Chapter 1, and Knut writes it in the ledger for good. Every third arrow then flies as three and passes through three enemies.']],
 ['Beta 0.6.73',['Without End climbs more gently after the first few minutes, and your damage pickups count for more again.']],
 ['Beta 0.6.72',['In Without End, enemy health now also grows with your damage during the run, so picking up damage keeps you level with them instead of running away with it.']],
 ['Beta 0.6.71',['Without End turns hard sooner and faster: from five minutes in, enemy health grows by almost a third every minute.']],
@@ -7143,6 +7150,59 @@ function buildCage(){cageBuilt=true;const{x,z}=CAGE,K=new Kit(),r=1.05;
   try{const m=k.mat;if(m&&m.map){m.map=cellTex(m.map,{'0,1':'#5a3a1e','1,1':'#5a3a1e','0,3':'#8a7a5a','1,3':'#8a7a5a','0,6':'#6b5a42','0,7':'#6b5a42','1,6':'#6b5a42','1,7':'#6b5a42'});m.needsUpdate=true}}catch(e){}
   NPCS.push({t:BONAS,g,k,x,z,ph:rnd()*6,talk:0,nr:2.5,ly:2.95})}
 function cageTick(dt){if(!cageBuilt)buildCage();BONAS.noShop=!(SV.bonasKey&&!SV.bonasFree);bonasTick(dt);if(SV.bonasBack&&!barrelBuilt)buildBarrel()}
+/* ---------- Chapter 2: the bandits turn on the camp ---------- */
+const W2=['The Turncoats','Hooded Lights','The Crossbow Line','Hex and Iron','The Long Curse','The King and the Mother','No Dawn'];
+const LT2={1:150,2:180,3:210,4:240,5:270,6:300,7:Infinity},W2HP={1:2.7,2:3.0,3:3.35,4:3.7,5:4.1,6:4.6},WBON2=[0,90,100,110,120,130,150];
+const c2Open=()=>((SV.wins||0)>0||!!(SV.cl&&SV.cl[6]))&&(SV.ascMax||1)>=4;
+const C2=()=>SV.c2||(SV.c2={lvl:1,cl:{}});
+let BDN=false;
+const c2Bandit=()=>G&&G.c2&&rnd()<Math.min(.55,.3+.04*G.c2);
+/* ---- the war council in Knut's tent ---- */
+const COUNCIL=[
+ ['Knut','Thank you all for coming. I called you here because the ledger has stopped making sense, and when the ledger stops making sense, something is wrong.'],
+ ['Bram','The archer has taken every road from the Toll Road to the Ember Gate, and the Warlord is dead, so what is there left to worry about?'],
+ ['Old Ulla','The bones have rattled all week, and they are not rattling about ogres. Something is coming down the pass, and it is wearing a hood.'],
+ ['Sigrid','Two of the men I stitched up this morning had bandit knives in them, and they were cut inside our own palisade, not out on the roads.'],
+ ['Filip','And somebody has been buying up every crossbow bolt in three valleys, which bandits only do when they mean to use them.'],
+ ['Scout','Forgive me for bursting in! The bandits have come down from the mountains, and they are marching with the barbarians, side by side, straight for the pass!'],
+ ['Knut','Then it is as I feared. The Warlord’s treasurer paid the horde with the last of his gold, and the bandits have turned on us.'],
+ ['Old Ulla','They have brought the hooded sisters with them as well, and their curses will find you on the wall, archer, so learn to step out of the way.'],
+ ['Bram','Then we hold the pass again, the same as before, only harder. I will have something new for that bow of yours soon.'],
+ ['Knut','Open the Book of Waves to its second chapter, archer. The camp is counting on you.']];
+const CN={built:false,who:{},i:0};
+function councilBuild(){CN.built=true;const mk=(id,m,o,x,z,yaw)=>{const k=kkMake(m,Object.assign({shadow:true,sc:1.05},o)),g=k.g;g.position.set(x,0,z);g.rotation.y=yaw;IS.add(g);CN.who[id]={k,g}};
+  const T=id=>TENTS.find(t=>t.id===id).kk;
+  mk('Knut',T('qm').m,{show:T('qm').show,tint:T('qm').tint,extra:T('qm').extra},0,-.5,0);
+  mk('Bram',T('bow').m,{show:T('bow').show,tint:T('bow').tint},-1.45,.35,1.1);
+  mk('Old Ulla',T('sham').m,{show:T('sham').show,tint:T('sham').tint},1.45,.35,-1.1);
+  mk('Sigrid',T('heal').m,{show:T('heal').show,tint:T('heal').tint},-1.0,1.55,2.4);
+  mk('Filip','Knight',{show:[]},1.0,1.55,-2.4);try{fletcherLook(CN.who.Filip.k)}catch(e){}
+  mk('Scout','Rogue',{show:[],tint:'#e0a080'},0,7.5,PI)}
+function councilScene(){if(state!=='camp')return;state='leaving';CP.joy=null;CP.bub=null;fadeTo(()=>{$('campHud').hidden=true;if(!ARC.built)buildArchive();if(!CN.built)councilBuild();for(const id in CN.who)CN.who[id].g.visible=true;
+  CN.who.Scout.g.position.set(0,0,7.5);IS.add(CA.g);CA.g.position.set(-2.3,0,2.7);CA.g.rotation.y=PI*.78;CN.i=0;state='council';$('dlg').classList.remove('pick');show('dlg');councilLine()})}
+function councilLine(){const[n,t]=COUNCIL[CN.i];$('dlgName').textContent=n;$('dlgTxt').textContent=t;$('dlgNext').hidden=false;$('dlgPick').innerHTML='';const w=CN.who[n];if(w&&w.k.once)w.k.once('Interact');if(n==='Scout')CN.run=1;snd(440+CN.i*40,.08,'sine',.03)}
+function councilUpdate(dt){for(const id in CN.who){const w=CN.who[id];if(id==='Scout'&&CN.run){const z=w.g.position.z;if(z>3.2){w.g.position.z=Math.max(3.2,z-6*dt);w.k.play('Running_A',.15,1.1)}else w.k.play('Idle',.3)}else if(w.k.cur!=='Interact'||!w.k.act('Interact').isRunning())w.k.play('Idle',.3);w.k.mixer.update(dt)}
+  CA.k.play('Idle',.3);CA.k.mixer.update(dt);IC.aspect=W/H;IC.fov=W/H<.7?62:50;IC.updateProjectionMatrix();IC.position.set(.3,6.2,7.2);IC.lookAt(0,.7,.6);c2.clearRect(0,0,W,H)}
+$('dlg').addEventListener('click',e=>{if(state!=='council')return;e.stopImmediatePropagation();CN.i++;if(CN.i<COUNCIL.length){councilLine();return}
+  state='leaving';fadeTo(()=>{hide('dlg');for(const id in CN.who)CN.who[id].g.visible=false;CN.run=0;CS.add(CA.g);SV.c2seen=1;C2();save();state='camp';CP.cam0=false;$('campHud').hidden=false;campHud();toast('The Book of Waves has a second chapter','#f3d27a')})});
+/* ---- the Inspired trait, earned in Chapter 1's endless wave ---- */
+function inspiredCheck(){if(SV.inspired||!G||G.tut||G.lvl!==7||G.c2||G.ex)return;if(POW.every(p=>(G.pw[p.id]||0)>=3)){SV.inspired=1;save();setTimeout(()=>toast('Something in you will not let the fire go out','#f5b324'),700)}}
+const INSP_LINES=['Archer, a word with you. The men on the wall tell me you held both inspirations at their very best in the same night, and I have never seen that written in this ledger before.',
+ 'Ulla says that kind of fire does not go out once it has been lit. From now on every third arrow you loose will fly as three, and each of them will pass through three barbarians.',
+ 'I have written it down as permanent, and nothing in this ledger ever gets crossed out, except the Warlord.'];
+function inspScene(){const n=NPCS.find(x=>x.t.id==='qm');if(!n)return;state='cut';CP.joy=null;CP.bub=null;$('campHud').hidden=true;fadeTo(()=>{CP.cut={n,i:0,cam:null,snap:true,lines:INSP_LINES,names:INSP_LINES.map(()=>'Knut'),sp:INSP_LINES.map(()=>n),after:()=>{SV.inspSeen=1;save();ullaEnd(300,n)}};document.body.classList.add('cutting');$('dlg').classList.remove('pick');show('dlg');ullaLine()})}
+/* ---- the end of a chapter 2 wave ---- */
+function endC2(why){state='over';const w=G.c2,C=C2(),T={win:[W2[w-1]+' is held','The pass holds, bandits and all.'],camp:['The camp has fallen','The bandits and the barbarians got through together.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
+  SV.runs++;SV.best=Math.max(SV.best,Math.floor(G.t));SV.kills=(SV.kills||0)+G.kills;SV.bestKills=Math.max(SV.bestKills||0,G.kills);
+  const first=!C.cl[w],bank=why==='win'||w===7;let pay=G.gold,note='';
+  if(why==='win'&&first&&w<=6){pay+=WBON2[w];note=' (incl. '+WBON2[w]+' first-clear reward)'}
+  if(w===7){const M=3000;pay=Math.round(Math.min(G.gold,M)+Math.max(0,G.gold-M)*.25);if(G.gold>M)note=' (25% above 3,000)';SV.endRuns=(SV.endRuns||0)+1}
+  if(why==='win'){SV.wn=(SV.wn||0)+1;C.cl[w]=(C.cl[w]||0)+1;if(C.lvl<Math.min(7,w+1)){C.lvl=Math.min(7,w+1);T[1]+=w===6?' The night has no end now.':' A new page awaits.'}}
+  let gl;if(bank){const add=Math.max(0,Math.min(pay,chestMax()-SV.gold));if(add<pay)note+=' (chest full)';SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+note]}else{SV.goldLost=(SV.goldLost||0)+G.gold;gl=['Gold lost',G.gold]}
+  if(w===7)T[1]='The night goes on.';save();applyOpen();
+  $('endT').textContent=T[0];$('endS').textContent=T[1]+(bank?' The gold is in the chest.':' The gold is lost.');
+  $('endStats').innerHTML=[gl,['Time survived',fmt(G.t)],['Enemies killed',G.kills],['Upgrades collected',G.got],...statRows()].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+  G.result=why;show('ovEnd')}
 /* ---------- Filip the fletcher: fire arrows, after wave 3 ---------- */
 const FIL={x:-8.4,z:-10.8,built:false,o:null};
 const FIL_LINES=['So you are the one who has been keeping the barbarians off our river. I am Filip, and I make arrows, which I suppose makes us partners of a sort.',
@@ -7189,9 +7249,9 @@ function filipChoose(a,inCut){if(a!=='leave'){SV.arrow=a;SV.filip=1;if(giantOpen
   $('dlgPick').innerHTML='';$('dlgTxt').textContent=t;if(inCut){ullaEnd(1600,null)}else setTimeout(()=>{hide('dlg');$('dlg').classList.remove('pick');state='camp'},1300)}
 $('dlg').addEventListener('click',e=>{if(state!=='filip')return;const b=e.target.closest('.dpk');if(b&&b.dataset.ar)filipChoose(b.dataset.ar,false)});
 /* ---------- the camp keeps up with you: lines that change as you go further, guard spats, and Bonas Jrun's escape ---------- */
-const PC={ex1:()=>exCount()>=1,wl:()=>(SV.wins||0)>0,exa:()=>exAll(),fp:()=>(SV.ascMax||1)>=2,as:()=>(SV.ascMax||1)>=3,og:()=>!!SV.ogreOpen,glow:()=>!!SV.glowFound,iron:()=>!!SV.ironFound,eye:()=>!!SV.eyeFound,free:()=>!!SV.bonasFree};
+const PC={ex1:()=>exCount()>=1,wl:()=>(SV.wins||0)>0,exa:()=>exAll(),fp:()=>(SV.ascMax||1)>=2,as:()=>(SV.ascMax||1)>=3,og:()=>!!SV.ogreOpen,glow:()=>!!SV.glowFound,iron:()=>!!SV.ironFound,eye:()=>!!SV.eyeFound,free:()=>!!SV.bonasFree,hint:()=>(SV.wins||0)>0&&!SV.inspired};
 const PROG={
- bow:[['ex1','You came back from the east gate with mud on your boots and every arrow spent, which is exactly how a bow ought to come home.'],['wl','The Warlord is dead and my bows did it, although I suppose you helped a little by pulling the strings.'],['exa','They say the bandits fled up the High Road, so bring me back a story from the mountains along with the bow.'],['fp','Cold makes a bowstring brittle, so keep yours under your coat while you are up in the Frost Pass.'],['as','If you go up the Ash Steps, wax the string twice, because heat is even worse for it than cold.'],['og','I have never made a bow for shooting at something the size of a barn, but I suppose the arrows do not mind.']],
+ bow:[['ex1','You came back from the east gate with mud on your boots and every arrow spent, which is exactly how a bow ought to come home.'],['wl','The Warlord is dead and my bows did it, although I suppose you helped a little by pulling the strings.'],['exa','They say the bandits fled up the High Road, so bring me back a story from the mountains along with the bow.'],['fp','Cold makes a bowstring brittle, so keep yours under your coat while you are up in the Frost Pass.'],['as','If you go up the Ash Steps, wax the string twice, because heat is even worse for it than cold.'],['og','I have never made a bow for shooting at something the size of a barn, but I suppose the arrows do not mind.'],['hint','They say that if you hold both inspirations at their very best on a night that never ends, the fire stays with you for good. Nobody has managed it yet, so go and prove me wrong.']],
  heal:[['ex1','Bandit knives leave cleaner cuts than barbarian axes, which is the nicest thing anybody has ever said about bandits.'],['wl','With the Warlord gone I slept through a whole night for the first time in years, and then the barbarians came anyway, so I am back to work.'],['fp','Frostbite starts in the fingers, and an archer without fingers is just somebody holding a stick, so wear your gloves in the pass.'],['as','Burns from the Ash Steps need cool water and a clean cloth, and most of all they need you to stop standing in the fire.'],['og','Nothing in my bag mends what an ogre does to a body, so please make sure the ogre misses.']],
  sham:[['wl','The Warlord is dead, but the bones still rattle when I throw them, so something out there is not finished with you yet.'],['exa','The spirits follow you up the High Road, although they complain about the climb the whole way.'],['fp','The spirits do not like the cold any more than you do, so do not expect them to be cheerful in the Frost Pass.'],['as','Even the spirits sweat on the Ash Steps, and until now I did not know that they could.'],['og','The ogres have spirits of their own, big slow ones, and mine keep well out of their way.']],
  qm:[['ex1','I have started a new ledger just for the bandits you bring down east of the gate, and it is filling up faster than I would like.'],['wl','I wrote the Warlord’s name in the ledger and drew a line through it, and that was the best line I have drawn all year.'],['exa','The High Road is long, so I counted out the rope and the repair kits for your tent twice, and then a third time to be sure.'],['fp','The quartermaster in the Winter Hold keeps worse books than I do, and I would know, because everybody talks about his books.'],['as','Somewhere up the Ash Steps the Warlord’s treasurer is counting his last coins, and I hope you get there before he finishes.'],['og','I have never had to write the word ogre in the ledger before, so I had to ask Ulla how to spell it.']],
@@ -8002,7 +8062,7 @@ function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bo
   if(sm.pix){const z=lv=>Math.max(1,Math.round(d*(.3+.08*lv))),zr=lv=>.6+.12*lv;s+=`<p class="cdxNote">The pixie zaps the barbarian closest to the camp once he is near the river. Zaps cannot crit, armour still counts, and shields take a flat 1 or 2.</p>`+tbl(['Pixie','Zap','Per s','vs armour 6'],[1,2,3].map(lv=>[(lv===sm.pix?'▸ ':'')+'Level '+lv,z(lv),zr(lv).toFixed(2),(hitVs(z(lv),6)*zr(lv)).toFixed(1)+'/s']))}
   else s+=`<p class="cdxNote">No pixie yet.</p>`;
   const lst=rows=>rows.map(([a,b])=>`<div class="rkL"><b>${a}</b>${b}</div>`).join('');
-  s+=`${lst([['Alchemy',sm.alch?Math.round(ALCH[sm.alch]*100)+'% of kills pay double, about ×'+(1+ALCH[sm.alch]).toFixed(2)+' gold':'Not learned'],['Inspirational bliss',sm.bliss?'Recharge capped at 15 s':'Not learned']])}`;
+  s+=`${lst([['Alchemy',sm.alch?Math.round(ALCH[sm.alch]*100)+'% of kills pay double, about ×'+(1+ALCH[sm.alch]).toFixed(2)+' gold':'Not learned'],['Inspirational bliss',sm.bliss?'Recharge capped at 15 s':'Not learned'],...(SV.inspired?[['Inspired','Every third arrow flies as three and passes through three enemies.']]:[])])}`;
   s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s. Each extra potion adds 10 s.'],['Potions in your tent',String(SV.pot||0)],['Eyebright draught','Every shot is a critical hit for 6 s. Each extra draught adds 6 s. Found on High Road roads from Ascent II, 30% of the time.'],['Glowing Quickthorn','The surge, and every arrow sends a spark into the next enemy in its lane for 25% damage. 1 herb and 1 firefly glow.'],['Glowing Eyebright','Every shot crits, and crits knock the enemy back a step. 1 herb and 1 firefly glow.'],['Potion belt',beltSlots()+' slots of 3 potions each, refilled before every fight and every road'],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
   $('reckBody').innerHTML=s}
 /* wiring */
@@ -8031,6 +8091,7 @@ function loop(now){
   const raw=(now-last)/1000;const dt=Math.min(.05,raw);last=now;perfAdapt(raw);
   if(state==='xtent'||state==='xtpanel'||(state==='xtentgo'&&inXT())||(state==='own'&&inXT())){xtUpdate(dt);R.render(XS,IC);xtDraw2d();requestAnimationFrame(loop);return}
   if(state==='map'||state==='mapgo'||(state==='xtentgo'&&!inXT())){mapRender(dt);requestAnimationFrame(loop);return}
+  if(state==='council'||(state==='leaving'&&CA.g.parent===IS&&CN.i>0)){councilUpdate(dt);R.render(IS,IC);requestAnimationFrame(loop);return}
   if(state==='tent'||state==='tentbook'||(state==='tentgo'&&CA.g.parent===IS)){tentUpdate(dt);R.render(IS,IC);tentDraw2d();requestAnimationFrame(loop);return}
   if(FF.on&&(state==='ff'||state==='fftip'||state==='ffend'||state==='ffgo')){ffUpdate(dt);R.render(FS,FC);ffDraw2d(dt);requestAnimationFrame(loop);return}
   if(state==='camp'||state==='cut'||state==='filip'||state==='tentgo'||state==='shop'||state==='own'||state==='han'||state==='stalltalk'||(state==='ffgo'&&!FF.on)||state==='cmenu'||state==='board'||(state==='leaving'&&!G)){campUpdate(dt);R.render(CS,CC);campDraw2d();requestAnimationFrame(loop);return}
