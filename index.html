@@ -147,15 +147,6 @@ h2{font-size:30px}
 </div></div>
 <div id="arcHud" hidden><button id="arcBack">‹ Back to the camp</button></div>
 
-<div class="ov" id="ovGift"><div class="card">
-  <h2 style="color:var(--gold)">The road is yours</h2>
-  <p>The gold-marked brute is down, and something of his strength is now in your hands. It holds until this road is cleared.</p>
-  <div class="pk" style="cursor:default"><span><b>Stagger Shot</b><br>Your arrows hit hard enough to shove a barbarian back several paces.</span></div>
-  <div class="pk" style="cursor:default"><span><b>Needle Point</b><br>A crit drives straight through and strikes the one behind.</span></div>
-  <div class="pk" style="cursor:default"><span><b>Second Wind</b><br>Tap the green bolt for ten seconds of furious shooting. Each shot has a 1 in 12 chance to mend a heart. Then ten seconds to recharge.</span></div>
-  <button class="go" id="btnGift">To arms</button>
-</div></div>
-
 <div class="ov" id="ovShop"><div class="card shop">
   <h2 id="shopT">Bram the Bowyer</h2>
   <div class="sgold">Your gold <b><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#a06d0a" stroke-width="1.2"/></svg><span id="shopGold">0</span></b></div>
@@ -190,11 +181,11 @@ h2{font-size:30px}
   <p id="trLine"></p><p class="trGo">You leave through the east gate…</p>
 </div></div>
 <div id="mapUI"><canvas id="mapBg"></canvas>
-  <div id="mapHead"><div class="mtl">The Roads East</div><span id="mapCount"></span></div>
+  <div id="mapHead"><div class="mtl" id="mapTitle">The Roads East</div><span id="mapCount"></span></div>
   <button id="mapBack">‹ Camp</button>
   <div id="mapNodes"></div>
   <div id="mapPanel"><b id="mapName"></b><p id="mapLine"></p><p id="mapAll" hidden>Every road is walked. Your arrows remember the way.</p>
-    <button class="go" id="mapGo">Set out</button></div>
+    <p id="mapStat" hidden></p><button class="go" id="mapGo">Set out</button><div id="mapRow"><button class="go alt" id="mapKit" hidden>Mend the tent</button><button class="go alt" id="mapHome" hidden>Go home</button></div></div>
 </div>
 <div class="ov" id="ovLog"><div class="book">
   <h2>The Expedition Log</h2>
@@ -259,6 +250,8 @@ h2{font-size:30px}
 .mnode.sel{box-shadow:0 0 0 2px #140b04,0 0 0 6px rgba(245,179,36,.95),0 0 22px rgba(255,170,60,.8);animation:mpulse 1.3s infinite}@keyframes mpulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
 #mapPanel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(90vw,370px);padding:12px 14px;border-radius:8px;background:linear-gradient(#3a2614,#1e1309);border:1.5px solid #b8862f;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.35);color:#f3e3bd;text-align:center;pointer-events:auto}
 #mapPanel.leave{opacity:0;pointer-events:none;transition:opacity .3s}
+#mapStat{margin:0 0 6px;font:700 12.5px Nunito,sans-serif;color:#e9c46a}#mapRow{display:flex;gap:6px}#mapRow .go{font-size:13px;padding:8px 6px;min-height:40px}#mapRow .go:disabled{opacity:.45}
+.pwb{position:relative}.pcnt{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#140b04;border:1.5px solid #e9c46a;color:#f3d27a;font:800 11px/17px Nunito,sans-serif;font-style:normal;text-align:center;box-sizing:border-box}
 #mapName{font:700 18px Cinzel,Georgia,serif;color:#f3d27a}#mapLine,#mapAll{margin:4px 0 8px;font:italic 600 15px Alegreya,Georgia,serif}
 body.maping #campHud,body.maping #hud,body.maping #ov2d,body.cutting #ov2d{display:none!important}
 #dlg{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,420px);z-index:13;padding:24px 16px 12px;border-radius:8px;background:linear-gradient(#3a2614,#1e1309);border:1.5px solid #b8862f;box-shadow:0 8px 24px rgba(0,0,0,.7);color:#f3e3bd;touch-action:manipulation;cursor:pointer}#dlg.on{display:block}
@@ -5335,7 +5328,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.6.35';
+const VERSION='Beta 0.6.37';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5366,7 +5359,7 @@ const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,
 const CHESTMAX=3000;
 const EXGOLD=30,EXP=[{n:'The Toll Road',len:30,tier:1,f:'Bandits tax travellers on the old road.',won:'The toll is lifted.'},{n:'The Reed Crossing',len:40,tier:1,f:'Cutpurses hide in the reeds by the ford.',won:'The ford is safe to cross.'},{n:'The Ferryman\'s Rest',len:50,tier:1,f:'The inn has new owners. Nobody asked them.',won:'The ferryman thanks you with a free crossing.'},{n:'The Burnt Mill',len:60,tier:2,f:'Deserters have made the mill their fort.',won:'The mill wheel turns again.'},{n:'The Drowned Ditch',len:70,tier:2,f:'Poachers wait where the road sinks.',won:'The ditch is quiet.'},{n:'Gallows Hill',len:80,tier:2,f:'Their leader waits at the top of the hill.',won:'The hill is yours.'}],EXI=['I','II','III','IV','V','VI'];
 const EXW=[{grunt:1,runner:.25},{grunt:1,runner:.3,axe:.15},{grunt:1,runner:.3,axe:.25},{grunt:1,runner:.3,axe:.15,brute:.14},{grunt:1,runner:.3,axe:.2,brute:.2},{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1}];
-const LTG=()=>G.ex?EXP[G.ex-1].len:LT[G.lvl];
+const LTG=()=>G.mr?MAR[G.mr-1].len:G.ex?EXP[G.ex-1].len:LT[G.lvl];
 const WHP={1:1,2:1.1,3:1.3,4:1.6,5:1.8,6:2.35};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
@@ -5892,19 +5885,19 @@ const bowPrice=(k,lv)=>Math.round(BOW[k].base*Math.pow(1.46,lv)/5)*5;
 let G=null,state='menu',hudK='',powK='';
 const dmg=()=>10+G.bow.dmg+G.n.dmg;
 const baseRate=()=>2+G.bow.spd+.1*G.n.spd;
-const rate=()=>baseRate()*(G.exi&&G.exi.sg===1?3:1);
+const rate=()=>baseRate()*(G.surge>0?3:1);
 const crit=()=>.05+G.bow.crit+.005*G.n.crit;
 const cmul=()=>2;
 function rmE(e){scene.remove(e.m.g);if(e.m.mat)e.m.mat.dispose();const k=e.m.k;if(k){k.mixer.stopAllAction();k.mixer.uncacheRoot(k.root);k.root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose()})}}
 function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.ar)scene.remove(a.m);for(const x of G.axes)scene.remove(x.m);for(const b of G.boom||[])scene.remove(b.s);for(const b of G.bombs||[])scene.remove(b.g);if(G.px){for(const z of G.px.zaps){for(const m of z.ms)scene.remove(m);scene.remove(z.fl)}scene.remove(G.px.g);G.px=null}}
-function newGame(tut,lvl,ex){
+function newGame(tut,lvl,ex,mr){
   clearMeshes();LX0=ex?2:3.5;XM=ex?2.9:4.45;setTheme(!!ex);
   const hl=SV.heal||{};const rpl=!tut&&lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]);G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.ex=ex||0;if(G.ex){G.replay=false;G.cmax=G.camp=10}
+  G.ex=ex||0;G.mr=mr||0;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if(G.mr&&SV.march)G.camp=clamp(SV.march.camp,1,G.cmax)}
   hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
-  state='intro';if(G.ex)banner('Expedition '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
+  state='intro';if(G.mr)banner('Road '+ROM8[G.mr-1],MAR[G.mr-1].n);else if(G.ex)banner('Expedition '+EXI[G.ex-1],EXP[G.ex-1].n);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
 }
 function camStart(){
   const tut=!!G.tut;$('hud').hidden=false;$('tut').hidden=!tut;state='play';
@@ -5951,18 +5944,18 @@ function flashPill(id){const el=$(id);el.classList.remove('hit');void el.offsetW
 
 let EID=0;
 function mkE(ty,lane,o={}){
-  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.ex?.85:1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
+  const T=ET[ty],x=typeof lane==='number'?laneX(lane):0,WM=ty==='ally'||ty==='boss'||G.tut?1:(G.lvl>=7?WHP[6]*(1+G.t/260):WHP[G.lvl||1]*(G.ex?.85:1)*(G.mr?1+.03*(G.mr-1):1)*(1+.25*Math.min(1,G.t/LTG()))),hp=ty==='ally'?Math.round(Math.max(T.hp*1.5,dmg()*16,T.hp*(1+2*G.t/RUN))*(o.hpm||1)*(1+.25*((SV.heal||{}).ally||0))):T.hp*WM*(o.hpm||1);
   const e={id:++EID,ty,x,z:SPAWNZ+(o.dz||0),hp,max:hp,ar:T.ar+(ty==='boss'||ty==='ally'?0:Math.floor(G.t/70)+(G.tut||G.ex?0:Math.min(2,Math.floor(((G.lvl||1)-1)/2)))),v:T.v,sz:T.sz,cd:T.cd,ad:T.ad,hw:T.hw,sp:o.sp||null,walk:rnd()*6,flash:0,past:false,dead:false,dying:0,st:'walk',tm:0,stopZ:-16+rnd()*5,throws:2,zt:.6,tl:lane};
   e.ally=ty==='ally';e.role=o.role||null;if(!e.ally&&!G.tut){const S=SV.seen||(SV.seen={});S[(G.ex?'b_':'')+ty]=1;if(o.sp)S.marked=1}e.m=buildBarb(ty,e.ally?e.role:e.sp,ty==='boss'||ty==='chief'?3:e.ally?0:Math.min(4,Math.floor(G.t/85)));e.m.g.position.set(x,0,e.z);G.en.push(e);return e}
 const LF=()=>G.lvl>=7?1:clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
 function pickType(t){
   const f=LF(),o=[['grunt',1]];
-  if(G.ex){const w=EXW[G.ex-1],r=clamp(f*3,0,1),a=Object.keys(w).map(k=>[k,w[k]*(k==='grunt'?1:r)]).filter(x=>x[1]>0);let s=a.reduce((q,b)=>q+b[1],0)*rnd();for(const[k,v]of a){s-=v;if(s<=0)return k}return'grunt'}
+  if(G.ex){const w=G.mr?MAR[G.mr-1].w:EXW[G.ex-1],r=clamp(f*3,0,1),a=Object.keys(w).map(k=>[k,w[k]*(k==='grunt'?1:r)]).filter(x=>x[1]>0);let s=a.reduce((q,b)=>q+b[1],0)*rnd();for(const[k,v]of a){s-=v;if(s<=0)return k}return'grunt'}
   for(const k in TYI){const[iw,w]=TYI[k];if(G.lvl>iw)o.push([k,w]);else if(G.lvl===iw){const r=clamp((f-.25)/.5,0,1);if(r>0)o.push([k,w*r])}}
   let s=o.reduce((a,b)=>a+b[1],0)*rnd();for(const[k,w]of o){s-=w;if(s<=0)return k}return'grunt'}
 function spawnGroup(){
-  if(G.ex){const f=LF(),n=2+(rnd()<.6?1:0)+(f>.5&&rnd()<.6?1:0)+(G.ex>3&&rnd()<.5?1:0),ls=[0,1,2,3,4].sort(()=>rnd()-.5).slice(0,Math.min(5,n));for(const l of ls)mkE(pickType(G.t),l,{dz:rnd()*3});return}
+  if(G.ex){const f=LF(),n=2+(rnd()<.6?1:0)+(f>.5&&rnd()<.6?1:0)+((G.mr?G.mr>3:G.ex>3)&&rnd()<.5?1:0),ls=[0,1,2,3,4].sort(()=>rnd()-.5).slice(0,Math.min(5,n));for(const l of ls)mkE(pickType(G.t),l,{dz:rnd()*3});return}
   const t=G.t,f=LF(),lv=G.lvl,n=2+rint(2)+(f>.35?1:0)+(f>.65?1:0)+(f>.85?1:0)+(lv>=4?1:0)+(lv>=6?1:0)+(lv===6&&f>.8?Math.min(3,Math.floor((f-.8)*15)+1):0)+(lv>=7?Math.min(3,Math.floor(t/70)+1):0);
   const lanes=[0,1,2,3,4,5,6,7].sort(()=>rnd()-.5).slice(0,Math.min(8,n));
   for(const l of lanes){if(!G.d1){G.d1=1;G.gotD=1;mkE('grunt',l,{sp:'dmg',dz:rnd()*3});continue}const ty=pickType(t);let sp=null;if(ty==='grunt'){G.noUp++;if(rnd()<lerp(.14,.2,f)||G.noUp>=13){sp=pickSp();G.noUp=0;if((sp==='build'&&G.camp>=CAMPMAX)||(sp==='medic'&&G.hp>=HPMAX))sp=['spd','dmg','crit'][rint(3)];if(sp!=='build'&&sp!=='medic'){G.spc=(G.spc||0)+1;if(sp==='dmg')G.gotD=1;else if(!G.gotD&&G.spc>=3){sp='dmg';G.gotD=1}}}}
@@ -5981,20 +5974,19 @@ function spawnWall(){
 function spawnChief(){let l=1+rint(6);if(wallUp()){const w=wallLanes(),ok=[1,2,3,4,5,6].filter(k=>!w.some(q=>Math.abs(k-q)<=2));if(ok.length)l=ok[rint(ok.length)]}mkE('chief',l,{hpm:1+G.chiefs*.5});mkE('grunt',l-1,{dz:2});mkE('grunt',l+1,{dz:2});banner('A chief approaches','Kill him for a power')}
 function startBoss(){G.bossPhase=true;const e=mkE('boss',null);e.st='enter';e.atk=0;e.ph=0;e.dbl=false;G.boss=e;banner('The Warlord','Kill him to save the camp');snd(70,1,'sawtooth',.08,40)}
 function shoot(){
-  if(G.exi&&G.exi.sg===1&&rnd()<1/12&&G.hp<G.hmax){G.hp++;txt(G.a.x,2,0,'+1 HP','#7be07b',1);snd(660,.15,'sine',.05,990)}
+  if(G.surge>0&&rnd()<1/12&&G.hp<G.hmax){G.hp++;txt(G.a.x,2,0,'+1 HP','#7be07b',1);snd(660,.15,'sine',.05,990)}
   const vl=G.pw.volley||1,offs=G.act.volley?(vl>=3?[-2*L,-L,0,L,2*L]:[-L,0,L]):[0];
   for(const o of offs){const x=G.a.x+o;if(Math.abs(x)>5.1)continue;const hm=!!G.fire,m=arrowMesh(hm);archer.kick=1;G.ar.push({x,z:-.4,dmg:Math.max(1,dmg()-(hm?2:0)),fire:hm,left:G.act.pierce?2+(G.pw.pierce||1):1,pc:!!G.act.pierce,hit:new Set(),m,homing:false,tg:null,tb:0,vx:0})}
 }
 function throwAxe(x0,z0,tx,s){const dx=tx-x0,dz=0-z0,d=Math.hypot(dx,dz),sp=13;G.axes.push({x:x0,z:z0,vx:dx/d*sp,vz:dz/d*sp,r:0,m:axeMesh(s||1),dead:false});snd(400,.15,'sawtooth',.03,200)}
 function hurtArcher(n){G.hp=Math.max(0,G.hp-n);G.a.inv=1.2;G.shake=.4;$('hurt').classList.add('on');setTimeout(()=>$('hurt').classList.remove('on'),60);flashPill('hearts');txt(G.a.x,2,0,'-'+n+' HP','#ff5a5a',1);snd(120,.25,'sawtooth',.07,60)}
 function hitEnemy(e,ar){
-  let d=ar.dmg;const thru=ar.nc;ar.nc=false;const c=!thru&&rnd()<crit();if(c&&(SV.critThru||(G.exi&&G.exi.on))&&!e.ally){ar.left++;ar.nc=true}if(c)d=Math.round(d*cmul());const net=e.ty==='shield'?(e.shielding?clamp(ar.dmg-e.ar,1,2):clamp(ar.dmg-e.ar,2,5))*(c?2:1):c?d:Math.max(Math.ceil(d*.25),d-e.ar);e.hp-=net;e.flash=.1;
+  let d=ar.dmg;const thru=ar.nc;ar.nc=false;const c=!thru&&rnd()<crit();if(c)d=Math.round(d*cmul());const net=e.ty==='shield'?(e.shielding?clamp(ar.dmg-e.ar,1,2):clamp(ar.dmg-e.ar,2,5))*(c?2:1):c?d:Math.max(Math.ceil(d*.25),d-e.ar);e.hp-=net;e.flash=.1;
   const ex=e.ty==='boss'?ar.x:e.x,y=(e.ty==='boss'?1.8:1.3*e.sz),sh=e.ty==='shield'&&e.shielding;burst(ex,y,e.z,sh?'#ffb347':c?'#ffd84a':'#fff1d6',sh?10:c?9:4,sh?170:c?140:80);ring2(ex,y,e.z,sh?'#ffd08a':c?'#ffd84a':'#ffffff',c?26:sh?20:14,.28);
   if(ar.fire&&e.ty==='bomb'&&!e.dead){e.hp=0;kill(e,true);const bb=G.bombs[G.bombs.length-1];if(bb)bb.t=0;txt(ex,y+.5,e.z,'BOOM','#ff7a2a',true);return}
   if(ar.fire&&!e.ally&&e.hp>0){e.burn={t:3,tk:e.burn?e.burn.tk:0,d:Math.max(1,Math.round(dmg()*.25))};burst(ex,y,e.z,'#ff7a2a',6,110)}
   txt(ex+(rnd()-.5)*.4,y+.3,e.z,(c?'CRIT ':'')+net,e.ally?'#ff9a9a':c?'#ffd84a':'#ffffff',c);
   snd(c?560:300,.06,'square',.022,c?280:150);
-  if(G.exi&&G.exi.on&&!e.ally&&e.hp>0&&e.ty!=='boss'&&!(e.ty==='shield'&&e.shielding)){e.z=Math.max(SPAWNZ,e.z-2.6);e.m.g.position.z=e.z;burst(e.x,.5,e.z+.4,'#d9c7a0',5,60)}
   if(e.hp<=0)kill(e,true)}
 function ring2(x,y,z,c,r,l){const p=scr(x,y,z);G.fx.push({k:'ring',x:p.x,y:p.y,r,c,l,m:l})}
 function allyHome(e){const s=SP[e.role];burst(e.x,.6,RIVERZ+.3,s.c,14,120);
@@ -6015,7 +6007,7 @@ function kill(e,rew){
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
   if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
   if(e.sp){const s=SP[e.sp];if(s.ap()){G.got++;ring2(e.x,1.2*e.sz,e.z,s.c,60,.55);txt(e.x,2.2*e.sz,e.z,s.txt,s.c,1);toast(s.txt,s.c);snd(880,.14,'sine',.06,1320)}else{txt(e.x,2.2*e.sz,e.z,e.sp==='build'?'Camp already full':'Already full HP',s.c,1)}}
-  if(e.gift){setTimeout(openGift,400)}else if(e.ty==='chief')setTimeout(()=>{if(!openPick()){G.gold+=12;toast('+12 gold: your inspirations are at their best','#f5b324')}},400);
+  if(e.ty==='chief'&&!e.gift)setTimeout(()=>{if(!openPick()){G.gold+=12;toast('+12 gold: your inspirations are at their best','#f5b324')}},400);
   if(e.ty==='boss'){G.shake=.6;G.bossDead=true;banner('Warlord down!','Finish off the rest of them')}}
 
 /* ---------- update ---------- */
@@ -6031,7 +6023,7 @@ function update(dt){
     if(!G.ex&&G.chiefs<CHL[G.lvl].length&&G.t>=CHL[G.lvl][G.chiefs]){spawnChief();G.chiefs++}
     if(G.t>=G.wallT){G.wallT+=WALLGAP;if(G.lvl>=3&&!G.ex&&!wallUp()&&G.t<LT[G.lvl]-20)spawnWall()}
     if(G.lvl===6&&G.t>=LT[6])startBoss()}
-  if(G.exi&&G.exi.sg===1){G.exi.t-=dt;if(G.exi.t<=0){G.exi.sg=2;G.exi.t=10;toast('The second wind fades','#c9b27a')}}else if(G.exi&&G.exi.sg===2){G.exi.t-=dt;if(G.exi.t<=0){G.exi.sg=0;toast('Second Wind is ready','#7be0a0')}}
+  if(G.surge>0){G.surge-=dt;if(G.surge<=0){G.surge=0;toast('The surge fades','#c9b27a')}}
   for(const id in G.pw){if(G.act[id]){G.at[id]-=dt;if(G.at[id]<=0){G.act[id]=false;G.cd[id]=pcd(G.pw[id])}}else if(G.cd[id]>0)G.cd[id]=Math.max(0,G.cd[id]-dt)}
   if(keys.l)a.tx-=9*dt;if(keys.r)a.tx+=9*dt;a.tx=clamp(a.tx,-XM,XM);
   const mv=clamp(a.tx-a.x,-22*dt,22*dt);a.x+=mv;a.walk+=Math.abs(mv)*5;a.inv=Math.max(0,a.inv-dt);
@@ -6204,12 +6196,12 @@ function hud(){
   const k=G.camp+'|'+G.hp+'|'+G.gold;
   if(k!==hudK){hudK=k;$('goldTxt').textContent=G.gold;$('campTxt').textContent=G.camp;$('hearts').innerHTML=Array.from({length:G.hmax},(_,i)=>heart(i<G.hp)).join('')}
   const owned=POW.filter(p=>G.pw[p.id]>0),pk=owned.map(p=>p.id+G.pw[p.id]).join();
-  const sgk=G.exi?'s'+G.exi.sg:'';
-  if(pk+sgk!==powK){powK=pk+sgk;$('pows').innerHTML=(G.exi?`<button class="pwb" data-id="surge" style="--c:#7be0a0" aria-label="Second Wind"><div><svg width="22" height="22" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/></svg><span></span></div></button>`:'')+owned.map(p=>`<button class="pwb" data-id="${p.id}" style="--c:${p.c}" aria-label="${p.name}"><div>${picon(p,22)}<span></span></div></button>`).join('')}
-  for(const b of $('pows').children){if(b.dataset.id==='surge'){const sg=G.exi.sg,on=sg===1;b.style.setProperty('--p',sg===1?(G.exi.t/10).toFixed(3):sg===2?(1-G.exi.t/10).toFixed(3):1);b.classList.toggle('act',on);b.classList.toggle('cdn',sg===2);const s=b.querySelector('span'),t=sg?Math.ceil(G.exi.t)+'s':'GO';if(s.textContent!==t)s.textContent=t;continue}const id=b.dataset.id,lv=G.pw[id]||1,on=!!G.act[id],cdv=G.cd[id]||0;b.style.setProperty('--p',(on?G.at[id]/pdur(lv):1-cdv/pcd(lv)).toFixed(3));b.classList.toggle('act',on);b.classList.toggle('cdn',!on&&cdv>0);const s=b.querySelector('span'),t=on?Math.ceil(G.at[id])+'s':cdv>0?Math.ceil(cdv)+'s':'GO';if(s.textContent!==t)s.textContent=t}
+  const sgk=powExtraKey();
+  if(pk+sgk!==powK){powK=pk+sgk;$('pows').innerHTML=powExtraHtml()+owned.map(p=>`<button class="pwb" data-id="${p.id}" style="--c:${p.c}" aria-label="${p.name}"><div>${picon(p,22)}<span></span></div></button>`).join('')}
+  for(const b of $('pows').children){if(b.dataset.id==='surge'||b.dataset.id==='kit'){powExtraTick(b);continue}const id=b.dataset.id,lv=G.pw[id]||1,on=!!G.act[id],cdv=G.cd[id]||0;b.style.setProperty('--p',(on?G.at[id]/pdur(lv):1-cdv/pcd(lv)).toFixed(3));b.classList.toggle('act',on);b.classList.toggle('cdn',!on&&cdv>0);const s=b.querySelector('span'),t=on?Math.ceil(G.at[id])+'s':cdv>0?Math.ceil(cdv)+'s':'GO';if(s.textContent!==t)s.textContent=t}
 }
 function togglePow(id){if(state!=='play'||!G.pw[id]||G.act[id]||G.cd[id]>0)return;G.act[id]=true;G.at[id]=pdur(G.pw[id]);snd(740,.1,'sine',.05)}
-$('pows').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('.pwb');if(b){initAudio();if(b.dataset.id==='surge'){if(state==='play'&&G.exi&&G.exi.sg===0){G.exi.sg=1;G.exi.t=10;snd(740,.1,'sine',.05)}}else togglePow(b.dataset.id)}});
+$('pows').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('.pwb');if(b){initAudio();if(b.dataset.id==='surge')drinkSurge();else if(b.dataset.id==='kit')useKit();else togglePow(b.dataset.id)}});
 
 /* ---------- overlays ---------- */
 function show(id){$(id).classList.add('on')}function hide(id){$(id).classList.remove('on')}
@@ -6221,18 +6213,15 @@ function openPick(){
   $('have').innerHTML=`<div class="have"><span>${owned.length?'Your inspirations':'No inspirations yet'}</span>${owned.map(p=>`<i style="--c:${p.c}">${picon(p,15)}${p.name} · level ${G.pw[p.id]}</i>`).join('')}</div>`;
   $('picks').innerHTML=ch.map(p=>{const lv=G.pw[p.id]||0,n=lv+1;return`<button class="pk${lv?' own':''}" data-id="${p.id}">${psvg(p)}<span><b>${p.name}</b>${lv?`<em>LEVEL ${lv} to ${n}</em>`:'<em class="new">NEW</em>'}<br>${p.d}<small>${lv?plvTxt(p.id,n):`On for ${pdur(1)} s, then ${pcd(1)} s to recharge`}</small></span></button>`}).join('');
   state='pick';show('ovPick');snd(660,.3,'sine',.06,990);return true}
-function openGift(){
-  if(state!=='play'||G.exi)return;G.exi={on:true,sg:0,t:10};hudK=hudK;powK='';state='pick';show('ovGift');snd(660,.3,'sine',.06,990)}
-$('btnGift').onclick=()=>{hide('ovGift');state='play'};
 function plvTxt(id,n){const b=`On for ${pdur(n)} s, recharge ${pcd(n)} s`;return b+(id==='volley'&&n>=3?', five arrows':id==='pierce'?`, through ${2+n} barbarians`:id==='fire'?`, burns ${15+5*(n-1)}% of your damage each second`:'')}
 function choose(id){if(G.tut)G.tut.picked=true;const p=POW.find(x=>x.id===id);G.pw[id]=(G.pw[id]||0)+1;if(G.act[id]===undefined){G.act[id]=false;G.at[id]=0;G.cd[id]=0}hide('ovPick');state='play';toast(G.pw[id]>1?`${p.name} level ${G.pw[id]}`:'Inspired: '+p.name,'#f5b324')}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('.pk');if(b)choose(b.dataset.id)});
-function endEx(why){state='over';const x=G.ex,T={win:['Expedition '+EXI[x-1]+' complete',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null,nu=0;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
+function endEx(why){if(G.mr)return endMarch(why);state='over';const x=G.ex,T={win:['Expedition '+EXI[x-1]+' complete',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null,nu=0;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
   if(why==='win'){const first=!SV.ex[x];SV.ex[x]=1;if(x>=(SV.exu||1)&&x<6)SV.exu=x+1;const tot=G.gold+(first?EXGOLD:0),add=Math.max(0,Math.min(tot,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+(first?' (incl. 30 reward)':'')+(add<tot?' (chest full)':'')];
-    if(x<6&&first)T[1]+=' The map shows a new road.';
-    if(EXP.every((_,i)=>SV.ex[i+1])&&!SV.critThru){SV.critThru=1;nu=1}}else SV.goldLost=(SV.goldLost||0)+G.gold;
-  save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;const u=$('endUnl');u.hidden=!nu;if(nu)u.innerHTML='<b>A new strength: Needle Point</b>Six roads walked, and the road has taught you something. From now on a critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.';show('ovEnd')}
-function end(why){$('endUnl').hidden=true;
+    if(first){SV.herb=(SV.herb||0)+4;nu=4}
+    if(x<6&&first)T[1]+=' The map shows a new road.';if(first&&exCount()===1)T[1]+=' Sofie and Torvald have set up their stalls by the east gate.';if(first&&exAll())T[1]+=' Beyond Gallows Hill, the High Road climbs into the mountains.'}else SV.goldLost=(SV.goldLost||0)+G.gold;
+  save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],...(nu?[['Quickthorn found',nu+' sprigs, for Sofie']]:[]),['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;$('endUnl').hidden=true;show('ovEnd')}
+function end(why){$('endUnl').hidden=true;$('btnAgain').textContent='Back to camp';
   if(G.ex)return endEx(why);
   state='over';const T={win:['The pass holds!','The warlord is dead and the camp is safe.'],camp:['The camp has fallen','Too many barbarians reached the river. Blocking one with your body is sometimes worth the HP.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
   let gl;if(G.tut)gl=['Gold','tutorial: none'];else{SV.runs++;SV.best=Math.max(SV.best,Math.floor(G.t));SV.kills=(SV.kills||0)+G.kills;SV.bestKills=Math.max(SV.bestKills||0,G.kills);
@@ -6250,12 +6239,12 @@ function end(why){$('endUnl').hidden=true;
   $('endT').textContent=T[0];$('endS').textContent=T[1]+(G.tut?'':why==='win'||G.lvl===7?' The gold is in the chest.':' The gold is lost.');
   $('endStats').innerHTML=[gl,['Time survived',fmt(G.t)],['Barbarians killed',G.kills],['Upgrades collected',G.got],...statRows()].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
   G.result=why;show('ovEnd')}
-function togglePause(){if(state==='play'){state='pause';$('pauseStats').innerHTML=[['Time',fmt(G.t)],['Gold carried',G.gold],...statRows(),['Kills',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('retNote').textContent=G.lvl===7?'The gold stays with you.':'Retreat, and the gold is lost.';show('ovPause')}else if(state==='pause'){state='play';hide('ovPause')}}
+function togglePause(){if(state==='play'){state='pause';$('pauseStats').innerHTML=[['Time',fmt(G.t)],['Gold carried',G.gold],...statRows(),['Kills',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('retNote').textContent=G.mr?'Retreat, and every coin of the march is lost.':G.lvl===7?'The gold stays with you.':'Retreat, and the gold is lost.';show('ovPause')}else if(state==='pause'){state='play';hide('ovPause')}}
 $('btnStart').onclick=()=>{initAudio();hide('ovStart');fadeTo(()=>enterCamp())};
 $('btnTut').onclick=()=>{initAudio();hide('ovStart');newGame(true)};
 $('btnPause').onclick=togglePause;$('btnResume').onclick=togglePause;
-$('btnRestart').onclick=()=>{hide('ovPause');if(G&&!G.tut){SV.runs++;save()}state='leaving';fadeTo(()=>enterCamp('lose'))};
-$('btnAgain').onclick=()=>{const r=G&&!G.tut?G.result:null;const ex=G&&G.ex;hide('ovEnd');state='leaving';fadeTo(()=>enterCamp(r,ex))};
+$('btnRestart').onclick=()=>{hide('ovPause');if(G&&!G.tut){SV.runs++;if(G.mr)marchLost();save()}state='leaving';fadeTo(()=>enterCamp('lose'))};
+$('btnAgain').onclick=()=>{const r=G&&!G.tut?G.result:null;const ex=G&&G.ex,toMap=!!(G&&G.mr&&SV.march);hide('ovEnd');state='leaving';fadeTo(()=>{enterCamp(r,ex);if(toMap)openMap()})};
 $('btnSound').onclick=()=>{muted=!muted;$('btnSound').textContent='Effects: '+(muted?'off':'on')};
 $('btnLow').textContent='Graphics: '+(LOWQ?'light (faster)':'normal');$('btnLow').onclick=()=>{LOWQ=!LOWQ;try{localStorage.setItem('htp_low',LOWQ?'1':'0')}catch(e){}$('btnLow').textContent='Graphics: '+(LOWQ?'light (faster)':'normal');if(LOWQ){moon.castShadow=false;if(window.CMOON)CMOON.castShadow=false}else{moon.castShadow=true;if(window.CMOON)CMOON.castShadow=true}resize();campResize()};
 $('btnMusic').onclick=()=>{musicOn=!musicOn;$('btnMusic').textContent='Music: '+(musicOn?'on':'off')};
@@ -6416,7 +6405,7 @@ function fadeTo(fn){const f=$('fade');f.classList.add('on');setTimeout(()=>{fn()
 function enterCamp(result,ex){
   clearMeshes();G=null;LX0=3.5;XM=4.45;setTheme(false);state='camp';$('hud').hidden=true;$('tut').hidden=true;$('pows').innerHTML='';document.body.classList.remove('tut');$('campHud').hidden=false;campHud();
   CP.x=ex?37:0;CP.z=ex?0:(result?-23:4);CP.ang=ex?H2:(result?PI:0);CP.exClosed=!!ex;if(dog){dog.x=CP.x+1;dog.z=CP.z+1}CP.closed=null;CP.near=null;CP.bub=null;CP.joy=null;CP.cam0=false;CP.result=result||null;
-  if(SV.critThru&&!SV.ullaGift)setTimeout(()=>{if(state==='camp')ullaScene()},ex?1100:700);
+  if(exAll()&&!SV.ullaGift)setTimeout(()=>{if(state==='camp')ullaScene()},ex?1100:700);
   else if(filipOpen()&&!SV.filip)setTimeout(()=>{if(state==='camp'&&FIL.o)filipScene()},900);
   const bram=NPCS.find(n=>n.t.id==='bow');if(result&&bram&&!ex)setTimeout(()=>{if(state==='camp')bubble(bram,say(result==='win'?bram.t.win:bram.t.lose))},900)}
 function startBattle(w){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,clamp(w||SV.lvl,1,Math.min(7,SV.lvl)))})}
@@ -6441,11 +6430,11 @@ function campUpdate(dt){
    if(!CP.aimOn)CA.k.play(k>.6?'Running_A':k>.05?'Walking_A':'Idle',.2,k>.6?.75+k*.35:k>.05?.7+k*.9:1)}
   if(state==='camp'){const onB=Math.abs(CP.x)<BRIDGE.hw&&CP.z<BRIDGE.z1-.4&&CP.z>BRIDGE.z0-1;if(onB&&!CP.bookClosed)openBook();if(!onB)CP.bookClosed=false;const onE=CP.x>39&&Math.abs(CP.z)<1.9;if(onE&&!CP.exClosed)openMap();if(!onE)CP.exClosed=false;arcCampCheck()}
   // traders: walk up, they speak, the shop opens
-  let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<2.1)near=n}
+  let near=null;for(const n of NPCS){if(Math.hypot(CP.x-n.x,CP.z-n.z)<(n.nr||2.1))near=n}
   if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near)bubble(near,say(near.t.hi))}else CP.closed=null}
   if(near&&state==='camp'&&near.t.open&&CP.closed!==near){near.talk+=dt;if(near.talk>1.1){CP.closed=near;openShop(near)}}
   if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>3.2)CP.bub=null}
-  filipTick(dt);for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
+  filipTick(dt);stallsTick(dt);for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
   if(CP.cut)ullaCam(dt);else{const tx=CP.x,tz=CP.z+11,ty=13;if(!CP.cam0){CC.position.set(tx,ty,tz);CP.cam0=true}CC.position.x+=(tx-CC.position.x)*Math.min(1,dt*4);CC.position.z+=(tz-CC.position.z)*Math.min(1,dt*4);CC.position.y=ty;CC.lookAt(CC.position.x,.6,CC.position.z-10.6);}
   // ambient motion
@@ -6461,7 +6450,7 @@ const V2=new THREE.Vector3();function cscr(x,y,z){V2.set(x,y,z).project(CC);retu
 function wrapTxt(t,maxW){const w=t.split(' '),out=[];let line='';for(const x of w){const tst=line?line+' '+x:x;if(c2.measureText(tst).width>maxW&&line){out.push(line);line=x}else line=tst}if(line)out.push(line);return out}
 function campDraw2d(){
   c2.clearRect(0,0,W,H);const t=performance.now()/1000;c2.textAlign='center';c2.lineJoin='round';
-  for(const n of NPCS){const p=cscr(n.x,2.15,n.z);if(p.b)continue;const d=Math.hypot(CP.x-n.x,CP.z-n.z),a=clamp(1.4-d/9,.35,1);c2.globalAlpha=a;
+  for(const n of NPCS){const p=cscr(n.x,n.ly||2.15,n.z);if(p.b)continue;const d=Math.hypot(CP.x-n.x,CP.z-n.z),a=clamp(1.4-d/9,.35,1);c2.globalAlpha=a;
     c2.font='700 14px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText(n.t.name,p.x,p.y);c2.fillStyle='#f3d27a';c2.fillText(n.t.name,p.x,p.y);
     c2.font='italic 600 12px Alegreya,Georgia,serif';c2.strokeText(n.t.title+(n.t.open?'':' · closed'),p.x,p.y+15);c2.fillStyle=n.t.open?'#e8dcc4':'#a89f8c';c2.fillText(n.t.title+(n.t.open?'':' · closed'),p.x,p.y+15)}
   c2.globalAlpha=1;
@@ -6486,9 +6475,9 @@ ov.addEventListener('pointermove',e=>{const j=CP.joy;if(!j||e.pointerId!==j.id)r
 const endJoy=e=>{if(CP.joy&&e.pointerId===CP.joy.id)CP.joy=null};addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 $('btnCampMenu').onclick=()=>{if(state!=='camp')return;arcMenuBtns();CP.boardClosed=true;state='cmenu';CP.joy=null;$('cmStats').innerHTML=[['Gold in chest',SV.gold.toLocaleString('en-US')],['Battles fought',SV.runs],['Warlords slain',SV.wins],['Longest survival',fmt(SV.best)]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('btnReset').textContent='Reset progress';$('btnReset').dataset.k='';show('ovCampMenu')};
 $('btnCmHero').onclick=()=>{hide('ovCampMenu');const h=SV.heal||{},d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bow.spd),c=.05+bowVal('crit',SV.bow.crit),done=Object.keys(SV.ex||{}).length;
-  $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Roads walked',done+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
+  $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Roads walked',exCount()+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
   const sm=SV.sham||{},hp=[];if(sm.pix)hp.push(['Pixie','Level '+sm.pix+'. Zaps barbarians near the camp.']);if(sm.bliss)hp.push(['Inspirational bliss','Inspirations recharge in 15 s or less.']);if(sm.alch)hp.push(['Alchemy',Math.round(ALCH[sm.alch]*100)+'% of kills pay double gold.']);
-  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+(SV.critThru?'<div class="hp1"><b>Needle Point</b>A critical hit flies on through its target and strikes the next foe behind, for normal damage. Armour still counts.</div>':'<div class="hp1 lk"><b>Unknown</b>Something waits at the end of the roads.</div>');show('ovHero')};
+  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+`<div class="hp1"><b>Quickthorn potions</b>${SV.pot||0} in your pack.</div><div class="hp1"><b>Expedition tent</b>${expTentMax()} HP.</div>`;show('ovHero')};
 $('btnHeroClose').onclick=()=>{hide('ovHero');show('ovCampMenu')};
 $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
@@ -6579,7 +6568,7 @@ function buildVillage(K,KF){
   // workshop: woodpile, chopping block, sawhorse, crates
   for(let i=0;i<14;i++)K.add(CYL,['#5a3d25','#6b4a2e'][i%2],.15,1.5,.15,18.4+(i%5)*.31-(Math.floor(i/5)%2)*.15,.15+Math.floor(i/5)*.27,-11,0,0,H2);col(19,-11,1.1);
   K.add(CYL,'#4a3322',.32,.45,.32,15,.22,-9.3).add(CYL,'#b08a5c',.3,.02,.3,15,.45,-9.3).add(CYL,WOOD,.025,.55,.025,15.1,.62,-9.3,0,0,-.4).add(BLADE,ST2,.8,.8,.8,15.25,.42,-9.3,0,0,-.4-H2);col(15,-9.3,.5);
-  for(const s of[-1,1])K.add(CYL6,'#5a3d25',.04,.8,.04,19.5+s*.5,.35,-6.6,.3,0,0).add(CYL6,'#5a3d25',.04,.8,.04,19.5+s*.5,.35,-6.2,-.3,0,0);K.add(RB2,'#b89d72',1.6,.08,.3,19.5,.75,-6.4);col(19.5,-6.4,.8);
+  for(const s of[-1,1])K.add(CYL6,'#5a3d25',.04,.8,.04,12.6+s*.5,.35,-4.8,.3,0,0).add(CYL6,'#5a3d25',.04,.8,.04,12.6+s*.5,.35,-4.4,-.3,0,0);K.add(RB2,'#b89d72',1.6,.08,.3,12.6,.75,-4.6);col(12.6,-4.6,.8);
   for(const[x,y,z,s]of[[21.6,.25,-8.2,.5],[22.2,.25,-8.5,.5],[21.9,.72,-8.35,.44],[21.4,.25,-7.6,.45]])K.add(RB2,'#8a6238',s,s,s,x,y,z,0,rnd()*.4,0).add(RB2,'#5e4024',s*1.02,s*.12,s*1.02,x,y,z);col(21.8,-8.2,.9);
   // living tents, second fire, laundry
   for(const[x,z,s,c]of[[-19.5,6.5,1.05,'#d8b27a'],[-16,14.8,1,'#e6c690'],[-21.2,12.2,1.1,'#cfa56c'],[-11,17,1,'#d8b27a'],[-8.6,12.6,.95,'#e6c690']])OBS.push([x,z,s*1.02]),smallTent(K,x,z,s,c,['#9b2c24','#2f62b5','#2f6b3a'][rint(3)],-13.5,10.5);
@@ -6623,7 +6612,7 @@ function buildVillage(K,KF){
    {o:{...SOL,beard:null,item:'spear'},x:-6,z:-21.8,y:3.42,ang:0,act:'look'},
    {o:{...SOL,beard:null,item:'bowS'},x:-11.6,z:-5.4,ang:PI,act:'shoot',lines:lines.archer},
    {o:{robe:'#6b5a3a',apron:'#7a5232',beard:'#8a4a1e',band:'#5a2a1a',walk:true,item:'axe'},x:15,z:-8.2,ang:PI,act:'chop',lines:lines.wood},
-   {o:{robe:'#4a5a6b',apron:'#8a6a45',beard:'#c9b48a',hair:'#c9b48a',walk:true,item:'hammer'},x:19.5,z:-5.3,ang:PI,act:'hammer',lines:lines.carp},
+   {o:{robe:'#4a5a6b',apron:'#8a6a45',beard:'#c9b48a',hair:'#c9b48a',walk:true,item:'hammer'},x:12.6,z:-3.5,ang:PI,act:'hammer',lines:lines.carp},
    {o:{robe:'#7a4a2a',apron:null,beard:'#5a3a1e',walk:true},x:18,z:-9.6,mode:'walk',wps:[[18,-9.4,1.4],[3.4,-.8,1.4]],spd:1.6,act:'carry',lines:lines.carry},
    {o:{robe:'#9b2c24',apron:'#e8dcc4',beard:null,hair:'#6b3a1e',walk:true},x:2.25,z:3.55,ang:Math.atan2(-.75,-.75),act:'stir',lines:lines.cook},
    {o:{robe:'#3b5a8a',apron:null,beard:'#b5651d',walk:true,item:'lute'},x:-13.5,z:12.1,ang:PI,act:'strum',sit:1,lines:lines.lute},
@@ -6763,17 +6752,21 @@ const SHAM={
 const shamPrice=(k,lv)=>Math.round(SHAM[k].base*Math.pow(1.7,lv)/10)*10;
 const healPrice=(k,lv)=>Math.round(HEAL[k].base*Math.pow(1.45,lv)/10)*10;
 function shopRowsData(){
+  if(shopNpc&&shopNpc.t.id==='sofie'){const st=SV.herb||0;return[{id:'sofie:pot',name:'Quickthorn surge potion',d:'Ten seconds of furious shooting, three times as fast, and every shot has a 1 in 12 chance to mend a heart. A second potion adds ten more seconds. Works on waves and expeditions.',stat:'In your pack',c:'#5fcf8a',ic:'spd',lv:0,mx:0,max:st<=0,maxT:'SOLD OUT',noNx:1,pr:15,svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="#2f8a4f"/><g transform="translate(4.2 3.6) scale(.65)"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#9ff0bf"/></g></svg>',cur:String(SV.pot||0),x:st?`Herbs on the shelf for ${st} more`:'The shelf is empty until you bring back more quickthorn'}]}
+  if(shopNpc&&shopNpc.t.id==='torv'){const lv=SV.tent||0,max=lv>=3;return[{id:'torv:tent',name:'Stouter tent',d:'Thicker canvas and doubled ropes for the tent you take on the roads east.',stat:'Expedition tent',c:'#c9a46a',ic:'build',lv,mx:3,max,pr:max?0:TENTPR[lv],cur:expTentMax(lv)+' HP',nxt:max?'':expTentMax(lv+1)+' HP',big:false}]}
   if(shopNpc&&shopNpc.t.id==='heal')return Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   if(shopNpc&&shopNpc.t.id==='sham')return Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}});
   return Object.keys(BOW).map(k=>{const b=BOW[k],lv=SV.bow[k],max=lv>=BOWMAX;return{id:'bow:'+k,name:b.name,stat:b.stat,c:b.c,ic:k==='dmg'?'dmg':k==='spd'?'spd':'crit',lv,mx:BOWMAX,max,pr:max?0:bowPrice(k,lv),cur:b.show(bowVal(k,lv)),nxt:max?'':b.show(bowVal(k,lv+1)),big:!max&&(lv+1)%5===0}})}
 function renderShop(){
   const n=shopNpc,rows=shopRowsData();$('shopT').textContent=n.t.name+' the '+n.t.title;$('shopGold').textContent=SV.gold.toLocaleString('en-US');
-  $('shopRows').innerHTML=rows.map(r=>`<div class="srow" style="--c:${r.c}"><div class="sic">${gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.d?`<div class="sst" style="font-size:12px;opacity:.8;font-style:italic">${r.d}</div>`:''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max?'':` → <span class="nx">${r.nxt}</span>`}</div><div class="pips">${pips(r.lv,r.mx)}</div></div>
-      <button class="buy" data-k="${r.id}" ${r.max||SV.gold<r.pr?'disabled':''}>${r.max?'MAX':`<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/></svg>${r.pr.toLocaleString('en-US')}`}</button></div>`).join('');
-  $('shopNote').textContent=rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
+  $('shopRows').innerHTML=rows.map(r=>`<div class="srow" style="--c:${r.c}"><div class="sic">${r.svg||gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.d?`<div class="sst" style="font-size:12px;opacity:.8;font-style:italic">${r.d}</div>`:''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max||r.noNx?'':` → <span class="nx">${r.nxt}</span>`}</div>${r.x?`<div class="sst">${r.x}</div>`:''}<div class="pips">${pips(r.lv,r.mx)}</div></div>
+      <button class="buy" data-k="${r.id}" ${r.max||SV.gold<r.pr?'disabled':''}>${r.max?(r.maxT||'MAX'):`<svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b324" stroke="#a06d0a" stroke-width="1.5"/></svg>${r.pr.toLocaleString('en-US')}`}</button></div>`).join('');
+  $('shopNote').textContent=n.t.id==='sofie'?'Any traveller would pay forty, but you carried the herbs in yourself, so you pay fifteen.':rows.every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
 $('shopRows').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
   if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.heal[k]++}
   else if(sh==='sham'){const lv=SV.sham[k],pr=shamPrice(k,lv);if(lv>=SHAM[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.sham[k]++}
+  else if(sh==='sofie'){if((SV.herb||0)<=0||SV.gold<15)return;SV.gold-=15;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-15);SV.herb--;SV.pot=(SV.pot||0)+1}
+  else if(sh==='torv'){const lv=SV.tent||0;if(lv>=3||SV.gold<TENTPR[lv])return;SV.gold-=TENTPR[lv];if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-TENTPR[lv]);SV.tent=lv+1;if(SV.march)SV.march.camp+=3}
   else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.bow[k]++}
   save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);bubble(shopNpc,say(shopNpc.t.buy))});
 $('btnShopClose').onclick=closeShop;
@@ -6808,7 +6801,7 @@ $('lgGo').onclick=()=>{const x=lgSel;if(!x||exDone(x))return;hide('ovLog');state
   setTimeout(()=>{hide('ovTravel');state='camp';startExp(x)},2700)};
 $('lgBack').onclick=()=>{hide('ovLog');state='camp';CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- the expedition map: a painted dusk map with a moving tilt-shift focus ---------- */
-let mapSel=0,mapGo=null,mapT=0,mapWc=0,mapX0=0,mpFoc=0,mpDpr=1,mpBase=null,mpS1=null,mpS2=null,mpS3=null,mpBl=null;
+let mapMode='roads',mapSel=0,mapGo=null,mapT=0,mapWc=0,mapX0=0,mpFoc=0,mpDpr=1,mpBase=null,mpS1=null,mpS2=null,mpS3=null,mpBl=null;
 const mapBg=$('mapBg'),mpGlow=[],mpFlies=[];
 const MFR={camp:[.22,.76],1:[.70,.665],2:[.30,.55],3:[.70,.445],fork:[.50,.36],4:[.25,.29],5:[.75,.29],6:[.50,.215]};
 const MRT={1:['camp',1],2:['camp',1,2],3:['camp',1,2,3],4:['camp',1,2,3,'fork',4],5:['camp',1,2,3,'fork',5],6:['camp',1,2,3,'fork',4,6]};
@@ -6934,7 +6927,7 @@ function paintMap(){
   // frame
   g.save();g.lineWidth=12;g.strokeStyle='#1a1007';g.strokeRect(6,6,W-12,H-12);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(13,13,W-26,H-26);g.lineWidth=.8;g.strokeRect(17,17,W-34,H-34);g.restore()}
 /* ---- every frame ---- */
-function mapRender(dt){mapT+=dt;if(!mpBase)return;const g=mapBg.getContext('2d'),sc=p=>msc(p.y);
+function mapRender(dt){mapT+=dt;if(!mpBase)return;if(mapMode==='march')return marchRender(dt);const g=mapBg.getContext('2d'),sc=p=>msc(p.y);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.drawImage(mpBase,0,0);g.setTransform(mpDpr,0,0,mpDpr,0,0);
   // cloud shadows sliding over the land
   for(let i=0;i<3;i++){const x=((mapT*10+i*240)%(W+300))-150,y=H*(.3+i*.2);g.fillStyle='rgba(5,10,20,.16)';g.beginPath();g.ellipse(x,y,110,46,-.2,0,6.3);g.fill()}
@@ -6962,35 +6955,41 @@ function mapRender(dt){mapT+=dt;if(!mpBase)return;const g=mapBg.getContext('2d')
   for(const F of mpFlies){const x=F.x+Math.sin(mapT*F.sp+F.ph)*12,y=F.y+Math.cos(mapT*F.sp*1.3+F.ph)*7,a=.35+.35*Math.sin(mapT*.9+F.ph*2);if(a<=0)continue;const gr=g.createRadialGradient(x,y,0,x,y,5);gr.addColorStop(0,`rgba(220,255,140,${a})`);gr.addColorStop(1,'rgba(220,255,140,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,5,0,6.3);g.fill()}
   {const gr=g.createRadialGradient(pos.x,pos.y-10,0,pos.x,pos.y-10,26);gr.addColorStop(0,'rgba(255,200,120,.45)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.beginPath();g.arc(pos.x,pos.y-10,26,0,6.3);g.fill()}
   g.restore();
+  mapArcher(g,pos,walk,dir);
+  // crows
+  for(let i=0;i<3;i++){const x=((mapT*16+i*150)%(W+60))-30,y=H*(.12+i*.05)+Math.sin(mapT*2+i)*5,f=Math.sin(mapT*10+i)*3;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-f);g.quadraticCurveTo(x,y+2,x+6,y-f);g.stroke()}
+  mapTilt(dt,pos&&mapGo?pos.y:mapSel?mpx(mapSel).y:H*.5);
+  mapPlace()}
+function mapArcher(g,pos,walk,dir){
   // the archer, with a torch
-  {const s=sc(pos)*1.35,b=walk?Math.abs(Math.sin(mapT*14))*3:Math.sin(mapT*2)*.8;g.save();g.translate(pos.x,pos.y);g.scale(s,s);g.fillStyle='rgba(5,5,0,.45)';g.beginPath();g.ellipse(2,0,8,3,0,0,6.3);g.fill();g.translate(0,-b);ink(g,1.3);
+  {const s=msc(pos.y)*1.35,b=walk?Math.abs(Math.sin(mapT*14))*3:Math.sin(mapT*2)*.8;g.save();g.translate(pos.x,pos.y);g.scale(s,s);g.fillStyle='rgba(5,5,0,.45)';g.beginPath();g.ellipse(2,0,8,3,0,0,6.3);g.fill();g.translate(0,-b);ink(g,1.3);
     g.fillStyle='#1f5a36';g.beginPath();g.moveTo(-6.5,0);g.lineTo(-4.5,-13);g.lineTo(4.5,-13);g.lineTo(6.5,0);g.closePath();g.fill();g.stroke();g.fillStyle='#e8c8a0';g.beginPath();g.arc(0,-17,4.4,0,6.3);g.fill();g.stroke();
     g.fillStyle='#1f5a36';g.beginPath();g.moveTo(-5,-18);g.lineTo(0,-27);g.lineTo(5,-18);g.closePath();g.fill();g.stroke();g.strokeStyle='#4a2f18';g.lineWidth=1.6;g.beginPath();g.arc(-7*dir,-10,7,dir>0?2:-1.2,dir>0?4.3:1.2);g.stroke();
     g.strokeStyle='#4a2f18';g.lineWidth=1.6;g.beginPath();g.moveTo(6*dir,-8);g.lineTo(8*dir,-18);g.stroke();const fl=1+Math.sin(mapT*5)*.1;g.fillStyle='#ffb347';g.beginPath();g.ellipse(8*dir,-21,2.6*fl,4*fl,0,0,6.3);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(8*dir,-20,1.3,0,6.3);g.fill();g.restore()}
-  // crows
-  for(let i=0;i<3;i++){const x=((mapT*16+i*150)%(W+60))-30,y=H*(.12+i*.05)+Math.sin(mapT*2+i)*5,f=Math.sin(mapT*10+i)*3;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-f);g.quadraticCurveTo(x,y+2,x+6,y-f);g.stroke()}
+}
+function mapTilt(dt,tgt){const g=mapBg.getContext('2d');
   // tilt-shift: blur everything away from the focus line
-  const tgt=pos&&mapGo?pos.y:mapSel?mpx(mapSel).y:H*.5;mpFoc+=(tgt-mpFoc)*Math.min(1,dt*2.5);
+  mpFoc+=(tgt-mpFoc)*Math.min(1,dt*2.5);
   if(!LOWQ){const s1=mpS1.getContext('2d'),s2=mpS2.getContext('2d'),bl=mpBl.getContext('2d');
     const s3=mpS3.getContext('2d');for(const c of[s1,s2,s3]){c.globalCompositeOperation='copy';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'}
     s1.drawImage(mapBg,0,0,mpS1.width,mpS1.height);s2.drawImage(mpS1,0,0,mpS2.width,mpS2.height);s3.drawImage(mpS2,0,0,mpS3.width,mpS3.height);s2.drawImage(mpS3,0,0,mpS2.width,mpS2.height);s1.drawImage(mpS2,0,0,mpS1.width,mpS1.height);bl.imageSmoothingQuality='high';
     bl.globalCompositeOperation='copy';bl.drawImage(mpS1,0,0,mpBl.width,mpBl.height);bl.globalCompositeOperation='destination-in';
     const fy=mpFoc*mpDpr,hh=H*mpDpr,gr=bl.createLinearGradient(0,fy-.36*hh,0,fy+.36*hh);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.36,'rgba(0,0,0,0)');gr.addColorStop(.64,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');
     bl.fillStyle=gr;bl.fillRect(0,0,mpBl.width,mpBl.height);bl.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);g.drawImage(mpBl,0,0)}
-  mapPlace()}
+}
 function mapPlace(){for(const b of $('mapNodes').children){const n=+b.dataset.n,p=mpx(n),s=msc(p.y);b.style.left=(p.x+MMO[n][0]*s)+'px';b.style.top=(p.y+MMO[n][1]*s)+'px'}}
 function mapNodes(){$('mapNodes').innerHTML=EXP.map((x,i)=>{const n=i+1,done=exDone(n),open=exOpen(n);return`<button class="mnode${done?' done':open?' open':' lock'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?EXI[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
 function mapInfo(){const n=mapSel,x=EXP[n-1],done=exDone(n),open=exOpen(n),w=Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length;
   $('mapCount').textContent=w+' of 6 roads walked';$('mapName').textContent=open||done?x.n:'Uncharted';
   $('mapLine').textContent=done?x.won:open?x.f:n===6?'Fog hides the hill. Walk both the marsh and the heights first.':n>=4?'Fog lies beyond the inn. Walk the Ferryman\'s Rest first.':'Fog lies on this road. Walk the one before it first.';
   $('mapGo').hidden=done||!open;$('mapAll').hidden=!!exNext()}
-function openMap(){if(state!=='camp')return;state='map';CP.joy=null;mapGo=null;mapSel=exNext()||1;
+function openMap(){if(state!=='camp')return;if(exAll())return openMarch();mapMode='roads';$('mapTitle').textContent='The Roads East';$('mapBack').hidden=false;for(const id of['mapHome','mapKit','mapStat'])$(id).hidden=true;$('mapGo').textContent='Set out';state='map';CP.joy=null;mapGo=null;mapSel=exNext()||1;
   for(let n=1;n<=6;n++)if(!exDone(n)&&exOpen(n)){mapSel=n;break}
   paintMap();mpFoc=mpx(mapSel).y;mapNodes();mapInfo();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
 function closeMap(){hide('mapUI');document.body.classList.remove('maping');state='camp'}
-addEventListener('resize',()=>{if(state==='map'||state==='mapgo')paintMap()});
-$('mapNodes').addEventListener('click',e=>{const b=e.target.closest('.mnode');if(!b||mapGo)return;mapSel=+b.dataset.n;mapNodes();mapInfo();snd(520,.06,'sine',.04)});
-$('mapGo').onclick=()=>{const x=mapSel;if(!x||exDone(x)||!exOpen(x)||mapGo)return;state='mapgo';$('mapPanel').classList.add('leave');const p0=mpx('camp');mapGo={x,pts:[{x:p0.x+8,y:p0.y+16},...MRT[x].slice(1).map(mpx)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)};
+addEventListener('resize',()=>{if(state==='map'||state==='mapgo'){if(mapMode==='march')paintMarch();else paintMap()}});
+$('mapNodes').addEventListener('click',e=>{const b=e.target.closest('.mnode');if(!b||mapGo)return;if(mapMode==='march'){marchSel(+b.dataset.n);return}mapSel=+b.dataset.n;mapNodes();mapInfo();snd(520,.06,'sine',.04)});
+$('mapGo').onclick=()=>{if(mapMode==='march'){marchGo();return}const x=mapSel;if(!x||exDone(x)||!exOpen(x)||mapGo)return;state='mapgo';$('mapPanel').classList.add('leave');const p0=mpx('camp');mapGo={x,pts:[{x:p0.x+8,y:p0.y+16},...MRT[x].slice(1).map(mpx)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)};
 function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
   $('trNum').textContent='Expedition '+EXI[x-1];$('trName').textContent=EXP[x-1].n;$('trLine').textContent=EXP[x-1].f;
   const r=$('trRoute');r.classList.remove('run');void r.offsetWidth;r.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
@@ -6998,6 +6997,8 @@ function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.6.37',['Sofie and Torvald now share a row of bigger stalls north of the path to the east gate, each with a painted sign. Sofie has copper hair, a plum dress, an apron and a basket of quickthorn, and Torvald is a grey-bearded tentmaker in a leather apron with his mallet.','The carpenter has moved his sawhorse closer to the woodpile.']],
+['Beta 0.6.36',['Sofie the herbalist brews Quickthorn surge potions from the herbs you bring back from the roads east: four per road, fifteen gold each. Drink one on any wave or expedition for ten seconds of furious shooting.','Torvald the tentmaker makes your expedition tent stouter, three times over.','Once all six roads are walked, the High Road opens: eight roads in a row, with your tent carrying its damage from one to the next and three repair kits to mend it. Turn home after any road to keep your gold, or lose it all if the tent falls.','The gold-marked brute no longer gives powers, and Needle Point is gone for good.']],
 ['Beta 0.6.35',['Enemies in waves 5 and 6 have about 10% less health.']],
 ['Beta 0.6.34',['The Book of Waves no longer repeats "pays less" on every cleared wave. The note at the bottom says it once.']],
 ['Beta 0.6.33',['Shield bearers give 1 gold on a replay.','Fixed the level tag on power cards breaking onto its own line.']],
@@ -7073,6 +7074,214 @@ function filipChoose(a,inCut){if(a!=='leave'){SV.arrow=a;SV.filip=1;save();snd(a
   const t=a==='leave'?'Come back whenever you change your mind.':a==='fire'?'Fire arrows it is, so mind your fingers when you light them.':'Plain arrows it is, straight and true.';
   $('dlgPick').innerHTML='';$('dlgTxt').textContent=t;if(inCut){ullaEnd(1600,null)}else setTimeout(()=>{hide('dlg');$('dlg').classList.remove('pick');state='camp'},1300)}
 $('dlg').addEventListener('click',e=>{if(state!=='filip')return;const b=e.target.closest('.dpk');if(b&&b.dataset.ar)filipChoose(b.dataset.ar,false)});
+/* ---------- the High Road: Quickthorn potions, the expedition tent, and the long march ---------- */
+const ROM8=['I','II','III','IV','V','VI','VII','VIII'];
+const MAR=[
+ {n:'The Shepherd’s Track',len:40,tier:1,w:{grunt:1,runner:.3,axe:.12},f:'The bandits who fled Gallows Hill are hiding among the sheep pens, and the shepherds have gone up the mountain to wait it out.',won:'The shepherds come down again, and the sheep do not seem to have noticed anything.'},
+ {n:'Cold Spring',len:45,tier:1,w:{grunt:1,runner:.3,axe:.2},f:'The spring is the only clean water for miles, and the bandits know that as well as you do.',won:'The spring runs clear, and you drink from it before you go on.'},
+ {n:'The Charcoal Wood',len:50,tier:1,w:{grunt:1,runner:.3,axe:.2,brute:.1},f:'The charcoal burners have gone quiet, and the smoke rising from the wood is the wrong colour.',won:'The burners come out of hiding and light their mounds again.'},
+ {n:'The Rope Bridge',len:55,tier:2,w:{grunt:1,runner:.3,axe:.15,brute:.14},f:'There is one bridge over the gorge, and somebody has put a toll on it that nobody agreed to.',won:'The bridge is free again, and it only creaks a little.'},
+ {n:'Wolf Pass',len:60,tier:2,w:{grunt:1,runner:.35,axe:.2,brute:.18},f:'The pass narrows between two peaks, and the bandits have had all winter to learn every stone of it.',won:'The wolves can have the pass back, because the bandits have left it.'},
+ {n:'The Watch Stones',len:65,tier:2,w:{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.06},f:'Old standing stones crown the ridge, and new men are standing between them with drawn swords.',won:'The stones keep watch on their own again, as they always have.'},
+ {n:'The Frozen Tarn',len:70,tier:2,w:{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1},f:'A black lake lies under the ice, and there are fresh boot prints all along the far shore.',won:'The ice holds, and the boot prints lead nowhere now.'},
+ {n:'The Old Keep',len:80,tier:2,w:{grunt:1,runner:.3,axe:.22,brute:.22,heavy:.14},f:'The paymaster keeps the Warlord’s coin in the old keep at the top of the road, behind the last of his hired swords.',won:'The paymaster is gone, and his chest goes home with you.'}];
+const exCount=()=>Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length,exAll=()=>exCount()>=6;
+const TENTPR=[250,500,900],expTentMax=lv=>10+3*(lv===undefined?(SV.tent||0):lv),stallOpen=()=>exCount()>=1;
+if(!SV.v5){SV.v5=1;SV.herb=(SV.herb||0)+4*exCount();save()}
+
+/* ---- in battle: the potion and the repair kit ---- */
+const POTSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></svg>';
+const KITSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M14.5 3.5l3-1.5 4.5 4.5-1.5 3-2-.6-2.4 2.4-3.4-3.4 2.4-2.4z" fill="#fff"/><path d="M11.4 9.2l3.4 3.4L5.6 21.8a2.4 2.4 0 0 1-3.4-3.4z" fill="#fff"/></svg>';
+function powExtraKey(){return(!G.tut&&((SV.pot||0)>0||G.surge>0)?'p'+(SV.pot||0)+(G.surge>0?'a':''):'')+(G.mr&&SV.march?'k'+SV.march.kits:'')}
+function powExtraHtml(){let h='';
+  if(!G.tut&&((SV.pot||0)>0||G.surge>0))h+=`<button class="pwb" data-id="surge" style="--c:#5fcf8a" aria-label="Quickthorn potion"><div>${POTSVG}<span></span></div><em class="pcnt">${SV.pot||0}</em></button>`;
+  if(G.mr&&SV.march)h+=`<button class="pwb" data-id="kit" style="--c:#7bb8e8" aria-label="Tent repair kit"><div>${KITSVG}<span></span></div><em class="pcnt">${SV.march.kits}</em></button>`;
+  return h}
+function powExtraTick(b){const s=b.querySelector('span');let t;
+  if(b.dataset.id==='surge'){const on=G.surge>0;b.style.setProperty('--p',on?(G.surge/(G.surgeM||10)).toFixed(3):1);b.classList.toggle('act',on);t=on?Math.ceil(G.surge)+'s':'GO'}
+  else{const ok=!!(SV.march&&SV.march.kits>0&&G.camp<G.cmax);b.style.setProperty('--p',ok?1:0);b.classList.toggle('cdn',!ok);t=ok?'MEND':''}
+  if(s.textContent!==t)s.textContent=t}
+function drinkSurge(){if(state!=='play'||!G||G.tut||(SV.pot||0)<=0)return;SV.pot--;save();const was=G.surge>0;G.surge+=10;G.surgeM=was?G.surge:10;powK='';
+  toast(was?'Ten more seconds of surge':'Quickthorn surge!','#5fcf8a');snd(520,.18,'triangle',.05,880);snd(880,.25,'sine',.04,1320);burst(G.a.x,1.2,0,'#7be0a0',12,90)}
+function useKit(){if(state!=='play'||!G||!G.mr||!SV.march||SV.march.kits<=0||G.camp>=G.cmax)return;SV.march.kits--;G.camp=G.cmax;save();powK='';hudK='';
+  toast('The tent is mended','#7bb8e8');snd(300,.12,'square',.04,240);setTimeout(()=>snd(360,.12,'square',.04,300),140)}
+
+/* ---- the end of a road on the march ---- */
+function marchLost(){const M=SV.march;const lost=(M?M.gold||0:0)+(G?G.gold:0);SV.goldLost=(SV.goldLost||0)+lost;SV.march=null;return lost}
+function endMarch(why){state='over';const r=G.mr,M=SV.march||{r,camp:G.camp,kits:0,gold:0};SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows;
+  if(why==='win'){const hb=r>=8?8:4;SV.herb=(SV.herb||0)+hb;SV.marchBest=Math.max(SV.marchBest||0,r);M.gold+=G.gold;M.camp=G.camp;M.r=r+1;
+    if(r>=8){const add=Math.max(0,Math.min(M.gold,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.marchWins=(SV.marchWins||0)+1;SV.march=null;
+      T=['The Old Keep is taken',MAR[7].won+' The gold is in the chest.'];rows=[['Gold brought home','+'+add.toLocaleString('en-US')+(add<M.gold?' (chest full)':'')],['Quickthorn found',hb+' sprigs, for Sofie']];$('btnAgain').textContent='Home to the camp'}
+    else{SV.march=M;T=['Road '+ROM8[r-1]+' is taken',MAR[r-1].won];rows=[['Gold from this road','+'+G.gold],['Gold carried',M.gold.toLocaleString('en-US')],['Quickthorn found',hb+' sprigs, for Sofie'],['Tent',M.camp+' of '+G.cmax+' HP'],['Repair kits',M.kits]];$('btnAgain').textContent='To the map'}}
+  else{const lost=marchLost();T=[why==='camp'?'The tent has fallen':'The archer fell','The march is over, and the gold you carried is lost with it.'];rows=[['Gold lost',lost.toLocaleString('en-US')],['Roads taken',(r-1)+' of 8']]}
+  rows.push(['Time',fmt(G.t)],['Bandits stopped',G.kills]);save();applyOpen();
+  $('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('endUnl').hidden=true;G.result=why;show('ovEnd')}
+
+/* ---- the map of the High Road ---- */
+const MFR2={camp:[.50,.685],1:[.30,.628],2:[.68,.578],3:[.31,.515],4:[.31,.41],5:[.70,.37],6:[.40,.303],7:[.71,.245],8:[.49,.17]};
+const LO2={1:[-46,-4],2:[56,-6],3:[-54,-4],5:[50,-8],6:[-58,-2],7:[62,0],8:[0,-30]},BO2={8:[0,10]};
+const GORGE=.462;
+const m2=k=>({x:mapX0+MFR2[k][0]*mapWc,y:MFR2[k][1]*H});
+const m2l=k=>{const p=m2(k),s=msc(p.y),o=LO2[k]||[0,0];return{x:p.x+o[0]*s,y:p.y+o[1]*s}};
+const marchNext=()=>SV.march?SV.march.r:1;
+function hrPens(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);drawHouse(g,10,-4,.62,'#c9b48e','#6e3a1e',true);
+  g.strokeStyle='#5a3d22';g.lineWidth=1.6;g.beginPath();g.ellipse(-14,10,22,9,0,0,6.3);g.stroke();for(let i=0;i<10;i++){const a=i/10*6.28;g.fillStyle='#5a3d22';g.fillRect(-14+Math.cos(a)*22-1,10+Math.sin(a)*9-5,2,6)}
+  for(let i=0;i<6;i++){const x=-26+R()*24,y=6+R()*8;g.fillStyle='#efe9da';g.beginPath();g.ellipse(x,y,3.4,2.4,0,0,6.3);g.fill();ink(g,.8);g.stroke();g.fillStyle='#2a2420';g.beginPath();g.arc(x+3,y-.5,1.2,0,6.3);g.fill()}g.restore()}
+function hrSpring(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);const gr=g.createRadialGradient(-4,-2,2,0,0,24);gr.addColorStop(0,'#bfe6ef');gr.addColorStop(.5,'#3f88b2');gr.addColorStop(1,'#1d4a6a');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,24,11,0,0,6.3);g.fill();ink(g,1.4);g.stroke();
+  for(let i=0;i<9;i++){const a=i/9*6.28;g.fillStyle=['#8a8478','#6f6a60'][i%2];g.beginPath();g.ellipse(Math.cos(a)*25,Math.sin(a)*12,4.5,3,0,0,6.3);g.fill();ink(g,1);g.stroke()}
+  glowHere(g,0,0,26,'150,220,255',.2);g.restore()}
+function hrCharcoal(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);for(const[x,y]of[[-26,-6],[24,-10],[-8,-16],[14,6]])drawPine(g,x,y,.8);
+  g.fillStyle='#3a2c22';g.beginPath();g.ellipse(0,4,14,8,0,Math.PI,0);g.fill();ink(g,1.3);g.stroke();g.fillStyle='#ff8a2a';g.fillRect(-2,0,4,4);glowHere(g,0,2,22,'255,120,40',.4);g.restore()}
+function hrWolf(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);const Rp=mkRng(77);drawPeak(g,-4,-2,54,56,Rp,false);drawPeak(g,26,4,50,46,Rp,false);g.fillStyle='#3e2814';g.fillRect(-26,-6,3,10);g.fillStyle='#ff9a3a';g.beginPath();g.arc(-24.5,-8,3,0,6.3);g.fill();glowHere(g,-24.5,-8,20,'255,140,50',.4);g.restore()}
+function hrStones(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);g.fillStyle='rgba(40,30,20,.25)';g.beginPath();g.ellipse(0,2,26,11,0,0,6.3);g.fill();
+  const st=[];for(let i=0;i<7;i++){const a=i/7*6.28+.3;st.push([Math.cos(a)*22,Math.sin(a)*9])}st.sort((a,b)=>a[1]-b[1]);
+  for(const[x,y]of st){g.fillStyle='#9a958a';g.fillRect(x-3,y-15,6,15);g.fillStyle='rgba(20,20,40,.3)';g.fillRect(x+1,y-15,2,15);ink(g,1.1);g.strokeRect(x-3,y-15,6,15)}
+  g.fillStyle='#ff9a3a';g.beginPath();g.arc(0,0,3,0,6.3);g.fill();glowHere(g,0,-2,26,'255,140,50',.45);g.restore()}
+function hrTarn(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);const gr=g.createRadialGradient(-10,-5,3,0,0,36);gr.addColorStop(0,'#eef6fa');gr.addColorStop(.6,'#a9c8d8');gr.addColorStop(1,'#5f8aa4');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,34,15,0,0,6.3);g.fill();ink(g,1.5);g.stroke();
+  g.strokeStyle='rgba(60,90,110,.6)';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();let x=(R()-.5)*40,y=(R()-.5)*14;g.moveTo(x,y);for(let k=0;k<3;k++){x+=(R()-.5)*16;y+=(R()-.5)*6;g.lineTo(x,y)}g.stroke()}
+  drawHouse(g,-30,-12,.5,'#8a7a62','#4a2f22',true);g.restore()}
+function hrKeep(g,p,s,R){lmFort(g,p,s)}
+const HRLM={camp:lmCamp,1:hrPens,2:hrSpring,3:hrCharcoal,5:hrWolf,6:hrStones,7:hrTarn,8:hrKeep};
+function paintMarch(){
+  mpDpr=Math.min(1.5,devicePixelRatio||1);mapWc=Math.min(W,H*.64);mapX0=(W-mapWc)/2;mpGlow.length=0;
+  const cw=Math.round(W*mpDpr),ch=Math.round(H*mpDpr);mapBg.width=cw;mapBg.height=ch;mpBase=mkCv(cw,ch);mpBl=mkCv(cw,ch);mpS1=mkCv(Math.ceil(cw/2),Math.ceil(ch/2));mpS2=mkCv(Math.ceil(cw/4),Math.ceil(ch/4));mpS3=mkCv(Math.ceil(cw/8),Math.ceil(ch/8));
+  const g=mpBase.getContext('2d'),R=mkRng(41);g.setTransform(mpDpr,0,0,mpDpr,0,0);
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#152434');gr.addColorStop(1,'#080f18');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(let i=0;i<90;i++){const x=R()*W,y=R()*H;g.strokeStyle=`rgba(150,190,220,${.05+R()*.07})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x-9,y);g.quadraticCurveTo(x,y-4,x+9,y);g.stroke()}
+  const lcx=W/2,lcy=H*.43,lrx=mapWc*.5,lry=H*.4,LR=()=>mkRng(9);
+  g.fillStyle='rgba(60,110,130,.3)';blobPath(g,lcx,lcy,lrx+18,lry+16,30,.07,LR());g.fill();
+  g.fillStyle='#7c6c4e';blobPath(g,lcx,lcy,lrx+5,lry+5,30,.07,LR());g.fill();
+  gr=g.createLinearGradient(0,lcy-lry,0,lcy+lry);gr.addColorStop(0,'#c9cdd2');gr.addColorStop(.2,'#8c9a78');gr.addColorStop(.5,'#5d7d48');gr.addColorStop(1,'#2d4a30');g.fillStyle=gr;blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.fill();
+  g.save();blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.clip();
+  for(let i=0;i<40;i++){const y=lcy+(R()-.5)*lry*2;g.fillStyle=y<H*.3?'rgba(240,245,250,.16)':R()<.45?'rgba(220,200,130,.09)':'rgba(10,30,20,.18)';g.beginPath();g.ellipse(lcx+(R()-.5)*lrx*2,y,26+R()*60,14+R()*30,R()*3,0,6.3);g.fill()}
+  for(let i=0;i<1200;i++){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;g.strokeStyle=y<H*.28?'rgba(255,255,255,.18)':R()<.5?'rgba(20,45,25,.26)':'rgba(190,200,140,.15)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*3);g.stroke()}
+  // the gorge
+  const gy=GORGE*H,gp=[];for(let i=0;i<=30;i++){const x=lcx-lrx-30+i/30*(lrx*2+60);gp.push([x,gy+Math.sin(i*1.3)*5+(R()-.5)*6])}
+  const gs=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='miter';g.beginPath();gp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+  gs(30,'rgba(15,8,4,.45)');gs(22,'#4a3a2c');gs(15,'#1c120a');gs(6,'#08040a');
+  g.restore();g.save();ink(g,2.2);blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.stroke();g.restore();
+  // mountains across the north
+  {const Rm=mkRng(23),b0=H*.12;g.fillStyle='#2a2838';g.beginPath();g.moveTo(lcx-lrx*1.1,b0+H*.04);for(let i=0;i<=12;i++)g.lineTo(lcx-lrx*1.1+i/12*lrx*2.2,b0-34-Rm()*26);g.lineTo(lcx+lrx*1.1,b0+H*.04);g.closePath();g.fill();
+   for(let i=0;i<8;i++){const x=lcx-lrx*1.05+i/7*lrx*2.1+(Rm()-.5)*20;drawPeak(g,x,b0,110+Rm()*40,90+Rm()*40,Rm,true)}
+   for(let i=0;i<6;i++){const x=lcx-lrx*.95+i/5*lrx*1.9+(Rm()-.5)*16;if(Math.abs(x-lcx)<40)continue;drawPeak(g,x,b0+H*.035,76+Rm()*30,58+Rm()*30,Rm,false)}}
+  // road
+  const keys=['camp',1,2,3,4,5,6,7,8],segs=[];for(let i=0;i<keys.length-1;i++)segs.push([m2(keys[i]),m2(keys[i+1])]);
+  const road=(w,c,d)=>{g.save();g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';if(d)g.setLineDash(d);g.beginPath();keys.forEach((k,i)=>{const p=m2(k);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.stroke();g.restore()};
+  road(17,'rgba(15,8,2,.55)');road(13,'#6a5032');road(8,'#a08354');road(1.6,'rgba(60,40,15,.7)',[4,8]);
+  // the rope bridge where the road crosses the gorge
+  {const a=m2(3),b=m2(4),k=(gy-a.y)/(b.y-a.y),bx=a.x+(b.x-a.x)*k;lmBridge(g,{x:bx,y:gy},.62)}
+  // forest
+  const nodes=[...keys.map(m2),...keys.filter(k=>LO2[k]).map(m2l)],trees=[];let n=0,tries=0;
+  while(n<120&&tries++<3500){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;if(((x-lcx)/lrx)**2+((y-lcy)/lry)**2>.8)continue;if(y<H*.17)continue;if(Math.abs(y-gy)<22)continue;
+    if(segDist(x,y,segs)<22)continue;let ok=true;for(const q of nodes)if(Math.hypot(x-q.x,y-q.y)<52){ok=false;break}if(!ok)continue;
+    for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<15){ok=false;break}if(!ok)continue;trees.push({x,y,s:.62+y/H*.5,p:R()<.8});n++}
+  trees.sort((a,b)=>a.y-b.y);for(const t of trees)(t.p?drawPine:drawTree)(g,t.x,t.y,t.s,R);
+  mpFlies.length=0;for(let i=0;i<16;i++){const t=trees[Math.floor(R()*trees.length)];if(t&&t.y>H*.35)mpFlies.push({x:t.x,y:t.y-14,ph:R()*6,sp:.5+R()})}
+  // landmarks, back to front
+  const R2=mkRng(13);for(const k of['camp',1,2,3,5,6,7,8].sort((a,b)=>m2l(a).y-m2l(b).y)){const p=k==='camp'?m2('camp'):m2l(k);HRLM[k](g,p,msc(p.y),R2)}
+  // dusk light, colder than the roads east
+  g.save();g.globalCompositeOperation='soft-light';gr=g.createRadialGradient(W*.85,H*.03,10,W*.85,H*.03,H*.95);gr.addColorStop(0,'rgba(255,170,120,.85)');gr.addColorStop(1,'rgba(255,170,120,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='multiply';gr=g.createLinearGradient(0,H*.15,0,H);gr.addColorStop(0,'rgba(110,120,170,0)');gr.addColorStop(1,'rgba(60,70,140,.6)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore();
+  gr=g.createRadialGradient(W/2,H*.44,H*.28,W/2,H*.44,H*.82);gr.addColorStop(0,'rgba(5,3,0,0)');gr.addColorStop(1,'rgba(5,3,0,.78)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  {const cx=mapX0+mapWc*.13,cy=H*.80;g.save();g.translate(cx,cy);g.globalAlpha=.85;g.strokeStyle='#d9b45a';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,6.3);g.stroke();g.beginPath();g.arc(0,0,15,0,6.3);g.stroke();
+   g.fillStyle='#b5342c';g.beginPath();g.moveTo(0,-27);g.lineTo(4.5,0);g.lineTo(-4.5,0);g.fill();g.fillStyle='#d9b45a';g.beginPath();g.moveTo(0,27);g.lineTo(4.5,0);g.lineTo(-4.5,0);g.fill();g.beginPath();g.moveTo(-25,0);g.lineTo(0,-3.5);g.lineTo(25,0);g.lineTo(0,3.5);g.closePath();g.fill();
+   g.font='700 10px Cinzel,Georgia,serif';g.textAlign='center';g.fillText('N',0,-31);g.restore()}
+  g.save();g.lineWidth=12;g.strokeStyle='#1a1007';g.strokeRect(6,6,W-12,H-12);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(13,13,W-26,H-26);g.lineWidth=.8;g.strokeRect(17,17,W-34,H-34);g.restore()}
+const mSnow=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random(),ph:Math.random()*6}));
+function marchAt(){const nx=marchNext(),k=nx>1?nx-1:'camp',p=m2(k);return{x:p.x+14,y:p.y+12}}
+function marchRender(dt){const g=mapBg.getContext('2d'),nx=marchNext();
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.drawImage(mpBase,0,0);g.setTransform(mpDpr,0,0,mpDpr,0,0);
+  for(let i=0;i<3;i++){const x=((mapT*9+i*240)%(W+300))-150,y=H*(.28+i*.2);g.fillStyle='rgba(5,10,20,.17)';g.beginPath();g.ellipse(x,y,110,46,-.2,0,6.3);g.fill()}
+  // smoke from the charcoal mound, the camp and the keep
+  for(const[k,dx,dy,c]of[[3,0,-2,'70,62,58'],['camp',27,-8,'110,100,90'],[8,-52,-70,'60,55,55'],[8,46,-70,'60,55,55']]){const p=k==='camp'?m2('camp'):m2l(k),s=msc(p.y);for(let i=0;i<5;i++){const t=((mapT*.3+i/5+(k===3?.4:0))%1);g.fillStyle=`rgba(${c},${.55*(1-t)})`;g.beginPath();g.arc(p.x+(dx+Math.sin(t*5+i)*5+t*10)*s,p.y+(dy-t*40)*s,(3+t*9)*s,0,6.3);g.fill()}}
+  for(const[dx,dy]of[[0,-80],[-57,-78],[57,-78]]){const p=m2l(8),s=msc(p.y);g.save();g.translate(p.x+dx*s,p.y+dy*s);g.scale(s,s);ink(g,1.3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-16);g.stroke();const t=mapT*5+dx;g.fillStyle='#4a1a3a';g.beginPath();g.moveTo(0,-16);g.quadraticCurveTo(7,-16+Math.sin(t)*3,15,-13+Math.sin(t+1)*2);g.quadraticCurveTo(7,-9+Math.sin(t)*2,0,-7);g.closePath();g.fill();g.stroke();g.restore()}
+  // fog over the roads ahead
+  for(let n=nx+1;n<=8;n++){const q=m2(n),Rf=mkRng(n*37),pts=[[q.x,q.y]];if(LO2[n]){const l=m2l(n);pts.push([l.x,l.y])}const A=m2(n-1);pts.push([(A.x+q.x)/2,(A.y+q.y)/2]);const s=msc(q.y);
+    for(const[cx,cy]of pts)for(let i=0;i<5;i++){const ox=(Rf()-.5)*70*s+Math.sin(mapT*.3+i)*8,oy=(Rf()-.5)*40*s+Math.cos(mapT*.25+i)*4,r=(38+Rf()*28)*s;const gr=g.createRadialGradient(cx+ox,cy+oy,1,cx+ox,cy+oy,r);gr.addColorStop(0,'rgba(52,56,72,.74)');gr.addColorStop(1,'rgba(52,56,72,0)');g.fillStyle=gr;g.beginPath();g.arc(cx+ox,cy+oy,r,0,6.3);g.fill()}}
+  // the next stretch of road
+  {const a=marchAt(),b=m2(nx);g.save();g.lineCap='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle='rgba(20,5,0,.55)';g.lineWidth=5;g.setLineDash([9,7]);g.lineDashOffset=-mapT*26;g.stroke();g.strokeStyle='#e0402e';g.lineWidth=2.6;g.stroke();g.restore()}
+  let pos=marchAt(),dir=1,walk=false;
+  if(mapGo){const q=mapGo;q.d+=dt*110;let rem=q.d;pos=null;for(let i=0;i<q.pts.length-1;i++){const a=q.pts[i],b=q.pts[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);if(rem<=l){const k=rem/l;pos={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};dir=b.x>=a.x?1:-1;walk=true;break}rem-=l}
+    if(!pos){pos=q.pts[q.pts.length-1];if(!q.done){q.done=true;const x=q.x;setTimeout(()=>marchDepart(x),400)}}}
+  g.save();g.globalCompositeOperation='lighter';
+  for(const L of mpGlow){const f=1+Math.sin(mapT*(1+L.fl*2.5)+L.ph)*L.fl*.4,r=L.r*f;const gr=g.createRadialGradient(L.x,L.y,0,L.x,L.y,r);gr.addColorStop(0,`rgba(${L.c},.55)`);gr.addColorStop(1,`rgba(${L.c},0)`);g.fillStyle=gr;g.beginPath();g.arc(L.x,L.y,r,0,6.3);g.fill()}
+  for(const F of mpFlies){const x=F.x+Math.sin(mapT*F.sp+F.ph)*12,y=F.y+Math.cos(mapT*F.sp*1.3+F.ph)*7,a=.35+.35*Math.sin(mapT*.9+F.ph*2);if(a<=0)continue;const gr=g.createRadialGradient(x,y,0,x,y,5);gr.addColorStop(0,`rgba(220,255,140,${a})`);gr.addColorStop(1,'rgba(220,255,140,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,5,0,6.3);g.fill()}
+  {const gr=g.createRadialGradient(pos.x,pos.y-10,0,pos.x,pos.y-10,26);gr.addColorStop(0,'rgba(255,200,120,.45)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.beginPath();g.arc(pos.x,pos.y-10,26,0,6.3);g.fill()}
+  g.restore();mapArcher(g,pos,walk,dir);
+  // snow drifting down over the high ground
+  g.fillStyle='rgba(240,246,255,.75)';for(const f of mSnow){const y=((f.y+mapT*.02*f.s)%1)*H*.55,x=(f.x*W+Math.sin(mapT*.8+f.ph)*10+W)%W;g.globalAlpha=.25+.5*(1-y/(H*.55));g.beginPath();g.arc(x,y,1+f.s,0,6.3);g.fill()}g.globalAlpha=1;
+  for(let i=0;i<2;i++){const x=((mapT*14+i*190)%(W+60))-30,y=H*(.2+i*.07)+Math.sin(mapT*2+i)*5,f=Math.sin(mapT*10+i)*3;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-f);g.quadraticCurveTo(x,y+2,x+6,y-f);g.stroke()}
+  mapTilt(dt,mapGo&&pos?pos.y:m2(mapSel||nx).y);marchPlace()}
+function marchPlace(){for(const b of $('mapNodes').children){const n=+b.dataset.n,p=m2(n),s=msc(p.y),o=BO2[n]||[0,0];b.style.left=(p.x+o[0]*s)+'px';b.style.top=(p.y+o[1]*s)+'px'}}
+function marchNodes(){const nx=marchNext();$('mapNodes').innerHTML=MAR.map((x,i)=>{const n=i+1,done=n<nx,open=n===nx;return`<button class="mnode${done?' done':open?' open':' lock'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?ROM8[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
+function marchInfo(){const M=SV.march,nx=marchNext(),n=mapSel||nx,R=MAR[n-1],max=expTentMax();
+  $('mapCount').textContent=M?'Road '+nx+' of 8':SV.marchBest?'Furthest: road '+SV.marchBest+' of 8':'Eight roads';
+  $('mapName').textContent=n<=nx?R.n:'Uncharted';$('mapLine').textContent=n<nx?R.won:n===nx?R.f:'Fog lies on this road. Take the ones before it first.';
+  const st=$('mapStat');st.hidden=false;st.textContent=M?`Tent ${M.camp} of ${max} HP · ${M.kits} repair kit${M.kits===1?'':'s'} · ${M.gold.toLocaleString('en-US')} gold carried`:`Tent ${max} HP · 3 repair kits · gold is only safe once you are home`;
+  $('mapGo').hidden=false;$('mapGo').textContent=M?'March on':'Set out';$('mapAll').hidden=true;
+  const k=$('mapKit');k.hidden=!M;if(M){k.disabled=!(M.kits>0&&M.camp<max);k.textContent=M.kits?'Mend the tent':'No kits left'}
+  const h=$('mapHome');h.hidden=!M;if(M)h.textContent=M.gold?'Go home with '+M.gold.toLocaleString('en-US')+' gold':'Go home';$('mapBack').hidden=!!M}
+function marchSel(n){mapSel=n;marchNodes();marchInfo();snd(520,.06,'sine',.04)}
+function openMarch(){mapMode='march';state='map';CP.joy=null;mapGo=null;mapSel=marchNext();$('mapTitle').textContent='The High Road';
+  paintMarch();mpFoc=m2(mapSel).y;marchNodes();marchInfo();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
+function marchGo(){if(mapGo)return;if(!SV.march){SV.march={r:1,camp:expTentMax(),kits:3,gold:0};save()}const r=SV.march.r;mapSel=r;marchNodes();
+  state='mapgo';$('mapPanel').classList.add('leave');mapGo={x:r,pts:[marchAt(),m2(r)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)}
+function marchDepart(r){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
+  $('trNum').textContent='The High Road · '+ROM8[r-1];$('trName').textContent=MAR[r-1].n;$('trLine').textContent=MAR[r-1].f;
+  const t=$('trRoute');t.classList.remove('run');void t.offsetWidth;t.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
+  setTimeout(()=>{hide('ovTravel');state='camp';startMarchRoad(r)},2200)}
+function startMarchRoad(r){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;newGame(false,MAR[r-1].tier,1,r)})}
+$('mapKit').onclick=()=>{const M=SV.march;if(!M||mapGo||M.kits<=0||M.camp>=expTentMax())return;M.kits--;M.camp=expTentMax();save();marchInfo();snd(300,.12,'square',.04,240);setTimeout(()=>snd(360,.12,'square',.04,300),140)};
+$('mapHome').onclick=()=>{const M=SV.march;if(!M||mapGo)return;const add=Math.max(0,Math.min(M.gold,CHESTMAX-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.march=null;save();
+  closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5);campHud();snd(880,.12,'sine',.06,1320)};
+/* ---------- Sofie the herbalist and Torvald the tentmaker, by the east gate ---------- */
+const STALLS=[
+ {id:'sofie',x:17.2,z:-5.5,yaw:0,kk:{m:'Rogue',show:[]},name:'Sofie',title:'Herbalist',open:false,
+  hiShut:['I have the pots and the fire ready, but nothing to brew until somebody brings me quickthorn from the roads east.','Quickthorn only grows along the eastern roads, so walk one of them and I will have something on this shelf when you come back.','Every potion I make starts with a sprig of quickthorn, and you will find it on the roads beyond the east gate.'],
+  hiOpen:['Any traveller would pay forty for one of these, but you carried the herbs in yourself, so fifteen will do.','Every road you walk brings back a little more quickthorn, and every handful of it is another potion on my shelf.','Drink it when the road gets crowded and not a moment before, because the surge does not last long.','If you drink a second one while the first is still working, it simply keeps you going for longer.'],
+  hiEmpty:['The shelf is bare until you bring me more quickthorn, so walk another road and I will brew the moment you are back.','You have bought every potion I could make, which is flattering, but I need more quickthorn before I can make another.'],
+  buy:['Mind the cork, because it has a habit of flying off when you least expect it.','That one came out a little greener than usual, which is always a good sign.','Drink it quickly, because it tastes a good deal better that way.','Another one off the shelf, and you earned every drop of it.']},
+ {id:'torv',x:21.6,z:-5.5,yaw:0,kk:{m:'Barbarian',show:[]},name:'Torvald',title:'Tentmaker',open:false,
+  hiShut:['A tent is only as good as the roads it has seen, and you have not walked any yet, so come back when you have.','I make tents for people who leave the camp, and so far you have only been as far as the river.'],
+  hiOpen:['Canvas, rope and good ash poles are all a tent needs, along with a little of my know-how, which is the expensive part.','Bandits cut the ropes before they do anything else, so the first thing I do with any tent is double them.','I have patched tents from here to the sea, and I can tell yours has been somewhere rough.','On the High Road your tent is all you have, so let me make it a proper one before you go.'],
+  hiMax:['There is nothing more I can do to that tent without turning it into a house, and you would never get a house up the High Road.','That is the finest tent I have ever stitched, so try to bring it back in one piece.'],
+  buy:['That tent will outlast the bandits, and very likely me as well.','I doubled the stitching on the side the arrows tend to come from.','Mind the new poles, because they are still a little green.']}];
+let stallsBuilt=false;const STSC=1.22;
+function cellTex(src,cells){const im=src.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const cs=im.width/8;
+  for(const k in cells){const[r,cc]=k.split(',').map(Number),d=x.getImageData(cc*cs,r*cs,cs,cs),p=d.data,t=new THREE.Color(cells[k]);let m=0;for(let i=0;i<p.length;i+=4)m+=(p[i]+p[i+1]+p[i+2])/3;m/=p.length/4;
+    for(let i=0;i<p.length;i+=4){const l=(p[i]+p[i+1]+p[i+2])/3/(m||1);p[i]=Math.min(255,t.r*255*l);p[i+1]=Math.min(255,t.g*255*l);p[i+2]=Math.min(255,t.b*255*l)}x.putImageData(d,cc*cs,r*cs)}
+  const t=new THREE.CanvasTexture(c);t.flipY=src.flipY;t.encoding=src.encoding;t.wrapS=src.wrapS;t.wrapT=src.wrapT;t.magFilter=src.magFilter;t.minFilter=src.minFilter;t.needsUpdate=true;return t}
+function stallLook(k,id){try{const m=k.mat;if(m&&m.map){m.map=cellTex(m.map,id==='sofie'?{'0,1':'#b5562c','1,1':'#b5562c','2,0':'#6e3552','3,0':'#6e3552','2,1':'#efe4cc','3,1':'#efe4cc'}:{'0,1':'#dedad2','1,1':'#dedad2','2,0':'#7a4630','3,0':'#7a4630','2,1':'#7a4630','3,1':'#7a4630'});m.needsUpdate=true}}catch(e){}
+  const A=new Kit();
+  if(id==='sofie'){A.add(RB2,'#efe4cc',.56,.62,.04,0,0,0).add(RB2,'#d9c7a6',.58,.05,.05,0,.3,.005);attachRest(k,'Rogue','hips',A.geo(),0,.5,.29,0);
+    const B=new Kit().add(CYL,'#8a6238',.17,.16,.17,0,-.1,0).add(TORT,'#6b4a2e',.12,.12,.5,0,.05,0,0,0,0);for(let i=0;i<5;i++)B.add(SPHS,['#4f8a3a','#6aa848'][i%2],.07,.06,.07,(i%3-1)*.07,.0,(i>2?.05:-.04));attachRest(k,'Rogue','handslotl',B.geo(),.88,.92,.08,0)}
+  else{A.add(RB2,'#5e3f24',.62,.72,.04,0,0,0).add(RB2,'#3e2a18',.64,.05,.05,0,.34,.005).add(RB2,'#c9b48a',.16,.12,.03,.14,-.12,.03);attachRest(k,'Barbarian','hips',A.geo(),0,.5,.33,0);
+    attachRest(k,'Barbarian','handslotr',HAMG,-.88,1.05,.05)}}
+function stallDecor(K,id,yaw){
+  K.add(RB,'#6b4a2e',2.0,.1,.62,0,.68,.85).add(RB,'#5a3d25',1.9,.5,.5,0,.4,.88);
+  for(const px of[-1.05,1.05]){K.add(CYL6,'#4a2f18',.05,2.6,.05,px,1.3,-1.05).add(CYL6,'#4a2f18',.05,2.3,.05,px,1.15,.05)}
+  if(id==='sofie'){
+    K.add(RB2,'#3f6b3a',2.35,.06,1.4,0,2.42,-.5,.22,0,0).add(RB2,'#e6d8bc',2.35,.08,.14,0,2.28,.17,.22,0,0);
+    for(let i=0;i<5;i++)K.add(CONE,'#4f8a3a',.07,.3,.07,-.8+i*.4,2.02,.12,PI,0,0).add(CYL6,'#c9b48a',.01,.18,.01,-.8+i*.4,2.24,.12);
+    for(const[x,c]of[[-.7,'#5fcf8a'],[-.45,'#a7e8c0'],[-.2,'#5fcf8a']])K.add(CYL,c,.07,.2,.07,x,.83,.8).add(CYL,'#8a6238',.04,.05,.04,x,.96,.8);
+    K.add(CYL,'#7a5a2a',.22,.14,.22,.45,.8,.85);for(let i=0;i<6;i++)K.add(SPHS,'#3f7a3a',.08,.07,.08,.38+(i%3)*.07,.9,.8+Math.floor(i/3)*.09);
+    K.add(SPH,'#2b2b2b',.26,.2,.26,1.45,.34,.55).add(CYL,'#4f9a5a',.22,.02,.22,1.45,.5,.55);for(let i=0;i<3;i++){const a=i/3*PI*2;K.rod(CYL6,'#3a2a1e',.025,new THREE.Vector3(1.45+Math.cos(a)*.38,0,.55+Math.sin(a)*.38),new THREE.Vector3(1.45,.85,.55))}}
+  else{
+    K.add(RB2,'#c9b48a',2.35,.06,1.4,0,2.42,-.5,.22,0,0).add(RB2,'#8a3a2a',2.35,.08,.14,0,2.28,.17,.22,0,0);
+    for(let i=0;i<3;i++)K.add(CYL,['#efe6d2','#d9cdb0','#e6dcc4'][i],.11,.7,.11,-.55+i*.24,.85,.82,0,0,H2);
+    K.add(TORT,'#a08050',.16,.16,.35,.55,.76,.85,H2);
+    for(let i=0;i<4;i++)K.add(CYL6,'#a07a48',.03,2.0,.03,1.25+i*.06,1.0,-.3+i*.05,.0,0,-.22);
+    for(const[x,y]of[[-1.55,.18],[-1.55,.52]])K.add(CYL,'#efe6d2',.16,.8,.16,x,y,.2,0,0,H2);
+    K.add(RB2,'#5a3d25',.06,.7,.06,-.35,1.9,.32).add(RB2,'#5a3d25',.06,.7,.06,.35,1.9,.32).add(RB2,'#efe4cc',.9,.5,.05,0,1.75,.34).add(CONE,'#8a3a2a',.22,.26,.03,0,1.74,.37).add(RB2,'#2a180f',.08,.12,.01,0,1.66,.4)}
+  if(id==='sofie')K.add(RB2,'#5a3d25',.06,.7,.06,-.35,1.9,.32).add(RB2,'#5a3d25',.06,.7,.06,.35,1.9,.32).add(RB2,'#efe4cc',.9,.5,.05,0,1.75,.34).add(SPHS,'#3f8a4a',.12,.13,.03,0,1.72,.37).add(CYL,'#3f8a4a',.05,.08,.02,0,1.88,.37,H2,0,0)}
+function buildStalls(){stallsBuilt=true;for(const S of STALLS){const st=new THREE.Group();st.position.set(S.x,0,S.z);st.rotation.y=S.yaw;st.scale.setScalar(STSC);CS.add(st);const K=new Kit();stallDecor(K,S.id,S.yaw);st.add(K.mesh(VCM,true,true));
+    const c=Math.cos(S.yaw),s=Math.sin(S.yaw),w=(lx,lz)=>[S.x+(lx*c+lz*s)*STSC,S.z+(-lx*s+lz*c)*STSC];
+    for(const[lx,lz,r]of[[0,.85,.85],[.8,.85,.6],[-.8,.85,.6],[-1.05,-1.05,.2],[1.05,-1.05,.2]]){const[x,z]=w(lx,lz);col(x,z,r)}
+    if(S.id==='sofie'){const[x,z]=w(1.45,.55);col(x,z,.5);const gl=glow('#5fcf8a',.9,1.45,.62,.55,st);S.glow=gl}else{const[x,z]=w(-1.55,.2);col(x,z,.5)}
+    const k=kkMake(S.kk.m,{show:S.kk.show,shadow:true,sc:1.14}),g=k.g;stallLook(k,S.id);g.position.set(S.x,0,S.z);g.rotation.y=S.yaw;CS.add(g);mk(SHADOW,SHM,1,1,1,S.x,.02,S.z,CS,1).rotation.x=-H2;
+    S.hi=S.hiShut;NPCS.push({t:S,g,k,x:S.x,z:S.z,ph:rnd()*6,talk:0,nr:2.9,h:3.6,ly:3.25})}}
+function stallsTick(dt){if(!stallsBuilt)buildStalls();const on=stallOpen();
+  for(const S of STALLS){S.open=on;S.hi=!on?S.hiShut:S.id==='sofie'&&!(SV.herb>0)?S.hiEmpty:S.id==='torv'&&(SV.tent||0)>=3?S.hiMax:S.hiOpen;if(S.glow)S.glow.material.opacity=.55+Math.sin(performance.now()/500)*.2}}
 /* ---------- Old Ulla's thanks, once every road is walked ---------- */
 const ULLA_LINES=['All six roads walked, and you came back from every one of them. Every night I read the bones for you, and every night they said you would die in the marsh, so I am glad to be wrong for once.',
  'Those bandits were paying the Warlord for passage on the eastern roads. With the roads closed his coin has dried up, and the marsh-folk tell me his war chest is a good deal lighter tonight.',
@@ -7183,7 +7392,7 @@ const CDX=[
  {k:'b_axe',t:'axe',n:'Crossbowman',lore:'Poachers who stop at a distance and shoot at the archer instead of the camp.',tip:'When the red line appears, step out of it, then shoot them while they stand still to take aim.'},
  {k:'b_brute',t:'brute',n:'Sellsword',lore:'Hired swords with a round shield and a little armour, paid in the Warlord\u2019s coin to keep the roads closed.',tip:'Their armour eats weak hits, so damage upgrades and critical hits are what bring them down.'},
  {k:'b_heavy',t:'heavy',n:'Deserter knight',lore:'Knights who left their lords for the road and kept their armour when they went.',tip:'They need a great many arrows and turn weak hits to a quarter, so start on them as soon as they appear.'},
- {k:'gift',n:'Bandit champion',lore:'The bandits\u2019 best fighter, who walks the eastern roads with gold on his armour. Whoever kills him gains his strength for the rest of the road.',tip:'He appears once on every expedition, a fifth of the way in. Killing him grants Stagger Shot, Needle Point and Second Wind until the road is cleared.'}];
+ {k:'gift',n:'Bandit champion',lore:'The bandits\u2019 best fighter, who walks the eastern roads with gold on his armour. The gold turns out to be paint, as everyone who has killed him has found out.',tip:'He appears once on every road, a fifth of the way in, with far more health than the bandits around him.'}];
 const CDXW={runner:1,axe:2,bomb:3,brute:4,berserk:5,heavy:6,shield:3,thrower:3};
 function cdxSeen(){const s=Object.assign({},SV.seen||{}),cl=SV.cl||{},ex=SV.ex||{};let top=0;for(let w=1;w<=6;w++)if(cl[w])top=w;if(SV.lvl>1)top=Math.max(top,SV.lvl-1);
   if(top>=1){s.grunt=1;s.marked=1;s.chief=1}for(const k in CDXW)if(top>=CDXW[k])s[k]=1;if(top>=6||SV.wins)s.boss=1;
@@ -7228,7 +7437,7 @@ function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bo
   else s+=`<p class="cdxNote">No pixie yet.</p>`;
   const lst=rows=>rows.map(([a,b])=>`<div class="rkL"><b>${a}</b>${b}</div>`).join('');
   s+=`${lst([['Alchemy',sm.alch?Math.round(ALCH[sm.alch]*100)+'% of kills pay double, about ×'+(1+ALCH[sm.alch]).toFixed(2)+' gold':'Not learned'],['Inspirational bliss',sm.bliss?'Recharge capped at 15 s':'Not learned']])}`;
-  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Needle Point',SV.critThru?'Learned: crits fly on to the next foe':'Clear all six roads'],['Stagger Shot','Pushes enemies back 2.6 m'],['Second Wind','Three times the attack speed for 10 seconds, with a 1 in 12 chance per shot to mend a heart, then 10 seconds to recharge']])}<p class="cdxNote">Stagger Shot, Needle Point and Second Wind are gained from the bandit champion and last until the road is cleared.</p>`;
+  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s, and every shot has a 1 in 12 chance to mend a heart. Each extra potion adds 10 s.'],['Potions in your pack',String(SV.pot||0)],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
   $('reckBody').innerHTML=s}
 /* wiring */
 $('cdxBody').addEventListener('click',e=>{const b=e.target.closest('.cdxE');if(!b||b.classList.contains('lock'))return;cdxSel=b.dataset.k;renderCodex();$('cdxBody').scrollTop=0;snd(520,.06,'sine',.04)});
