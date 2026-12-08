@@ -187,12 +187,14 @@ h2{font-size:30px}
   <div class="stats" id="bdStats"></div>
   <button class="go alt" id="btnBdClose">Leave</button>
 </div></div>
+<div class="ov" id="ovQuests"><div class="card"><h2>Side quests</h2><div id="qList"></div><button class="go" id="btnQClose">Back</button></div></div>
 <div class="ov" id="ovCampMenu"><div class="card">
   <h2>The camp</h2>
   <p class="note ver" style="margin:-4px 0 6px"></p>
   <div class="stats" id="cmStats"></div>
   <button class="go" id="btnCmClose">Back to the camp</button>
   <button class="go alt" id="btnNews">What's new</button>
+  <button class="go alt" id="btnQuests">Side quests</button>
   <button class="go alt" id="btnCodex" hidden>Codex of the Horde</button>
   <button class="go alt" id="btnReck" hidden>The Archer’s Reckoning</button>
   <button class="go alt" id="btnCmHero">Archer and powers</button>
@@ -277,6 +279,7 @@ h2{font-size:30px}
 .mnode.lock i{color:#bdb4a2}
 .mnode.sel{box-shadow:0 0 0 2px #140b04,0 0 0 6px rgba(245,179,36,.95),0 0 22px rgba(255,170,60,.8);animation:mpulse 1.3s infinite}@keyframes mpulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
 #mapPanel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(90vw,370px);padding:12px 14px;border-radius:8px;background:linear-gradient(#3a2614,#1e1309);border:1.5px solid #b8862f;box-shadow:0 8px 24px rgba(0,0,0,.7),inset 0 0 0 3px rgba(0,0,0,.35);color:#f3e3bd;text-align:center;pointer-events:auto}
+  .qRow{display:flex;flex-direction:column;gap:2px;text-align:left;padding:9px 12px;margin:6px 0;border:1px solid rgba(201,164,106,.35);border-radius:10px;background:rgba(0,0,0,.25)}.qRow b{font:700 14px Cinzel,Georgia,serif;color:#f3d27a}.qRow span{font:italic 600 13px Alegreya,Georgia,serif;color:#e8dcc4}.qRow.done{opacity:.5}.qRow.done b{text-decoration:line-through}
   .shead{font:700 12px Cinzel,Georgia,serif;color:#c9a46a;letter-spacing:.1em;text-transform:uppercase;margin:12px 4px 4px;border-bottom:1px solid rgba(201,164,106,.35);padding-bottom:3px}
 #mapPanel.leave{opacity:0;pointer-events:none;transition:opacity .3s}
 #mapAsc[hidden]{display:none}.gtog{margin-top:6px;padding:4px 10px;border-radius:12px;border:1px solid rgba(216,232,112,.5);background:rgba(0,0,0,.25);color:#cfc79a;font:700 12px Nunito,sans-serif}.gtog.on{background:linear-gradient(#e8f070,#b8c840);color:#2a2a08;border-color:#f0f8a0;box-shadow:0 0 10px rgba(216,240,96,.6)}#ffHud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);z-index:3;pointer-events:none;padding:0 14px}#ffHud[hidden]{display:none}#ffTop{display:flex;justify-content:space-between}#ffTop .pill{display:flex;gap:6px;align-items:center;font:800 18px Nunito,sans-serif;color:#ffe9a8}#ffBar{position:relative;height:8px;margin:12px 6px 0;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(247,226,124,.4)}#ffBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);border-radius:4px;background:linear-gradient(90deg,#c9a83a,#f7e27c);box-shadow:0 0 10px #f7e27c}#ffBar em{position:absolute;top:-4px;width:2px;height:14px;margin-left:-1px;background:#fff6c8}#ownBelt{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}.bslot{width:68px;height:68px;border-radius:12px;border:2px dashed #8a6a3a;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#8a7a5a;font:italic 600 12px Alegreya,Georgia,serif;cursor:pointer}.bslot.on{border-style:solid;border-color:#e9c46a;background:radial-gradient(circle,#2f4a30,#1a1209)}.bslot{position:relative}.bslot svg{width:42px;height:42px}.bslot em{position:absolute;right:4px;bottom:2px;font:800 12px Nunito,sans-serif;font-style:normal;color:#ffd77a}.stashRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(184,134,47,.5);border-radius:8px;background:rgba(0,0,0,.2);font:700 15px Alegreya,Georgia,serif;color:#f3e3bd;text-align:left}.stashRow b{margin-left:auto;font:800 20px Nunito,sans-serif;color:#ffd77a}.mnode.lock.nol i{display:none}
@@ -5359,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.11';
+const VERSION='Beta 0.7.12';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6492,8 +6495,9 @@ function campUpdate(dt){
   if(state==='camp'){const onB=Math.abs(CP.x)<BRIDGE.hw&&CP.z<BRIDGE.z1-.4&&CP.z>BRIDGE.z0-1;if(onB&&!CP.bookClosed)openBook();if(!onB)CP.bookClosed=false;const onE=CP.x>39&&Math.abs(CP.z)<1.9;if(onE&&!CP.exClosed)openMap();if(!onE)CP.exClosed=false;arcCampCheck()}
   // traders: walk up, they speak, the shop opens
   let near=null;for(const n of NPCS){if(n.zone?n.zone(CP.x,CP.z):Math.hypot(CP.x-n.x,CP.z-n.z)<(n.nr||2.1))near=n}
-  if(near!==CP.near){CP.near=near;if(near){near.talk=0;if(CP.closed!==near&&near.t.hi)bubble(near,near.t.open?sayP(near.t.id,near.t.hi):say(near.t.hi))}else CP.closed=null}
-  if(near&&state==='camp'&&near.t.open&&!near.t.noShop&&CP.closed!==near){near.talk+=dt;if(near.talk>(near.t.hi?1.1:.35)){CP.closed=near;if(near.t.onOpen)near.t.onOpen();else openShop(near)}}
+  if(near!==CP.near){CP.near=near;if(near){near.talk=0;near.qt=0;if(CP.closed!==near&&near.t.hi&&!sqNWant(near))bubble(near,near.t.open?sayP(near.t.id,near.t.hi):say(near.t.hi))}else CP.closed=null}
+  if(near&&state==='camp'&&CP.closed!==near&&sqNWant(near)){near.qt=(near.qt||0)+dt;if(near.qt>.6){near.qt=0;CP.closed=near;sqNTalk(near)}}
+  else if(near&&state==='camp'&&near.t.open&&!near.t.noShop&&CP.closed!==near){near.talk+=dt;if(near.talk>(near.t.hi?1.1:.35)){CP.closed=near;if(near.t.onOpen)near.t.onOpen();else openShop(near)}}
   if(CP.bub){CP.bub.t+=dt;const bn=CP.bub.n;if(CP.bub.t>7.2||Math.hypot(bn.x-CP.x,bn.z-CP.z)>3.2)CP.bub=null}
   filipTick(dt);stallsTick(dt);ownTick(dt);cageTick(dt);hanTick(dt);for(const n of NPCS){if(CP.bub&&CP.bub.n===n&&CP.bub.t<=dt+1e-3)n.k.once('Interact');if(n.k.cur==='Interact'&&!n.k.act('Interact').isRunning())n.k.play('Idle',.3);n.k.mixer.update(dt)}
   // camera follows from behind and above
@@ -6517,7 +6521,7 @@ function campDraw2d(){
   c2.globalAlpha=1;
   {const p=cscr(0,1.9,-29.9);if(!p.b){const bob=Math.sin(t*3)*4;c2.font='700 15px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.8)';c2.lineWidth=4;c2.strokeText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';c2.fillText('To the pass',p.x,p.y+bob);c2.fillStyle='#ffd77a';
     c2.beginPath();c2.moveTo(p.x-8,p.y-16+bob);c2.lineTo(p.x+8,p.y-16+bob);c2.lineTo(p.x,p.y-27+bob);c2.closePath();c2.fill()}}
-  villageDraw2d(t);
+  villageDraw2d(t);sqDraw2d(t);
   {const p=cscr(BWELL.x,2.9,BWELL.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta well',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta well',p.x,p.y)}}
   ownLabel(c2);
   {const p=cscr(BETA.x,2.1,BETA.z);if(!p.b){c2.globalAlpha=1;c2.textAlign='center';c2.font='700 14px Cinzel,Georgia,serif';c2.lineWidth=3.5;c2.strokeStyle='rgba(0,0,0,.8)';c2.strokeText('Beta test chest',p.x,p.y);c2.fillStyle='#cbb8ff';c2.fillText('Beta test chest',p.x,p.y)}}
@@ -6736,7 +6740,8 @@ function villageUpdate(dt,t){
   // villagers
   for(const v of VNPC){let mv=false;v.cool-=dt;
     const dA=Math.hypot(CP.x-v.x,CP.z-v.z);
-    if(v.lines&&state==='camp'&&dA<1.8&&v.cool<=0&&!v.y&&(!CP.bub||(CP.bub.n!==v&&VNPC.includes(CP.bub.n)&&Math.hypot(CP.x-CP.bub.n.x,CP.z-CP.bub.n.z)>dA+.3))){if(spatTry(v))v.cool=20;else{bubble(v,sayP(v.lines._k,v.lines));v.talkT=5.6;v.cool=8}}
+    if(state==='camp'&&v.lines&&!v.y){if(dA<1.6&&!v.qOff&&sqVWant(v)){v.qt=(v.qt||0)+dt;if(v.qt>.6){v.qt=0;v.qOff=true;CP.bub=null;sqVDlg(v)}}else{v.qt=0;if(dA>2.6)v.qOff=false}}
+    if(v.lines&&state==='camp'&&dA<1.8&&v.cool<=0&&!v.y&&(!CP.bub||(CP.bub.n!==v&&VNPC.includes(CP.bub.n)&&Math.hypot(CP.x-CP.bub.n.x,CP.z-CP.bub.n.z)>dA+.3))){if(sqVClue(v))v.cool=Math.max(v.cool,8);else if(sqVWant(v))v.cool=1;else if(spatTry(v))v.cool=20;else{bubble(v,sayP(v.lines._k,v.lines));v.talkT=5.6;v.cool=8}}
     if(v.cool>0&&dA>2.6&&!(CP.bub&&CP.bub.n===v))v.cool=0;
     if(v.talkT>0){v.talkT-=dt;if(!v.sit){const ta=Math.atan2(CP.x-v.x,CP.z-v.z);let d=ta-v.ang;d=Math.atan2(Math.sin(d),Math.cos(d));v.ang+=d*Math.min(1,dt*8)}}
     else if(v.mode==='walk'){if(v.wait>0)v.wait-=dt;else{const w=v.wps[v.wi],dx=w[0]-v.x,dz=w[1]-v.z,d=Math.hypot(dx,dz);
@@ -7067,6 +7072,7 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.12',['Side quests. A gold ! over somebody in camp means they want something from you, and a green ? means you can hand it in. Nine to find: the blue goat, Bonas Jrun’s key and his apple, settling the guards’ spats, Hannah’s two jars, the cook’s stew, the old man’s socks and Knut’s Codex. The camp menu lists them under Side quests.']],
 ['Beta 0.7.11',['One shockwave in four rolls back to the ogre that made it. It glows green, it can hit you again on the way, and when it reaches the ogre it heals it for a tenth of its health.','Below a third of its health an ogre is enraged and moves half again as fast.']],
 ['Beta 0.7.10',['Ogre fights use all eight lanes.','The ogre furthest back now lobs boulders at the tent. A red cross marks where it will land, and three or four arrows smash it in the air.','Leaving the Ogre Fells any way other than Go home, by quitting a fight or closing the game, now ends the run and the gold you carried is lost.']],
 ['Beta 0.7.9',['The ogres are much tougher: more health and armour, more of them on the road at once, quicker shockwaves and less rest between them, and a charge takes more damage to stop.']],
@@ -7331,7 +7337,7 @@ function spatTry(v,force){const k=v.lines&&v.lines._k;if(!k||!/^(guard|xg)[AB]$/
   state='cut';CP.joy=null;CP.bub=null;$('campHud').hidden=true;
   fadeTo(()=>{{const ux=(B.x-A.x),uz=(B.z-A.z),ul=Math.hypot(ux,uz)||1,mx=(A.x+B.x)/2,mz=(A.z+B.z)/2,cl=Math.hypot(mx,mz)||1;var sn={x:mx,z:mz,cx:B.x+ux/ul*4.5-mx/cl*2.5,cz:B.z+uz/ul*4.5-mz/cl*2.5,camY:2.8,lookY:1.2}}
     CP.cut={n:sn,i:0,cam:null,snap:true,lines:S,names:S.map((_,i)=>N[i%2]),sp:S.map((_,i)=>i%2?B:A),
-    after:()=>{for(const p of[A,B]){p.ang0=p.ang0b;p.cool=20}ullaEnd(250,{})}};document.body.classList.add('cutting');show('dlg');$('dlg').classList.remove('pick');ullaLine()});return true}
+    after:()=>settleAsk(N,A,B,()=>{for(const p of[A,B]){p.ang0=p.ang0b;p.cool=20}ullaEnd(250,{})})};document.body.classList.add('cutting');show('dlg');$('dlg').classList.remove('pick');ullaLine()});return true}
 /* ---- Bonas Jrun: the key, the escape and the barrel ---- */
 function keyRoll(){if(SV.bonasKey||SV.bonasFree||rnd()>=1/24)return null;SV.bonasKey=1;setTimeout(()=>toast('You found a small iron key','#f3d27a'),600);return['Found on the way','a small iron key']}
 const BON_THX=['You did it, you wonderful archer, and I will never forget this for as long as I live, or at least until supper.',
@@ -7459,7 +7465,7 @@ function ffTap(cx,cy){const F=FF;if(F.end)return;
 function ffHud(){const F=FF;$('ffN').textContent=F.n;$('ffBar').style.setProperty('--p',Math.min(1,F.n/jarCap()).toFixed(3));const r=Math.max(0,Math.ceil(F.len-F.t));$('ffT').textContent='0:'+String(r).padStart(2,'0')}
 function ffDraw2d(dt){c2.clearRect(0,0,W,H);for(let i=FF.pops.length-1;i>=0;i--){const p=FF.pops[i];p.l-=dt*1.4;if(p.l<=0){FF.pops.splice(i,1);continue}
   c2.globalAlpha=Math.min(1,p.l*1.5);c2.textAlign='center';c2.font='800 20px Nunito,sans-serif';c2.lineWidth=3;c2.strokeStyle='rgba(0,0,0,.6)';const y=p.y-(1-p.l)*30;c2.strokeText(p.t,p.x,y);c2.fillStyle=p.c;c2.fillText(p.t,p.x,y)}c2.globalAlpha=1}
-function ffEnd(){const F=FF;F.end=true;state='ffend';$('ffHud').hidden=true;const n=F.n,gl=SV.bigJar&&n>=32?8:n>=25?5:n>=15?3:0;
+function ffEnd(){const F=FF;F.end=true;state='ffend';$('ffHud').hidden=true;const n=F.n,gl=SV.bigJar&&n>=32?8:n>=25?5:n>=15?3:0;if(SV.bigJar&&n>=32){const q=sqS('blaze')||(SQS().blaze={s:'on'});q.ok=1}
   SV.glow=(SV.glow||0)+gl;if(gl)SV.glowFound=1;SV.ffBest=Math.max(SV.ffBest||0,n);SV.ffNights=(SV.ffNights||0)+1;save();
   $('ffEndT').textContent=gl===8?'A blazing night':gl===5?'A bright night':gl===3?'A good night':'Not quite enough';
   $('ffEndS').textContent=gl===8?'The big jar is full to the lid and glowing like a lantern, and Sofie is going to be talking about this for weeks.':gl===5?'That is the brightest jar I have ever had, and I am running it straight over to Sofie before the glow fades.':gl===3?'That is plenty for Sofie, and she will be so pleased with the two of us.':'It is not quite enough for Sofie this time, but the fireflies will be out again tomorrow, so we can try once more.';
@@ -7580,6 +7586,82 @@ function openOwn(){if(state!=='camp'&&state!=='xtpanel'&&state!=='xtent')return;
 function closeOwn(){hide('ovOwn');state=ownFrom==='xtent'?'xtent':'camp';if(state==='camp')CP.ownClosed=true;save()}
 $('btnOwnClose').onclick=closeOwn;
 $('ownBelt').addEventListener('click',e=>{const b=e.target.closest('.bslot');if(!b)return;const B=beltSet(),i=+b.dataset.i,T=[null,...PTYPES()];B[i]=T[(T.indexOf(B[i]||null)+1)%T.length];save();renderOwn();snd(B[i]?620:420,.08,'sine',.05)});
+/* ---------- side quests: givers, markers, a ledger page ---------- */
+const SQS=()=>SV.sq||(SV.sq={}),sqS=id=>SQS()[id]||null;
+const sqGold=n=>{const a=Math.max(0,Math.min(n,chestMax()-SV.gold));SV.gold+=a;SV.totalGold=(SV.totalGold||0)+a;return a};
+const cdxSeenN=()=>{const s=cdxSeen();return CDX.filter(e=>e.k&&s[e.k])};
+const SQ=[
+ {id:'goat',n:'The Blue Goat',g:'v:guardA',who:'Arne',av:()=>exCount()>=1,
+  offer:'Somebody painted that goat blue before it went missing, and the prisoner will not say a word about it. Ask around the camp for us, quietly.',
+  goal:q=>'Ask the cook, the laundry woman and a child about the goat ('+Object.keys(q.st||{}).length+'/3), then tell Arne',ready:q=>Object.keys(q.st||{}).length>=3,
+  hand:'So the goat painted itself, walked into the cage and walked out again? I am not writing that down. Here, take this for your trouble.',gold:100},
+ {id:'key',n:'The Iron Key',auto:1,av:()=>!!SV.bonasKey||!!SV.bonasFree,goal:()=>'Decide whether to open Bonas Jrun’s cage',done:()=>!!SV.bonasFree},
+ {id:'apple',n:'Not a Barrel',g:'n:notb',who:'Not Bonas Jrun',av:()=>!!SV.bonasBack,
+  offer:'A barrel gets hungry too, you know. Fetch me one of the cook’s apples, and do not let the guards see who it is for.',
+  goal:q=>q.got?'Bring the apple to the barrel while no guard is near':'Get an apple from the cook',ready:q=>!!q.got,
+  hand:'Lovely, crunchy and completely unseen. Here is a little gold, and a rumour for free: the hooded sisters hate fire more than they hate you.',gold:60},
+ {id:'settle',n:'Settle It',auto:1,av:()=>!!sqS('settle'),goal:q=>'Pick a side in three guard spats ('+(q.n||0)+'/3)',done:q=>(q.n||0)>=3,gold:50},
+ {id:'jar',n:'A Bigger Jar',auto:1,av:()=>(SV.ffBest||0)>=25||!!SV.bigJar,goal:()=>'Buy the bigger jar from Hannah',done:()=>!!SV.bigJar,glow:1},
+ {id:'blaze',n:'A Blazing Night',auto:1,av:()=>!!SV.bigJar,goal:()=>'Catch 32 fireflies in one night',done:q=>!!q.ok,glow:2},
+ {id:'stew',n:'Stew Taster',g:'v:cook',who:'the cook',av:()=>(SV.wins||0)>0,
+  offer:'My stew needs something sharp, and Sofie says quickthorn is the sharpest thing in camp. Bring me three sprigs and I will make it worth your while.',
+  goal:()=>'Bring the cook 3 quickthorn ('+Math.min(3,SV.herb||0)+'/3)',ready:()=>(SV.herb||0)>=3,
+  hand:'That is the stuff, it already smells less like a boot. Take this potion, Sofie owes me one anyway.',pot:1,take:()=>{SV.herb-=3}},
+ {id:'socks',n:'Thick Socks',g:'v:old',who:'the old man',av:()=>curReg()===2&&(SV.ascMax||1)===2,
+  offer:'I left two toes in the Frost Pass when I was young. Come back with all of yours, and with the tent in one piece, and I will believe you are better at this than I was.',
+  goal:()=>'Win a Frost Pass road without the tent losing health',ready:q=>!!q.ok,
+  hand:'Ten toes and a dry tent, well I never. Here, buy yourself some thicker socks.',gold:80},
+ {id:'pages',n:'Every Page',g:'n:qm',who:'Knut',av:()=>cdxSeenN().length>=10,
+  offer:'An archer who has not read the archive is just a person holding a stick. Read every page you have filled in the Codex, and I will pay you for the effort.',
+  goal:()=>{const s=cdxSeenN(),r=SV.cdxRead||{};return 'Read every Codex page you have filled ('+s.filter(e=>r[e.k]).length+'/'+s.length+')'},ready:()=>{const r=SV.cdxRead||{};return cdxSeenN().every(e=>r[e.k])},
+  hand:'Every page, read and understood, or at least turned over. That is more than Bram has ever done. Here is your pay.',gold:150}];
+const sqDef=id=>SQ.find(q=>q.id===id);
+function sqStatus(d){const q=sqS(d.id);if(q&&q.s==='done')return'done';if(d.auto){if(!d.av())return null;const qq=q||(SQS()[d.id]={s:'on'});return d.done(qq)?'ready':'on'}if(!q)return d.av()?'offer':null;return d.ready(q)?'ready':'on'}
+function sqFinish(d,q){q.s='done';let r=[];if(d.gold)r.push('+'+sqGold(d.gold)+' gold');if(d.glow){SV.glow=(SV.glow||0)+d.glow;SV.glowFound=1;r.push('+'+d.glow+' glow')}if(d.pot){SV.pot=(SV.pot||0)+d.pot;r.push('+1 Surge potion')}save();campHud();
+  setTimeout(()=>toast(d.n+(r.length?' · '+r.join(', '):''),'#f3d27a'),300);snd(660,.25,'triangle',.06,990)}
+function sqTick(){for(const d of SQ)if(d.auto){const s=sqStatus(d);if(s==='ready')sqFinish(d,sqS(d.id))}}
+/* the dialogue box */
+const QD={btns:null,close:null};
+function qDlg(name,text,btns,onClose){state='quest';CP.joy=null;CP.bub=null;$('dlgName').textContent=name;$('dlgTxt').textContent=text;QD.btns=btns||null;QD.close=onClose||null;
+  if(btns&&btns.length){$('dlg').classList.add('pick');$('dlgNext').hidden=true;$('dlgPick').innerHTML=btns.map((b,i)=>`<button class="dpk" data-q="${i}"><b>${b[0]}</b></button>`).join('')}else{$('dlg').classList.remove('pick');$('dlgNext').hidden=false;$('dlgPick').innerHTML=''}show('dlg');snd(520,.08,'sine',.04,700)}
+function qClose(){hide('dlg');$('dlg').classList.remove('pick');$('dlgPick').innerHTML='';state='camp';const f=QD.close;QD.close=null;QD.btns=null;if(f)f()}
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('.dpk');
+  if(CP.cut&&CP.cut.settle){if(!b||b.dataset.q===undefined)return;e.stopImmediatePropagation();const f=CP.cut.settle[+b.dataset.q];CP.cut.settle=null;$('dlgPick').innerHTML='';$('dlg').classList.remove('pick');f();return}
+  if(state!=='quest')return;e.stopImmediatePropagation();if(QD.btns){if(!b||b.dataset.q===undefined)return;const f=QD.btns[+b.dataset.q][1];QD.btns=null;f();return}qClose()});
+function sqOffer(d,name,after){qDlg(name,d.offer,[['I’ll see to it',()=>{SQS()[d.id]={s:'on'};save();toast('New side quest: '+d.n,'#f3d27a');qClose()}],['Not now',()=>qClose()]],after)}
+function sqHand(d,name,after){const q=sqS(d.id);qDlg(name,d.hand,null,()=>{if(d.take)d.take();sqFinish(d,q);if(after)after()})}
+/* villagers: givers and the people you ask */
+const GOAT_CLUE={cook:'The goat came by my pot the night it vanished, and it was already blue, so whoever painted it did it somewhere else.',
+ laundry:'Somebody borrowed my blue dye and brought the pot back empty, and there were little hoof prints all over the washing.',
+ kid:'I saw the goat walk out of the prisoner’s cage, all blue, and it winked at me. It really did!'};
+function sqVWant(v){const k=v.lines&&v.lines._k;return !!k&&SQ.some(d=>d.g==='v:'+k&&['offer','ready'].includes(sqStatus(d)))}
+function sqNWant(n){return SQ.some(d=>d.g==='n:'+n.t.id&&['offer','ready'].includes(sqStatus(d)))}
+function sqVClue(v){const k=v.lines&&v.lines._k;if(!k)return false;
+  const goat=sqS('goat');if(goat&&goat.s==='on'&&GOAT_CLUE[k]){goat.st=goat.st||{};if(!goat.st[k]){goat.st[k]=1;save();bubble(v,GOAT_CLUE[k]);v.talkT=5.6;toast('The Blue Goat · '+Object.keys(goat.st).length+'/3','#f3d27a');return true}}
+  const ap=sqS('apple');if(k==='cook'&&ap&&ap.s==='on'&&!ap.got){ap.got=1;save();bubble(v,'Take an apple, then, but do not tell anybody I am feeding the barrels.');v.talkT=5.6;toast('Not a Barrel · apple','#f3d27a');return true}return false}
+function sqVDlg(v){const k=v.lines&&v.lines._k;if(!k)return false;
+  for(const d of SQ){if(d.g!=='v:'+k)continue;const s=sqStatus(d);const nm=k==='guardA'?'Arne':k==='cook'?'The cook':k==='old'?'The old man':d.who;
+    if(s==='offer'){sqOffer(d,nm,()=>{v.cool=10});return true}if(s==='ready'){sqHand(d,nm,()=>{v.cool=10});return true}}return false}
+/* tents and stalls: Knut and the barrel */
+function sqNTalk(n){for(const d of SQ){if(d.g!=='n:'+n.t.id)continue;const s=sqStatus(d);if(s==='offer'){sqOffer(d,n.t.name,()=>{CP.closed=n});return true}
+  if(s==='ready'){if(d.id==='apple'&&VNPC.some(v=>v.lines&&v.lines._k==='patrol'&&Math.hypot(v.x-n.x,v.z-n.z)<8)){bubble(n,'Not now, there is a guard right there! Walk away and come back when he has gone.');return true}sqHand(d,n.t.name,()=>{CP.closed=n});return true}}return false}
+/* markers over the givers */
+function sqDraw2d(t){sqTick();c2.textAlign='center';c2.font='900 26px Cinzel,Georgia,serif';c2.lineWidth=5;c2.strokeStyle='rgba(0,0,0,.85)';
+  const mark=(x,y,z,ch)=>{const p=cscr(x,y,z);if(p.b)return;const d=Math.hypot(CP.x-x,CP.z-z);c2.globalAlpha=clamp(1.5-d/14,.3,1);const b=Math.sin(t*3)*4;c2.strokeText(ch,p.x,p.y+b);c2.fillStyle=ch==='?'?'#9ff0bf':'#f5c542';c2.fillText(ch,p.x,p.y+b)};
+  for(const d of SQ){if(!d.g)continue;const s=sqStatus(d);if(s!=='offer'&&s!=='ready')continue;const ch=s==='offer'?'!':'?',[ty,k]=d.g.split(':');
+    if(ty==='v'){const v=VNPC.find(v=>v.lines&&v.lines._k===k);if(v)mark(v.x,v.h+.75,v.z,ch)}else{const n=NPCS.find(n=>n.t.id===k);if(n)mark(n.x,(n.ly||2.15)+.95,n.z,ch)}}
+  c2.globalAlpha=1}
+/* guard spats: pick a side */
+function settleAsk(N,A,B,end){const q=sqS('settle')||(SQS()[('settle')]={s:'on',n:0});if(q.s==='done'){end();return}
+  const pick=i=>{const w=i?B:A,nm=N[i];q.n=(q.n||0)+1;save();CP.cut.lines=['You see? Even the archer agrees with me, so that settles it for good.'];CP.cut.names=[nm];CP.cut.sp=[w];CP.cut.i=0;CP.cut.after=end;ullaLine();
+    if(q.n>=3){setTimeout(()=>sqTick(),400)}else toast('Settle It · '+q.n+'/3','#f3d27a')};
+  CP.cut.settle=[()=>pick(0),()=>pick(1)];$('dlgName').textContent='Who is right?';$('dlgTxt').textContent='They are both looking at you.';$('dlgNext').hidden=true;$('dlg').classList.add('pick');
+  $('dlgPick').innerHTML=`<button class="dpk" data-q="0"><b>${N[0]} is right</b></button><button class="dpk" data-q="1"><b>${N[1]} is right</b></button>`}
+/* the ledger page */
+function openQuests(){hide('ovCampMenu');state='cmenu';const rows=[];for(const d of SQ){const s=sqStatus(d);if(!s)continue;const q=sqS(d.id)||{};
+  const where=s==='offer'?(d.who?'Talk to '+d.who:''):s==='done'?'Done':d.goal(q);rows.push(`<div class="qRow${s==='done'?' done':''}"><b>${d.n}</b><span>${where}</span></div>`)}
+  $('qList').innerHTML=rows.length?rows.join(''):'<p class="note">Nobody in camp needs anything from you yet.</p>';show('ovQuests')}
+$('btnQuests').onclick=openQuests;$('btnQClose').onclick=()=>{hide('ovQuests');show('ovCampMenu')};
 /* ---------- the High Road: Quickthorn potions, the expedition tent, and the long march ---------- */
 const ROM8=['I','II','III','IV','V','VI','VII','VIII'];
 const MAR=[
@@ -7617,6 +7699,7 @@ function useKit(){if(state!=='play'||!G||!G.mr||!SV.march||SV.march.kits<=0||G.c
 /* ---- the end of a road on the march ---- */
 function marchLost(){const M=SV.march;const lost=(M?M.gold||0:0)+(G?G.gold:0);SV.goldLost=(SV.goldLost||0)+lost;SV.march=null;return lost}
 function endMarch(why){state='over';const r=G.mr,M=SV.march||{r,camp:G.camp,kits:0,gold:0};SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows;
+  if(why==='win'){const sq=sqS('socks');if(sq&&sq.s==='on'&&(M.a||1)===2&&G.camp>=M.camp)sq.ok=1}
   if(why==='win'){SV.wn=(SV.wn||0)+1;const eyeR=(M.a||1)>=2&&rnd()<.6,hb=eyeR?(r>=8?4:2):(r>=8?8:4);if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+hb;SV.eyeFound=1}else SV.herb=(SV.herb||0)+hb;const hrow=['Found on the road',hb+(eyeR?' eyebright':' quickthorn')+', for Sofie'];SV.marchBest=Math.max(SV.marchBest||0,r);M.gold+=G.gold;M.camp=G.camp;M.hp=G.hp;M.r=r+1;
     const a=M.a||1;if(r>=8){if(a>=3&&!SV.ogreOpen)SV.ogreOpen=1;const nu=a>=(SV.ascMax||1);if(nu)SV.ascMax=a+1;const add=Math.max(0,Math.min(M.gold,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.marchWins=(SV.marchWins||0)+1;SV.march=null;
       const RR=REGS[clamp(a,1,3)-1];T=[RR.r[7].n+' is taken',RR.r[7].won+' The gold is in the chest.'+(nu?(a>=3?' The Ash Steps are finished, and every road is walked.':' '+RR.n+' is finished, and a new path has opened.'):'')];rows=[['Gold brought home','+'+add.toLocaleString('en-US')+(add<M.gold?' (chest full)':'')],hrow];$('btnAgain').textContent='Home to the camp'}
@@ -8115,7 +8198,7 @@ function cdxRows(k){const T=cdxT(k),rows=[];if(k==='b_ogre'){for(let r=1;r<=6;r+
   return rows}
 function renderCodex(){const seen=cdxSeen(),kt=SV.kt||{};
   if(!cdxSel){$('cdxBody').innerHTML=CDX.map(e=>{if(e.h)return`<h4 class="cdxH4" style="margin-top:14px">${e.h}</h4>`;const s=seen[e.k];return`<button class="bkEnt cdxE${s?'':' lock'}" data-k="${e.k}"><div class="tx"><b>${s?e.n:'Not yet met'}</b><span>${s?(kt[e.k]||0).toLocaleString('en-US')+' slain':'Keep fighting to fill this page'}</span></div></button>`}).join('');$('cdxBack').textContent='Close the book';return}
-  const e=CDX.find(x=>x.k===cdxSel),k=e.k,T=cdxT(k),ex=k==='gift'||k.startsWith('b_'),gk=k==='marked'?'grunt':k==='gift'?'chief':e.t||k,gold=[COIN[gk],COINR[gk]];
+  const e=CDX.find(x=>x.k===cdxSel),k=e.k,_r=((SV.cdxRead||(SV.cdxRead={}))[e.k]=1),T=cdxT(k),ex=k==='gift'||k.startsWith('b_'),gk=k==='marked'?'grunt':k==='gift'?'chief':e.t||k,gold=[COIN[gk],COINR[gk]];
   const base=[['Health',Math.round(cdxBaseHp(k))],['Armour',k==='shield'?'set by the wall':T.ar],['Speed',T.v+' m/s'],['Camp damage',T.cd],['Hearts lost if you block him',T.ad],['Gold',ex?gold[0]:gold[0]+' (replays '+gold[1]+')'],['Slain by you',(SV.kt&&SV.kt[k]||0).toLocaleString('en-US')]];
   const rows=cdxRows(k);
   $('cdxBody').innerHTML=`<h3 class="cdxH">${e.n}</h3><p class="cdxLore">${e.lore}</p><div class="stats">${base.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}</div>
