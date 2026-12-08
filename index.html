@@ -5359,7 +5359,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.10';
+const VERSION='Beta 0.7.11';
 let XM=4.45,LX0=3.5;const SKYO=[],EXV=[],NEXV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -7067,6 +7067,7 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.11',['One shockwave in four rolls back to the ogre that made it. It glows green, it can hit you again on the way, and when it reaches the ogre it heals it for a tenth of its health.','Below a third of its health an ogre is enraged and moves half again as fast.']],
 ['Beta 0.7.10',['Ogre fights use all eight lanes.','The ogre furthest back now lobs boulders at the tent. A red cross marks where it will land, and three or four arrows smash it in the air.','Leaving the Ogre Fells any way other than Go home, by quitting a fight or closing the game, now ends the run and the gold you carried is lost.']],
 ['Beta 0.7.9',['The ogres are much tougher: more health and armour, more of them on the road at once, quicker shockwaves and less rest between them, and a charge takes more damage to stop.']],
 ['Beta 0.7.8',['Old Ulla has a Chapter 2 page: a pixie tree. Spark makes every zap hit harder, Wings makes the pixie zap faster and Reach lets it start zapping further up the road, three steps each from 800 to 2,400 gold. With two steps in each, Reaper opens for 4,000: zaps finish enemies below a quarter of their health, and otherwise hit for your full damage, ignoring armour.','The Inspired volley now comes every fourth arrow, or every third with Inspirational bliss. Ulla joins Knut to explain it.']],
@@ -7488,9 +7489,13 @@ function ogUpdate(dt){const R=OGR[G.og-1],al=ogAlive(),alive=al.length,a=G.a;
   // keep ogres from standing in each other
   for(const e of al)if(e.st==='roam'||e.st==='back'||e.st==='enter')for(const o of al){if(o===e)continue;const dx=e.x-o.x;if(Math.abs(dx)<2.1&&Math.abs(e.z-o.z)<4){e.x=clamp(e.x+(dx>=0?1:-1)*1.6*dt,-4.2,4.2)}}
   // shockwaves rolling down the road
-  const W=G.ogW||(G.ogW=[]);for(const w of W){w.z+=w.v*dt;w.dust-=dt;if(w.dust<=0){w.dust=.07;burst(w.x+(rnd()-.5)*w.w*1.6,.15,w.z,'#c9b48a',3,60)}
-    if(!w.hit&&w.z>=-.35){w.hit=true;if(Math.abs(a.x-w.x)<w.w+.25&&a.inv<=0)hurtArcher(w.d)}}
-  for(let i=W.length-1;i>=0;i--)if(W[i].z>.9)W.splice(i,1);
+  const W=G.ogW||(G.ogW=[]);for(const w of W){if(w.wait>0){w.wait-=dt;if(w.wait<=0){w.ret=true;w.v=-Math.abs(w.v)*.8;w.hit=false}continue}
+    w.z+=w.v*dt;w.dust-=dt;if(w.dust<=0){w.dust=.07;burst(w.x+(rnd()-.5)*w.w*1.6,.15,w.z,w.ret?'#9fe0a0':'#c9b48a',3,60)}
+    if(!w.ret){if(!w.hit&&w.z>=-.35){w.hit=true;if(Math.abs(a.x-w.x)<w.w+.25&&a.inv<=0)hurtArcher(w.d)}
+      if(w.z>.9){if(w.src&&!w.src.dead&&!w.gone&&rnd()<.25){w.z=.9;w.wait=.55;w.pend=true}else w.gone=true}}
+    else{if(!w.hit&&w.z<=.1){w.hit=true;if(Math.abs(a.x-w.x)<w.w+.25&&a.inv<=0)hurtArcher(w.d)}
+      const s=w.src;if(!s||s.dead){if(w.z<-20)w.gone=true}else if(w.z<=s.z+1.2){w.gone=true;const h=Math.round(s.max*.1);s.hp=Math.min(s.max,s.hp+h);burst(s.x,1.5*s.sz,s.z,'#7dff9a',18,140);txt(s.x,2.4*s.sz,s.z,'+'+h,'#7dff9a');snd(520,.3,'sine',.05,780)}}}
+  for(let i=W.length-1;i>=0;i--)if(W[i].gone)W.splice(i,1);
   ogBoulders(dt);
   if(G.ogK>=R.k&&alive===0&&!G.lvlEnd){G.lvlEnd=true;W.length=0;toast('The last ogre falls','#f3d27a')}}
 const BGEO=new THREE.DodecahedronGeometry(.55,0),BMAT=new THREE.MeshStandardMaterial({color:0x8d8272,roughness:1,flatShading:true});
@@ -7502,26 +7507,27 @@ function ogBoulders(dt){const B=G.ogB||[];for(const b of B){if(b.dead)continue;b
 function ogBoulderHit(b){b.hits++;b.flash=.12;burst(b.x,1.2,b.z,'#cfc3ad',6,120);snd(500,.05,'square',.03,300);if(b.hits>=b.hp){b.dead=true;burst(b.x,1.5,b.z,'#8d8272',20,180);txt(b.x,1.6,b.z,'Smashed','#f3d27a')}}
 function ogRamming(e){return ogAlive().some(o=>o!==e&&(o.st==='ramW'||o.st==='ram')&&Math.abs(o.x-e.x)<2.2)}
 function ogStagger(e){e.st='stagger';e.tm=1.7;toast('The ogre reels!','#ffd84a');snd(300,.2,'square',.06,120);G.shake=Math.max(G.shake,.25)}
-function ogreAI(e,dt){const a=G.a;e.tm-=dt;
+function ogreAI(e,dt){const a=G.a;e.tm-=dt;if(!e.rage&&e.hp<e.max/3){e.rage=true;toast('The ogre is enraged!','#ff6a4a');snd(80,.8,'sawtooth',.09,45);G.shake=Math.max(G.shake,.3)}const rs=e.rage?1.5:1;
   switch(e.st){
-    case'enter':e.z+=e.v*dt;e.walk+=dt*3;if(e.z>=e.hold){e.z=e.hold;e.st='roam';e.tm=1.2+rnd()*1.2}break;
-    case'roam':{const sp=1.5+.15*(G.og-1);e.x+=clamp(e.tx-e.x,-sp*dt,sp*dt);e.walk+=dt*2;if(Math.abs(e.tx-e.x)<.1)ogPick(e);
+    case'enter':e.z+=e.v*rs*dt;e.walk+=dt*3;if(e.z>=e.hold){e.z=e.hold;e.st='roam';e.tm=1.2+rnd()*1.2}break;
+    case'roam':{const sp=(1.5+.15*(G.og-1))*rs;e.x+=clamp(e.tx-e.x,-sp*dt,sp*dt);e.walk+=dt*2;if(Math.abs(e.tx-e.x)<.1)ogPick(e);
       if(e.tm<=0){e.atk++;const back=ogAlive().every(o=>o===e||o.z>=e.z-.3);if(e.atk%3!==0&&back&&rnd()<.45){e.st='throwW';e.tm=1.1;snd(110,.5,'triangle',.05,70)}else if(e.atk%3===0&&!ogRamming(e)){e.st='ramW';e.tm=2;e.dmg0=e.hp;snd(90,.9,'sawtooth',.07,60)}else{e.st='stompW';e.tm=1.3;e.cx=e.x;snd(70,.6,'triangle',.05,50)}}break}
-    case'stompW':if(e.tm>.6){e.cx=clamp(e.cx+clamp(a.x-e.cx,-2.6*dt,2.6*dt),-4.2,4.2);e.x=e.cx}if(e.tm<=0){e.st='stomp';e.tm=.55;const d=G.og>=4?2:1;(G.ogW||(G.ogW=[])).push({x:e.cx,z:e.z+1.2,w:G.og>=4?1.05:.85,v:9.5+.5*G.og,d,dust:0,hit:false});G.shake=Math.max(G.shake,.35);burst(e.cx,.3,e.z+1.2,'#c9b48a',18,150);snd(60,.6,'sawtooth',.09,30)}break;
+    case'stompW':if(e.tm>.6){e.cx=clamp(e.cx+clamp(a.x-e.cx,-2.6*dt,2.6*dt),-4.2,4.2);e.x=e.cx}if(e.tm<=0){e.st='stomp';e.tm=.55;const d=G.og>=4?2:1;(G.ogW||(G.ogW=[])).push({x:e.cx,z:e.z+1.2,w:G.og>=4?1.05:.85,v:9.5+.5*G.og,d,dust:0,hit:false,src:e,ret:false,wait:0});G.shake=Math.max(G.shake,.35);burst(e.cx,.3,e.z+1.2,'#c9b48a',18,150);snd(60,.6,'sawtooth',.09,30)}break;
     case'throwW':if(e.tm<=0){e.st='throw';e.tm=.5;ogBoulder(e)}break;
     case'throw':if(e.tm<=0){e.st='roam';e.tm=1.2+rnd();ogPick(e)}break;
     case'stomp':if(e.tm<=0){e.st='roam';e.tm=1.1+rnd();ogPick(e)}break;
     case'ramW':if(e.dmg0-e.hp>=e.max*OGRAM){ogStagger(e);break}if(e.tm<=0){e.st='ram';snd(80,.5,'sawtooth',.08,40)}break;
-    case'ram':if(e.dmg0-e.hp>=e.max*OGRAM){ogStagger(e);break}e.z+=5*dt;e.walk+=dt*8;if(e.z>=RIVERZ-.9){const d=soak(1+Math.ceil(G.og/2));G.camp=Math.max(0,G.camp-d);G.shake=.6;flashPill('campP');burst(e.x,.4,RIVERZ,'#cfeeff',16,120);txt(e.x,1,RIVERZ,'-'+d+' camp','#ff8a5a');snd(100,.4,'sawtooth',.08,50);e.st='back'}break;
+    case'ram':if(e.dmg0-e.hp>=e.max*OGRAM){ogStagger(e);break}e.z+=5*rs*dt;e.walk+=dt*8;if(e.z>=RIVERZ-.9){const d=soak(1+Math.ceil(G.og/2));G.camp=Math.max(0,G.camp-d);G.shake=.6;flashPill('campP');burst(e.x,.4,RIVERZ,'#cfeeff',16,120);txt(e.x,1,RIVERZ,'-'+d+' camp','#ff8a5a');snd(100,.4,'sawtooth',.08,50);e.st='back'}break;
     case'stagger':e.z=Math.max(e.hold,e.z-2.2*dt);if(e.tm<=0)e.st='back';break;
-    case'back':e.z-=7*dt;e.walk+=dt*5;if(e.z<=e.hold){e.z=e.hold;e.st='roam';e.tm=1.4+rnd()*1.4;ogPick(e)}break}}
+    case'back':e.z-=7*rs*dt;e.walk+=dt*5;if(e.z<=e.hold){e.z=e.hold;e.st='roam';e.tm=1.4+rnd()*1.4;ogPick(e)}break}}
 function ogPoly(c2,pts,col){c2.fillStyle=col;c2.beginPath();pts.forEach((p,i)=>i?c2.lineTo(p.x,p.y):c2.moveTo(p.x,p.y));c2.fill()}
-function ogDrawWaves(c2,pulse){for(const b of G.ogB||[]){const f=Math.min(1,b.t/b.T),s=scr(b.x,.03,b.z),r=10+12*(1-Math.sin(PI*f));c2.fillStyle='rgba(0,0,0,.35)';c2.beginPath();c2.ellipse(s.x,s.y,r,r*.45,0,0,6.3);c2.fill();
+function ogDrawWaves(c2,pulse){for(const w of G.ogW||[])if(w.wait>0||w.ret){const z0=w.z-.45,z1=w.z+.35;ogPoly(c2,[scr(w.x-w.w,.05,z0),scr(w.x+w.w,.05,z0),scr(w.x+w.w,.05,z1),scr(w.x-w.w,.05,z1)],`rgba(140,255,160,${w.wait>0?.4+pulse*.5:.85})`)}
+for(const b of G.ogB||[]){const f=Math.min(1,b.t/b.T),s=scr(b.x,.03,b.z),r=10+12*(1-Math.sin(PI*f));c2.fillStyle='rgba(0,0,0,.35)';c2.beginPath();c2.ellipse(s.x,s.y,r,r*.45,0,0,6.3);c2.fill();
     const q=scr(b.tx,.03,RIVERZ);c2.strokeStyle=`rgba(255,80,40,${.4+pulse*.5})`;c2.lineWidth=3;c2.beginPath();c2.moveTo(q.x-9,q.y-5);c2.lineTo(q.x+9,q.y+5);c2.moveTo(q.x+9,q.y-5);c2.lineTo(q.x-9,q.y+5);c2.stroke();
     const t=scr(b.x,1.4+Math.sin(PI*f)*4.2+.9,b.z);c2.font='900 13px Cinzel,Georgia,serif';c2.textAlign='center';c2.fillStyle='#fff';c2.fillText('●'.repeat(b.hp-b.hits),t.x,t.y)}
-for(const w of G.ogW||[]){const z0=w.z-.45,z1=w.z+.35;ogPoly(c2,[scr(w.x-w.w,.04,z0),scr(w.x+w.w,.04,z0),scr(w.x+w.w,.04,z1),scr(w.x-w.w,.04,z1)],'rgba(255,214,150,.85)');
+for(const w of G.ogW||[]){if(w.ret||w.wait>0)continue;const z0=w.z-.45,z1=w.z+.35;ogPoly(c2,[scr(w.x-w.w,.04,z0),scr(w.x+w.w,.04,z0),scr(w.x+w.w,.04,z1),scr(w.x-w.w,.04,z1)],'rgba(255,214,150,.85)');
     ogPoly(c2,[scr(w.x-w.w,.04,w.z),scr(w.x+w.w,.04,w.z),scr(w.x+w.w,.04,.6),scr(w.x-w.w,.04,.6)],`rgba(230,60,30,${.18+pulse*.2})`)}}
-function ogDraw(c2,e,pulse){
+function ogDraw(c2,e,pulse){if(e.rage){const s=scr(e.x,.03,e.z);c2.fillStyle=`rgba(255,60,30,${.25+pulse*.25})`;c2.beginPath();c2.ellipse(s.x,s.y,46,18,0,0,6.3);c2.fill()}
   if(e.st==='stompW'){ogPoly(c2,[scr(e.cx-.95,.03,e.z+1),scr(e.cx+.95,.03,e.z+1),scr(e.cx+.95,.03,.6),scr(e.cx-.95,.03,.6)],`rgba(230,30,30,${pulse*.55})`)}
   if(e.st==='ramW'||e.st==='ram'){ogPoly(c2,[scr(e.x-1.3,.03,e.z),scr(e.x+1.3,.03,e.z),scr(e.x+1.3,.03,RIVERZ),scr(e.x-1.3,.03,RIVERZ)],`rgba(240,150,30,${pulse*.5})`);
     const t=scr(e.x,3.6,e.z),w=60,f=clamp(1-(e.dmg0-e.hp)/(e.max*OGRAM),0,1);c2.fillStyle='rgba(0,0,0,.65)';c2.fillRect(t.x-w/2,t.y,w,5);c2.fillStyle='#f5b324';c2.fillRect(t.x-w/2,t.y,w*f,5);c2.font='900 24px Cinzel,Georgia,serif';c2.textAlign='center';c2.fillStyle='#ff9a3a';c2.fillText('!',t.x,t.y-6)}}
@@ -8077,7 +8083,7 @@ const CDX=[
  {k:'chief',n:'Chief',lore:'Clan chiefs in gold, each walking between two guards. Every chief carries an inspiration that passes to the one who kills him.',tip:'Each chief after the first in a wave has half again as much health as the one before, so meet the later ones with your inspirations ready.'},
  {k:'boss',n:'The Warlord',lore:'The man who leads the horde, three times the size of a barbarian, with 28,000 health and armour 10. He comes at the end of wave 6, after the last chief has fallen.',tip:'Volley lets three arrows strike him at once and critical hits ignore his armour, so save both for him.'},
  {h:'The Ogre Fells'},
- {k:'b_ogre',t:'ogre',n:'Ogre',lore:'Huge, slow brutes the Warlord paid in coin to hold the fells. They pace back and forth across the road, bring their axe down to send a shockwave rolling at you, and charge the tent every third attack. The ogre at the back lobs boulders at the tent.',tip:'Step out of the red strip before the shockwave reaches you. A charge can be stopped right up to the tent by hitting the ogre hard enough to fill its bar, and Ironroot halves its speed. A centred volley hits it three times. Shoot a boulder out of the air before it lands.'},
+ {k:'b_ogre',t:'ogre',n:'Ogre',lore:'Huge, slow brutes the Warlord paid in coin to hold the fells. They pace back and forth across the road, bring their axe down to send a shockwave rolling at you, and charge the tent every third attack. The ogre at the back lobs boulders at the tent. One shockwave in four rolls back to its ogre and heals it, and below a third of its health an ogre is enraged and moves faster.',tip:'Step out of the red strip before the shockwave reaches you. A charge can be stopped right up to the tent by hitting the ogre hard enough to fill its bar, and Ironroot halves its speed. A centred volley hits it three times. Shoot a boulder out of the air before it lands.'},
  {h:'Chapter 2'},
  {k:'witch',n:'Hooded witch',lore:'The hooded sisters came down the pass with the bandits. They walk faster than a barbarian, stop halfway, rise off the ground and curse the archer: twice, then a few steps closer and three times more, before they walk on.',tip:'Arrows pass straight through them until they rise. When a coloured circle follows you, step out of it before it locks and bursts. Purple slows your shots, grey stuns you, teal puts the pixie to sleep, red takes your crits away and yellow shoves you a lane.'},
  {h:'East of the gate'},
