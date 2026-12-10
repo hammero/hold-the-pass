@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.28';
+const VERSION='Beta 0.7.31';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6260,7 +6260,7 @@ function kill(e,rew){
   if(e.ty==='bomb')dropBomb(e);
   if(e.ally){burst(e.x,1,e.z,SP[e.role].c,10,110);toast(e.role==='build'?'You shot the builder':'You shot the healer','#ff8a5a');snd(140,.3,'triangle',.06,70);return}
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
-  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);if(G.asc>1)c=Math.round(c*(1+.25*(G.asc-1)));const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
+  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);if(G.asc>1)c=Math.round(c*(1+.25*(G.asc-1)));if((G.ex||G.og)&&c>0){const q=c*.9;c=Math.floor(q)+(rnd()<q%1?1:0)}const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
   if(e.sp){const s=SP[e.sp];if(s.ap()){G.got++;ring2(e.x,1.2*e.sz,e.z,s.c,60,.55);txt(e.x,2.2*e.sz,e.z,s.txt,s.c,1);toast(s.txt,s.c);snd(880,.14,'sine',.06,1320)}else{txt(e.x,2.2*e.sz,e.z,e.sp==='build'?'Camp already full':'Already full HP',s.c,1)}}
   if(e.ty==='chief'&&!e.gift)setTimeout(pickOrGold,400);
   if(e.ty==='boss'){G.shake=.6;G.bossDead=true;banner('Warlord down!','Finish off the rest of them')}}
@@ -6668,7 +6668,7 @@ function campResize(){CC.aspect=W/H;CC.fov=W/H<.7?58:50;CC.updateProjectionMatri
 function fadeTo(fn){const f=$('fade');f.classList.add('on');setTimeout(()=>{fn();requestAnimationFrame(()=>f.classList.remove('on'))},380)}
 function enterCamp(result,ex){
   clearMeshes();G=null;LX0=3.5;XM=4.45;setTheme(false);state='camp';$('hud').hidden=true;$('tut').hidden=true;$('pows').innerHTML='';$('potw').innerHTML='';document.body.classList.remove('tut');$('campHud').hidden=false;campHud();
-  CP.x=ex?37:0;CP.z=ex?0:(result?-23:4);CP.ang=ex?H2:(result?PI:0);CP.exClosed=!!ex;if(dog){dog.x=CP.x+1;dog.z=CP.z+1}CP.closed=null;CP.near=null;CP.bub=null;CP.joy=null;CP.cam0=false;CP.result=result||null;
+  CP.x=ex?37:0;CP.z=ex?0:4;CP.ang=ex?H2:0;CP.exClosed=!!ex;if(dog){dog.x=CP.x+1;dog.z=CP.z+1}CP.closed=null;CP.near=null;CP.bub=null;CP.joy=null;CP.cam0=false;CP.result=result||null;
   if(SV.bonasFree&&!SV.bonasBack){SV.bonasBack=1;save()}
   if(exAll()&&!SV.ullaGift)setTimeout(()=>{if(state==='camp')ullaScene()},ex?1100:700);
   else if(c2Open()&&!SV.c2seen)setTimeout(()=>{if(state==='camp')councilScene()},ex?1100:800);
@@ -7168,6 +7168,9 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.31',['Roads pay about 10% less gold, both for the bandits you kill and for the star rewards.']],
+['Beta 0.7.30',['Four easy roads right after the Toll Road, to earn a few upgrades from Bram before the Milestone: the Duck Pond, the Tinker’s Hut, the Crooked Pine and the Peat Cuttings. The Roads East now have fifteen roads.','The last five High Road roads show their road number again, where it used to say undefined.']],
+['Beta 0.7.29',['After a fight in the main chapters you now walk back into camp at the usual spot by the fire, not up by the waves.']],
 ['Beta 0.7.28',['Ten new roads near the start. The Roads East have eleven roads now, with a new one between each of the old ones: the Milestone, the Goose Farm, the Old Well, the Watchtower and the Hanged Man’s Oak. The High Road gets five more early on: the Sheep Wash, the Cairn Field, the Woodcutters’ Camp, the Lonely Pine and the Echo Gorge. Each sits between the roads around it in difficulty, with the same stars and rewards.','Bram sells five more levels of damage, attack speed and crit in Chapter 1, up to level 15: damage 28, attack speed 3.05 a second and crit 23%.','His Chapter 2 levels follow on from there, levels 16 to 25 for damage and attack speed.','There are 54 roads now. Your stars moved with their roads, and the new ones are open if you are already past them.']],
 ['Beta 0.7.27',['Herbs are rare now: a road you win drops a single herb half of the time, one quickthorn, eyebright or ironroot. The first time you get three stars on a road, the herb is guaranteed.']],
 ['Beta 0.7.26',['Three stars now need a clean road: the camp must not lose any health. Two stars still need half the camp or more.']],
@@ -7763,7 +7766,7 @@ function openQuests(){hide('ovCampMenu');state='cmenu';const rows=[];for(const d
   $('qList').innerHTML=rows.length?rows.join(''):'<p class="note">Nobody in camp needs anything from you yet.</p>';show('ovQuests')}
 $('btnQuests').onclick=openQuests;$('btnQClose').onclick=()=>{hide('ovQuests');show('ovCampMenu')};
 /* ---------- the mountain roads and the potions you drink on them ---------- */
-const ROM8=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI'];
+const ROM8=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI','XXII','XXIII','XXIV','XXV'];
 const MAR=[
  {n:'The Shepherd’s Track',len:40,tier:1,w:{grunt:1,runner:.3,axe:.12},f:'The bandits who fled Gallows Hill are hiding among the sheep pens, and the shepherds have gone up the mountain to wait it out.',won:'The shepherds come down again, and the sheep do not seem to have noticed anything.'},
  {n:'Cold Spring',len:45,tier:1,w:{grunt:1,runner:.3,axe:.2},f:'The spring is the only clean water for miles, and the bandits know that as well as you do.',won:'The spring runs clear, and you drink from it before you go on.'},
@@ -8075,14 +8078,20 @@ const EXCAMP=()=>10+2*((SV.heal||{}).camp||0);
 let PRUN=null;
 /* the Roads East: the six old roads, with a new one between each pair */
 const EASTR=(()=>{const o=EXP.map((x,i)=>Object.assign({},x,{k:i+1,w:EXW[i],lm:MLM[i+1]}));o[1].cross='river';const X=(i,len,n,f,won,lm)=>{const a=o[i-1],b=o[i];return{n,k:i+.5,len,tier:a.tier,w:mixW(a.w,b.w,.5),f,won,lm}};
-  return[o[0],X(1,35,'The Milestone','Somebody has painted the old milestone red and is charging a coin to read it.','The milestone is free to read again, and it says the same as it always did.','stone'),
+  const E=(j,len,n,f,won,lm)=>({n,k:1+j/10,len,tier:1,w:mixW(o[0].w,o[1].w,j/10),f,won,lm});
+  return[o[0],
+   E(1,30,'The Duck Pond','A few bandits have taken over the village duck pond, and they are not very good at it.','The ducks have their pond back, and they let you know it.','pond'),
+   E(2,30,'The Tinker’s Hut','The old tinker has gone off to market, and some ruffians have moved into his hut while he is away.','The hut is empty again, and you leave the door shut for the tinker.','hut'),
+   E(3,32,'The Crooked Pine','A crooked pine leans over the road, and the cutpurses use it to watch for travellers.','The pine leans over a quiet road, and nobody is watching from it now.','pine'),
+   E(4,33,'The Peat Cuttings','The peat cutters have downed their spades, because a gang has started charging them for every turf.','The spades are back in the turf, and the cutters wave as you go by.','cairn'),
+   X(1,35,'The Milestone','Somebody has painted the old milestone red and is charging a coin to read it.','The milestone is free to read again, and it says the same as it always did.','stone'),
    o[1],X(2,45,'The Goose Farm','The geese on this farm have never liked strangers, and the bandits hiding in the barn like them even less.','The geese have the farm to themselves again, and they hiss at you anyway.','farm'),
    o[2],X(3,55,'The Old Well','The only well for miles has a bucket, a rope and a gang of cutthroats who want paying for both.','The bucket comes up full, and nobody asks you for a coin.','well'),
    o[3],X(4,65,'The Watchtower','A tumbledown watchtower looks over the marsh, and the deserters have climbed into it.','The tower is empty again, and the view from the top is yours.','tower'),
    o[4],X(5,75,'The Hanged Man’s Oak','The oak at the foot of the hill has seen a great many bad things, and the bandits are planning one more.','The oak stands over a quiet road, and the hill above it waits.','oak'),
    o[5]]})();
 const PZ=[
- {k:'east',n:'The Roads East',N:11,base:'#527a3a',land:['#77a04c','#46703a'],patch:['rgba(230,200,110,.10)','rgba(10,40,20,.18)'],grass:['rgba(20,50,20,.3)','rgba(190,210,120,.17)'],road:['rgba(15,8,2,.55)','#6e5230','#a4844f','rgba(60,40,15,.7)'],fx:'flies'},
+ {k:'east',n:'The Roads East',N:15,base:'#527a3a',land:['#77a04c','#46703a'],patch:['rgba(230,200,110,.10)','rgba(10,40,20,.18)'],grass:['rgba(20,50,20,.3)','rgba(190,210,120,.17)'],road:['rgba(15,8,2,.55)','#6e5230','#a4844f','rgba(60,40,15,.7)'],fx:'flies'},
  {k:'hr',n:'The High Road',a:1,N:21,base:'#56704a',land:['#7f9468','#4a6440'],patch:['rgba(220,225,230,.10)','rgba(10,30,20,.2)'],grass:['rgba(255,255,255,.14)','rgba(20,45,25,.28)'],road:['rgba(15,8,2,.55)','#6a5032','#a08354','rgba(60,40,15,.7)'],fx:'snowlight'},
  {k:'fp',n:'The Frost Pass',a:2,N:8,base:'#b7c4d0',land:['#e8eef4','#a9b8c8'],patch:['rgba(255,255,255,.35)','rgba(80,110,150,.14)'],grass:['rgba(255,255,255,.4)','rgba(90,110,140,.18)'],road:['rgba(30,30,50,.4)','#7c6e5e','#b8a88e','rgba(60,40,15,.55)'],fx:'snow'},
  {k:'as',n:'The Ash Steps',a:3,N:8,base:'#463b37',land:['#5e4e46','#2f2725'],patch:['rgba(255,110,40,.07)','rgba(0,0,0,.25)'],grass:['rgba(0,0,0,.28)','rgba(170,150,130,.12)'],road:['rgba(0,0,0,.6)','#3e322c','#6a5a4e','rgba(255,120,50,.35)'],fx:'embers'},
@@ -8109,6 +8118,8 @@ if(!SV.v8){SV.v8=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=11?
 if(!SV.v9){SV.v9=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=12?p+4:p]=o[k]}SV.pst=n;if((SV.pth||0)>12)SV.pth+=4;save()}
 /* saves before 0.7.28: five new roads on the Roads East and five early on the High Road */
 if(!SV.v10){SV.v10=1;const mp=n=>n<6?2*n:n<22?(n-6<5?11+[0,2,4,6,9][n-6]:16+(n-6)):n+10,o=SV.pst||{},nn={};for(const k in o)nn[mp(+k)]=o[k];SV.pst=nn;SV.pth=(SV.pth||0)>=44?54:mp(SV.pth||0);save()}
+/* saves before 0.7.30: four easy roads after the Toll Road */
+if(!SV.v11){SV.v11=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=1?p+4:p]=o[k]}SV.pst=n;if((SV.pth||0)>1)SV.pth+=4;save()}
 SV.march=null;
 
 /* ---- fighting a road ---- */
@@ -8116,7 +8127,7 @@ function pStart(p){if(state!=='camp'||!pOpen(p))return;const s=PATH[p],z=PZ[s.z]
   fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east'){const I=pInfo(p);newGame(false,I.tier,I.k)}else if(z.k==='og')newGame(false,2,1,0,s.i);else{const I=pInfo(p);newGame(false,I.tier,1,I.k)}})}
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // paid once per road, the first time you reach each star: one star is the first clear
-const starBonus=(p,k)=>{const b=30+6*p;return k>=3?2*b:b};
+const starBonus=(p,k)=>{const b=Math.round(.9*(30+6*p));return k>=3?2*b:b};
 function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex||1},z=PZ[s.z],I=pInfo(Math.max(0,p)),first=!pDone(p),last=s.i===z.N;
   SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows=[];G.toMap=true;
   if(why==='win'){SV.wn=(SV.wn||0)+1;const st=G.camp>=G.cmax?3:G.camp>=G.cmax*.5?2:1,old=pStars(p);SV.pst=SV.pst||{};if(p>=0&&st>old)SV.pst[p]=st;if(p===(SV.pth||0))SV.pth=p+1;
