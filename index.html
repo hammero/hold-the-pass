@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.31';
+const VERSION='Beta 0.7.32';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6275,8 +6275,8 @@ function update(dt){
   else if(G.og){if(!G.lvlEnd)ogUpdate(dt)}
   else if((G.lvl<6||G.ex||(G.c2&&G.c2<=6))&&!G.bossPhase&&G.t>=LTG()){G.bossPhase=G.lvlEnd=true;toast('No more are coming: clear the path!','#f3d27a')}
   else if(!G.bossPhase){
-    G.spawnT-=dt;if(G.spawnT<=0){spawnGroup();if(G.c2>=2&&!G.ex)witchMaybe();G.spawnT=(G.ex?lerp(3.1,2.5,LF())*(G.mr?1-.025*(G.mr-1):1):lerp(3.0,2.4,LF()))*(.85+rnd()*.3)*(G.lvl===6?1-.4*clamp((LF()-.7)/.3,0,1):1)*(G.lvl>=7&&G.t>360?Math.max(.5,Math.pow(.94,(G.t-360)/60)):1)*(G.c2&&G.c2<=6?1.1:G.c2?.85:1)}
-    if(G.ex&&!G.gift&&G.t>=LTG()*.2){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;if(e.m.ring)e.m.ring.visible=false;for(const o of e.m.g.children)if(o.isSprite&&o.position.y===.4&&o.position.x===0)o.visible=false;(SV.seen||(SV.seen={})).gift=1;banner('The bandit champion','Bring him down');}
+    G.spawnT-=dt;if(G.spawnT<=0){spawnGroup();if(G.c2>=2&&!G.ex)witchMaybe();G.spawnT=(G.ex?lerp(3.1,2.5,LF())*(G.mr?1-.025*(G.mr-1):1)*(G.rd&&G.rd.slow||1):lerp(3.0,2.4,LF()))*(.85+rnd()*.3)*(G.lvl===6?1-.4*clamp((LF()-.7)/.3,0,1):1)*(G.lvl>=7&&G.t>360?Math.max(.5,Math.pow(.94,(G.t-360)/60)):1)*(G.c2&&G.c2<=6?1.1:G.c2?.85:1)}
+    if(G.ex&&!G.gift&&!(G.rd&&G.rd.noch)&&G.t>=LTG()*.2){G.gift=1;const e=mkE('chief',2,{hpm:.55});e.gift=true;if(e.m.ring)e.m.ring.visible=false;for(const o of e.m.g.children)if(o.isSprite&&o.position.y===.4&&o.position.x===0)o.visible=false;(SV.seen||(SV.seen={})).gift=1;banner('The bandit champion','Bring him down');}
     if(!G.ex&&!G.c2&&G.chiefs<CHL[G.lvl].length&&G.t>=CHL[G.lvl][G.chiefs]){spawnChief();G.chiefs++}
     if(G.t>=G.wallT){G.wallT+=WALLGAP;if(G.lvl>=3&&!G.ex&&!wallUp()&&G.t<LTG()-20)spawnWall()}
     if(G.lvl===6&&!G.c2&&G.t>=LT[6])startBoss()}
@@ -7168,6 +7168,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.32',['The four easy roads now come first, before the Toll Road, and they are easier than it: the Duck Pond has only grunts, a few runners join on the next three, the bandits come a little slower, and the bandit champion stays away.']],
 ['Beta 0.7.31',['Roads pay about 10% less gold, both for the bandits you kill and for the star rewards.']],
 ['Beta 0.7.30',['Four easy roads right after the Toll Road, to earn a few upgrades from Bram before the Milestone: the Duck Pond, the Tinker’s Hut, the Crooked Pine and the Peat Cuttings. The Roads East now have fifteen roads.','The last five High Road roads show their road number again, where it used to say undefined.']],
 ['Beta 0.7.29',['After a fight in the main chapters you now walk back into camp at the usual spot by the fire, not up by the waves.']],
@@ -8078,12 +8079,14 @@ const EXCAMP=()=>10+2*((SV.heal||{}).camp||0);
 let PRUN=null;
 /* the Roads East: the six old roads, with a new one between each pair */
 const EASTR=(()=>{const o=EXP.map((x,i)=>Object.assign({},x,{k:i+1,w:EXW[i],lm:MLM[i+1]}));o[1].cross='river';const X=(i,len,n,f,won,lm)=>{const a=o[i-1],b=o[i];return{n,k:i+.5,len,tier:a.tier,w:mixW(a.w,b.w,.5),f,won,lm}};
-  const E=(j,len,n,f,won,lm)=>({n,k:1+j/10,len,tier:1,w:mixW(o[0].w,o[1].w,j/10),f,won,lm});
-  return[o[0],
-   E(1,30,'The Duck Pond','A few bandits have taken over the village duck pond, and they are not very good at it.','The ducks have their pond back, and they let you know it.','pond'),
-   E(2,30,'The Tinker’s Hut','The old tinker has gone off to market, and some ruffians have moved into his hut while he is away.','The hut is empty again, and you leave the door shut for the tinker.','hut'),
-   E(3,32,'The Crooked Pine','A crooked pine leans over the road, and the cutpurses use it to watch for travellers.','The pine leans over a quiet road, and nobody is watching from it now.','pine'),
-   E(4,33,'The Peat Cuttings','The peat cutters have downed their spades, because a gang has started charging them for every turf.','The spades are back in the turf, and the cutters wave as you go by.','cairn'),
+  // four gentle roads before the Toll Road: grunts first, then a few runners, a little slower, and no champion
+  const E=(j,len,n,f,won,lm)=>({n,k:.5+j/10,len,tier:1,w:j>1?{grunt:1,runner:+(.0625*(j-1)).toFixed(3)}:{grunt:1},slow:1.25-.05*j,noch:1,f,won,lm});
+  return[
+   E(1,25,'The Duck Pond','A few bandits have taken over the village duck pond, and they are not very good at it.','The ducks have their pond back, and they let you know it.','pond'),
+   E(2,27,'The Tinker’s Hut','The old tinker has gone off to market, and some ruffians have moved into his hut while he is away.','The hut is empty again, and you leave the door shut for the tinker.','hut'),
+   E(3,28,'The Crooked Pine','A crooked pine leans over the road, and the cutpurses use it to watch for travellers.','The pine leans over a quiet road, and nobody is watching from it now.','pine'),
+   E(4,29,'The Peat Cuttings','The peat cutters have downed their spades, because a gang has started charging them for every turf.','The spades are back in the turf, and the cutters wave as you go by.','cairn'),
+   o[0],
    X(1,35,'The Milestone','Somebody has painted the old milestone red and is charging a coin to read it.','The milestone is free to read again, and it says the same as it always did.','stone'),
    o[1],X(2,45,'The Goose Farm','The geese on this farm have never liked strangers, and the bandits hiding in the barn like them even less.','The geese have the farm to themselves again, and they hiss at you anyway.','farm'),
    o[2],X(3,55,'The Old Well','The only well for miles has a bucket, a rope and a gang of cutthroats who want paying for both.','The bucket comes up full, and nobody asks you for a coin.','well'),
@@ -8120,6 +8123,8 @@ if(!SV.v9){SV.v9=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=12?
 if(!SV.v10){SV.v10=1;const mp=n=>n<6?2*n:n<22?(n-6<5?11+[0,2,4,6,9][n-6]:16+(n-6)):n+10,o=SV.pst||{},nn={};for(const k in o)nn[mp(+k)]=o[k];SV.pst=nn;SV.pth=(SV.pth||0)>=44?54:mp(SV.pth||0);save()}
 /* saves before 0.7.30: four easy roads after the Toll Road */
 if(!SV.v11){SV.v11=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=1?p+4:p]=o[k]}SV.pst=n;if((SV.pth||0)>1)SV.pth+=4;save()}
+/* saves from 0.7.30 and 0.7.31: the four easy roads move in front of the Toll Road */
+if(!SV.v12){SV.v12=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p===0?4:p<=4?p-1:p]=o[k]}SV.pst=n;if((SV.pth||0)<5){let q=0;while(q<5&&n[q])q++;SV.pth=q}save()}
 SV.march=null;
 
 /* ---- fighting a road ---- */
@@ -8138,7 +8143,7 @@ function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex
     if(sbt){pay+=sbt;note+=' (incl. '+sbt.toLocaleString('en-US')+' star reward)'}
     const add=Math.max(0,Math.min(pay,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;if(add<pay)note+=' (chest full)';rows.push(['Gold brought home','+'+add.toLocaleString('en-US')+note]);
     // herbs: one herb, on half of the roads won; always one the first time a road gets three stars, and on your very first road
-    const drop=(z.k==='east'&&exCount()===0)||(st>=3&&old<3)||rnd()<.5;
+    const drop=(p===0&&first)||(st>=3&&old<3)||rnd()<.5;
     if(z.k==='east'){SV.ex=SV.ex||{};if(I.k%1===0)SV.ex[I.k]=1;if(drop){SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 quickthorn, for Sofie'])}}
     else if(z.k==='og'){SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);if(drop){SV.ironRoot=(SV.ironRoot||0)+1;rows.push(['Found in the fells','1 ironroot, for Sofie'])}}
     else{SV.marchBest=Math.max(SV.marchBest||0,s.i);if(drop){const eyeR=z.a>=2&&rnd()<.6;if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+1;SV.eyeFound=1}else SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 '+(eyeR?'eyebright':'quickthorn')+', for Sofie'])}}
