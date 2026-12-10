@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.21';
+const VERSION='Beta 0.7.22';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5395,7 +5395,7 @@ const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,
 const chestMax=()=>(typeof SV!=='undefined'&&SV.lvl>=7)?10000:3000;
 const EXGOLD=30,EXP=[{n:'The Toll Road',len:30,tier:1,f:'Bandits tax travellers on the old road.',won:'The toll is lifted.'},{n:'The Reed Crossing',len:40,tier:1,f:'Cutpurses hide in the reeds by the ford.',won:'The ford is safe to cross.'},{n:'The Ferryman\'s Rest',len:50,tier:1,f:'The inn has new owners. Nobody asked them.',won:'The ferryman thanks you with a free crossing.'},{n:'The Burnt Mill',len:60,tier:2,f:'Deserters have made the mill their fort.',won:'The mill wheel turns again.'},{n:'The Drowned Ditch',len:70,tier:2,f:'Poachers wait where the road sinks.',won:'The ditch is quiet.'},{n:'Gallows Hill',len:80,tier:2,f:'Their leader waits at the top of the hill.',won:'The hill is yours.'}],EXI=['I','II','III','IV','V','VI'];
 const EXW=[{grunt:1,runner:.25},{grunt:1,runner:.3,axe:.15},{grunt:1,runner:.3,axe:.25},{grunt:1,runner:.3,axe:.15,brute:.14},{grunt:1,runner:.3,axe:.2,brute:.2},{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1}];
-const LTG=()=>G.c2?LT2[G.c2]:G.mr?MAR[G.mr-1].len:G.ex?EXP[G.ex-1].len:LT[G.lvl];
+const LTG=()=>G.c2?LT2[G.c2]:G.mr?G.rd.len:G.ex?EXP[G.ex-1].len:LT[G.lvl];
 const WHP={1:1,2:1.1,3:1.3,4:1.6,5:1.8,6:2.35};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
@@ -6143,11 +6143,11 @@ function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.
 function newGame(tut,lvl,ex,mr,og,ch2){
   clearMeshes();const nar=ex&&!og;LX0=nar?2:3.5;XM=nar?2.9:4.45;setTheme(nar,nar,!!og);
   const hl=SV.heal||{};const rpl=!tut&&(ch2?ch2<7&&!!C2().cl[ch2]:lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]));G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&PRUN?PRUN.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=EXCAMP()}
+  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.rd=G.mr?(PRUN&&PATH[PRUN.p]&&PZ[PATH[PRUN.p].z].a?pInfo(PRUN.p):MAR[clamp(Math.round(G.mr),1,8)-1]):null;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&PRUN?PRUN.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=EXCAMP()}
   hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';G.giant=!tut&&SV.arrow==='giant';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';$('potw').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
-  state='intro';if(G.og)banner('The Ogre Fells · '+ROM8[G.og-1],OGR[G.og-1].n);else if(G.mr)banner(REGS[clamp(G.asc||1,1,3)-1].n+' · '+ROM8[G.mr-1],REGS[clamp(G.asc||1,1,3)-1].r[G.mr-1].n);else if(G.ex)banner('The Roads East · '+EXI[G.ex-1],EXP[G.ex-1].n);else if(G.c2)banner('Chapter II · '+ROM[G.c2-1],W2[G.c2-1]);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
+  state='intro';if(G.og)banner('The Ogre Fells · '+ROM8[G.og-1],OGR[G.og-1].n);else if(G.mr)banner(PRUN&&PATH[PRUN.p]?pLabel(PRUN.p):REGS[clamp(G.asc||1,1,3)-1].n,G.rd.n);else if(G.ex)banner('The Roads East · '+EXI[G.ex-1],EXP[G.ex-1].n);else if(G.c2)banner('Chapter II · '+ROM[G.c2-1],W2[G.c2-1]);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
 }
 function camStart(){
   const tut=!!G.tut;$('hud').hidden=false;$('tut').hidden=!tut;state='play';
@@ -6203,7 +6203,7 @@ const LF=()=>G.lvl>=7?clamp(G.t/360,0,1):clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
 function pickType(t){
   const f=LF(),o=[['grunt',1]];
-  if(G.ex){const w=G.mr?MAR[G.mr-1].w:EXW[G.ex-1],r=clamp(f*3,0,1),a=Object.keys(w).map(k=>[k,w[k]*(k==='grunt'?1:r)]).filter(x=>x[1]>0);let s=a.reduce((q,b)=>q+b[1],0)*rnd();for(const[k,v]of a){s-=v;if(s<=0)return k}return'grunt'}
+  if(G.ex){const w=G.mr?G.rd.w:EXW[G.ex-1],r=clamp(f*3,0,1),a=Object.keys(w).map(k=>[k,w[k]*(k==='grunt'?1:r)]).filter(x=>x[1]>0);let s=a.reduce((q,b)=>q+b[1],0)*rnd();for(const[k,v]of a){s-=v;if(s<=0)return k}return'grunt'}
   for(const k in TYI){const[iw,w]=TYI[k];if(G.lvl>iw)o.push([k,G.lvl>=7?w*clamp((G.t-iw*35)/60,0,1):w]);else if(G.lvl===iw){const r=clamp((f-.25)/.5,0,1);if(r>0)o.push([k,w*r])}}
   let s=o.reduce((a,b)=>a+b[1],0)*rnd();for(const[k,w]of o){s-=w;if(s<=0)return k}return'grunt'}
 function spawnGroup(){
@@ -7168,6 +7168,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.22',['Four new roads on the High Road between Wolf Pass and the Watch Stones: the Scree Slope, the Eagle Crag, the Hanging Ledge and the Ravens’ Rest. Heavies start turning up on the first of them and get a little more common on each one, so the Watch Stones are no longer a sudden wall.','The High Road has twelve roads now, and everything after it moved four numbers up the map. If you were already past road 11, the four new roads are open for you, with their first-clear and star rewards.']],
 ['Beta 0.7.21',['Herbs for potions now drop on half of the roads you win instead of all of them. Your very first road always has some, so Sofie can start brewing.','Every road pays a gold reward the first time you reach each star: one star (the first clear), two stars and three stars. Three stars pays double, and the rewards grow the further along the road you go. The map shows what the next star is worth.']],
 ['Beta 0.7.20',['The Ogre Fells, roads 31 to 36, now open once Chapter 2 has begun, and Old Ulla tells you about them after the council. If you have already fought in the fells, they stay open.']],
 ['Beta 0.7.19',['The expeditions are one long road now. The Roads East, the High Road, the Frost Pass, the Ash Steps and the Ogre Fells follow each other on a single winding path that you scroll up and down.','Every road is its own fight: the camp and your hearts are full at the start, and if you lose you simply try that road again. Your progress is never lost.','Each road gives one to three stars for how much of the camp you kept. Walk a road again to beat your stars; it pays half gold.','The expedition tent, repair kits and heal badges are gone, and Torvald has left the camp. Sigrid’s sturdier palisade now strengthens the camp on the roads as well.','Roads you walked before are marked with three stars, and gold carried on an unfinished march has been put in your chest.']],
@@ -7756,7 +7757,7 @@ function openQuests(){hide('ovCampMenu');state='cmenu';const rows=[];for(const d
   $('qList').innerHTML=rows.length?rows.join(''):'<p class="note">Nobody in camp needs anything from you yet.</p>';show('ovQuests')}
 $('btnQuests').onclick=openQuests;$('btnQClose').onclick=()=>{hide('ovQuests');show('ovCampMenu')};
 /* ---------- the mountain roads and the potions you drink on them ---------- */
-const ROM8=['I','II','III','IV','V','VI','VII','VIII'];
+const ROM8=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 const MAR=[
  {n:'The Shepherd’s Track',len:40,tier:1,w:{grunt:1,runner:.3,axe:.12},f:'The bandits who fled Gallows Hill are hiding among the sheep pens, and the shepherds have gone up the mountain to wait it out.',won:'The shepherds come down again, and the sheep do not seem to have noticed anything.'},
  {n:'Cold Spring',len:45,tier:1,w:{grunt:1,runner:.3,axe:.2},f:'The spring is the only clean water for miles, and the bandits know that as well as you do.',won:'The spring runs clear, and you drink from it before you go on.'},
@@ -7770,7 +7771,7 @@ const exCount=()=>Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length,exAll=()=>ex
 const stallOpen=()=>exCount()>=1;
 if(!SV.v5){SV.v5=1;SV.herb=(SV.herb||0)+4*exCount();save()}
 if(SV.wn===undefined){const M=SV.march;SV.wn=Object.values(SV.cl||{}).reduce((a,b)=>a+(+b||0),0)+Object.values(SV.ex||{}).filter(Boolean).length+8*(SV.marchWins||0)+6*(SV.ogWins||0)+(M?(M.r||1)-1:0);SV.wn=Math.min(SV.wn,Math.max(0,(SV.runs||0)-(SV.endRuns||0)));save()}
-if(((SV.marchBest||0)>=8||(SV.marchWins||0)>0)&&(SV.ascMax||1)<2){SV.ascMax=2;save()}
+if(!SV.v7&&((SV.marchBest||0)>=8||(SV.marchWins||0)>0)&&(SV.ascMax||1)<2){SV.ascMax=2;save()}
 
 /* ---- in battle: the potion and the repair kit ---- */
 const POTSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></svg>';
@@ -7834,6 +7835,13 @@ const ASN=[
  ['The Obsidian Ring','A ring of black stones stands around a fire that nobody lit, and the bandits have made it their camp.','The ring is empty, and the fire burns on with nobody left to warm.'],
  ['The Ember Lake','A lake of slow fire lies across the top of the steps, and the only path runs along its shore.','The shore is yours, and the lake goes on glowing without you.'],
  ['The Ember Gate','At the top of the steps the Warlord’s treasurer has walled himself in behind a gate of black iron with the last of his gold.','The gate is open, and the treasurer’s gold goes home with you.']];
+MAR.forEach((m,i)=>m.k=i+1);
+const HRR=[...MAR.slice(0,5),
+ {n:'The Scree Slope',k:5.2,len:61,tier:2,w:{grunt:1,runner:.33,axe:.2,brute:.18,heavy:.015},f:'The first of the armoured men from the Watch Stones have come down to the scree, and the loose stones rattle under their boots.',won:'The scree slides on without them, and the slope goes quiet.'},
+ {n:'The Eagle Crag',k:5.4,len:62,tier:2,w:{grunt:1,runner:.32,axe:.2,brute:.19,heavy:.025},f:'Eagles nest on the crag, and the bandits have been stealing their eggs, which has made everybody angry, the eagles most of all.',won:'The eagles have their crag back, and they watch you leave as if you might be next.'},
+ {n:'The Hanging Ledge',k:5.6,len:63,tier:2,w:{grunt:1,runner:.31,axe:.2,brute:.19,heavy:.035},f:'The road shrinks to a ledge over a long drop, and men in heavy armour are waiting where it is narrowest.',won:'The ledge is clear, and you only look down once.'},
+ {n:'The Ravens’ Rest',k:5.8,len:64,tier:2,w:{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.045},f:'Ravens circle an old shrine below the ridge, and more of the armoured men are resting there than you would like.',won:'The ravens settle back on the shrine, and the ridge lies open ahead.'},
+ ...MAR.slice(5)];
 const regMk=N=>MAR.map((m,i)=>Object.assign({},m,{n:N[i][0],f:N[i][1],won:N[i][2]}));
 const LAY=xs=>{const o={camp:[.50,.685]},ys=[.628,.578,.515,.41,.37,.303,.245,.17],lo={},bo={8:[0,10]};xs.forEach((x,i)=>{o[i+1]=[x,ys[i]];if(i===7)lo[8]=[0,-30];else if(i!==3)lo[i+1]=[x<.5?-50:54,-4]});return{F:o,LO:lo,BO:bo}};
 /* palettes for the painted map */
@@ -7861,10 +7869,13 @@ function lmLavaLake(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);const gr
 function deadTree(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);shadow(g,8,3);g.strokeStyle='#1a1210';g.lineCap='round';g.lineWidth=3.2;g.beginPath();g.moveTo(0,0);g.lineTo(1,-22);g.stroke();g.lineWidth=1.8;
   for(const[a,b,c,d]of[[1,-12,-7,-19],[1,-16,8,-24],[0,-20,-4,-29],[-4,-16,-9,-17]]){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}g.restore()}
 function snowPine(g,x,y,s){drawPine(g,x,y,s);snowCap(g,x,y,s)}
+function hrCrag(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);const Rp=mkRng(91);drawPeak(g,0,4,52,60,Rp,false);for(let i=0;i<3;i++){const x=-16+i*14,y=-58+i*6;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.5;g.beginPath();g.moveTo(x-5,y);g.quadraticCurveTo(x,y+3,x+5,y);g.stroke()}g.restore()}
+function hrShrine(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);drawTower(g,0,0,.7,'#8a857a','#3a2c2a',22,true);for(let i=0;i<4;i++){const x=-20+i*12,y=-46-(i%2)*6;g.fillStyle='#14100c';g.beginPath();g.ellipse(x,y,3,1.6,0,0,6.3);g.fill()}g.restore()}
+const HRLM12={camp:lmCamp,1:hrPens,2:hrSpring,3:hrCharcoal,5:hrWolf,6:hrCrag,7:hrCrag,8:hrWolf,9:hrShrine,10:hrStones,11:hrTarn,12:hrKeep};
 const FPLM={camp:lmCamp,1:lmSnowHuts,2:lmIceFalls,3:lmLodge,5:hrWolf,6:lmStonesC('#c9d6e2','170,210,255'),7:hrTarn,8:hrKeep};
 const ASLM={camp:lmCamp,1:lmBurntFarm,2:lmPool('#ffe7a0','#e8762a','#6a2010',['#3a3030','#2a2222'],'255,130,50'),3:lmVents,5:hrWolf,6:lmStonesC('#2c2630','255,110,50'),7:lmLavaLake,8:hrKeep};
 const REGS=[
- {n:'The High Road',r:MAR,lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_HR,smoke:[3]},
+ {n:'The High Road',r:HRR,lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_HR,smoke:[3]},
  {n:'The Frost Pass',r:regMk(FPN),lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_FP,smoke:[3]},
  {n:'The Ash Steps',r:regMk(ASN),lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_AS,smoke:[3]}];
 const curReg=()=>clamp(SV.ascMax||1,1,3),REG=()=>REGS[curReg()-1],regDone=()=>(SV.ascMax||1)>=4;
@@ -8042,7 +8053,7 @@ const EXCAMP=()=>10+2*((SV.heal||{}).camp||0);
 let PRUN=null;
 const PZ=[
  {k:'east',n:'The Roads East',N:6,base:'#527a3a',land:['#77a04c','#46703a'],patch:['rgba(230,200,110,.10)','rgba(10,40,20,.18)'],grass:['rgba(20,50,20,.3)','rgba(190,210,120,.17)'],road:['rgba(15,8,2,.55)','#6e5230','#a4844f','rgba(60,40,15,.7)'],fx:'flies'},
- {k:'hr',n:'The High Road',a:1,N:8,base:'#56704a',land:['#7f9468','#4a6440'],patch:['rgba(220,225,230,.10)','rgba(10,30,20,.2)'],grass:['rgba(255,255,255,.14)','rgba(20,45,25,.28)'],road:['rgba(15,8,2,.55)','#6a5032','#a08354','rgba(60,40,15,.7)'],fx:'snowlight'},
+ {k:'hr',n:'The High Road',a:1,N:12,base:'#56704a',land:['#7f9468','#4a6440'],patch:['rgba(220,225,230,.10)','rgba(10,30,20,.2)'],grass:['rgba(255,255,255,.14)','rgba(20,45,25,.28)'],road:['rgba(15,8,2,.55)','#6a5032','#a08354','rgba(60,40,15,.7)'],fx:'snowlight'},
  {k:'fp',n:'The Frost Pass',a:2,N:8,base:'#b7c4d0',land:['#e8eef4','#a9b8c8'],patch:['rgba(255,255,255,.35)','rgba(80,110,150,.14)'],grass:['rgba(255,255,255,.4)','rgba(90,110,140,.18)'],road:['rgba(30,30,50,.4)','#7c6e5e','#b8a88e','rgba(60,40,15,.55)'],fx:'snow'},
  {k:'as',n:'The Ash Steps',a:3,N:8,base:'#463b37',land:['#5e4e46','#2f2725'],patch:['rgba(255,110,40,.07)','rgba(0,0,0,.25)'],grass:['rgba(0,0,0,.28)','rgba(170,150,130,.12)'],road:['rgba(0,0,0,.6)','#3e322c','#6a5a4e','rgba(255,120,50,.35)'],fx:'embers'},
  {k:'og',n:'The Ogre Fells',N:6,base:'#5c5468',land:['#7e6c84','#454054'],patch:['rgba(170,90,150,.14)','rgba(15,15,25,.22)'],grass:['rgba(160,95,150,.28)','rgba(25,25,35,.28)'],road:['rgba(10,5,10,.55)','#5e4a46','#8e7866','rgba(40,25,20,.7)'],fx:'mist'}];
@@ -8057,16 +8068,18 @@ const pLabel=p=>{const s=PATH[p],z=PZ[s.z];return z.n+' · '+(z.k==='og'?'Fight 
 /* old saves: what you walked before is walked now, with three stars; a march left half done brings its gold home */
 if(!SV.v7){SV.v7=1;SV.pst=SV.pst||{};const M=SV.march,am=SV.ascMax||1,d=[];
   for(let i=1;i<=6;i++)d.push(exDone(i));
-  for(let a=1;a<=3;a++)for(let i=1;i<=8;i++)d.push(am>a||!!(M&&!M.og&&(M.a||1)===a&&i<(M.r||1)));
+  for(let a=1;a<=3;a++)for(let j=1;j<=(a===1?12:8);j++){const i=a===1?(j<=5?j:j>=10?j-4:0):j;d.push(am>a||!!(i&&M&&!M.og&&(M.a||1)===a&&i<(M.r||1)))}
   for(let i=1;i<=6;i++)d.push((SV.ogWins||0)>0||(SV.ogBest||0)>=i||!!(M&&M.og&&i<(M.r||1)));
   d.forEach((x,p)=>{if(x)SV.pst[p]=3});let n=0;while(n<d.length&&d[n])n++;SV.pth=n;
   if(M){const add=Math.max(0,Math.min(M.gold||0,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add}
-  SV.march=null;save()}
+  SV.march=null;SV.v8=1;save()}
+/* saves from 0.7.19 to 0.7.21: make room for the four new High Road roads after road 11 */
+if(!SV.v8){SV.v8=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=11?p+4:p]=o[k]}SV.pst=n;if((SV.pth||0)>11)SV.pth+=4;save()}
 SV.march=null;
 
 /* ---- fighting a road ---- */
 function pStart(p){if(state!=='camp'||!pOpen(p))return;const s=PATH[p],z=PZ[s.z];PRUN={p,a:z.a||1};perfReset();state='leaving';
-  fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east')newGame(false,EXP[s.i-1].tier,s.i);else if(z.k==='og')newGame(false,2,1,0,s.i);else newGame(false,MAR[s.i-1].tier,1,s.i)})}
+  fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east')newGame(false,EXP[s.i-1].tier,s.i);else if(z.k==='og')newGame(false,2,1,0,s.i);else{const I=pInfo(p);newGame(false,I.tier,1,I.k)}})}
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // paid once per road, the first time you reach each star: one star is the first clear
 const starBonus=(p,k)=>{const b=30+6*p;return k>=3?2*b:b};
@@ -8109,7 +8122,7 @@ function pLayout(){PM.mw=Math.min(W,470);PM.x0=(W-PM.mw)/2;let y=0;PM.pts=[];
   for(let i=0;i<ctl.length-1;i++){const a=ctl[Math.max(0,i-1)],b=ctl[i],c=ctl[i+1],d=ctl[Math.min(ctl.length-1,i+2)];
     for(let k=0;k<14;k++){const t=k/14,t2=t*t,t3=t2*t,cr=(p0,p1,p2,p3)=>.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);PM.line.push({f:cr(a.f,b.f,c.f,d.f),y:cr(a.y,b.y,c.y,d.y)})}}
   PM.line.push(ctl[ctl.length-1])}
-const PLM={east:MLM,hr:HRLM,fp:FPLM,as:ASLM,og:OGLM};
+const PLM={east:MLM,hr:HRLM12,fp:FPLM,as:ASLM,og:OGLM};
 function pTreeFn(k,R){return k==='fp'?snowPine:k==='as'?deadTree:k==='hr'?drawPine:k==='og'?(R()<.6?pBoulder:drawPine):(R()<.5?drawPine:drawTree)}
 function pBoulder(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);shadow(g,9,3);g.fillStyle='#7a7484';g.beginPath();g.ellipse(0,-4,8,6,0,0,6.3);g.fill();ink(g,1);g.stroke();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(-2,-6,4,2.5,0,0,6.3);g.fill();g.restore()}
 function pPaintZone(zi){const z=PZ[zi],w=W,S=zi<PZ.length-1?170:0,h=Math.ceil(z.y1-z.y0)+S,d=PM.dpr,cv=mkCv(Math.round(w*d),Math.round(h*d)),g=cv.getContext('2d'),R=mkRng(101+zi*17);g.setTransform(d,0,0,d,0,0);
