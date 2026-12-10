@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.18';
+const VERSION='Beta 0.7.20';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6143,7 +6143,7 @@ function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.
 function newGame(tut,lvl,ex,mr,og,ch2){
   clearMeshes();const nar=ex&&!og;LX0=nar?2:3.5;XM=nar?2.9:4.45;setTheme(nar,nar,!!og);
   const hl=SV.heal||{};const rpl=!tut&&(ch2?ch2<7&&!!C2().cl[ch2]:lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]));G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&SV.march?SV.march.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=expTentMax();if((G.mr||G.og)&&SV.march){G.camp=clamp(SV.march.camp,1,G.cmax);G.hp=marchHp()}}
+  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&PRUN?PRUN.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=EXCAMP()}
   hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';G.giant=!tut&&SV.arrow==='giant';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';$('potw').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
@@ -6485,11 +6485,7 @@ function openPick(){
 function plvTxt(id,n){const b=`On for ${pdur(n)} s, recharge ${pcd(n)} s`;return b+(id==='volley'&&n>=3?', five arrows':id==='pierce'?`, through ${2+n} barbarians`:id==='fire'?`, burns ${15+5*(n-1)}% of your damage each second`:'')}
 function choose(id){if(G.tut)G.tut.picked=true;const p=POW.find(x=>x.id===id);G.pw[id]=(G.pw[id]||0)+1;if(G.act[id]===undefined){G.act[id]=false;G.at[id]=0;G.cd[id]=0}hide('ovPick');state='play';inspiredCheck();toast(G.pw[id]>1?`${p.name} level ${G.pw[id]}`:'Inspired: '+p.name,'#f5b324')}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('.pk');if(b)choose(b.dataset.id)});
-function endEx(why){if(G.og)return endOgre(why);if(G.mr)return endMarch(why);state='over';const x=G.ex,T={win:['Road '+EXI[x-1]+' is taken',EXP[x-1].won],camp:['The tent has fallen','Too many slipped past you. The road can be tried again.'],archer:['The archer fell','The road can be tried again.']}[why];let gl=null,nu=0;SV.ex=SV.ex||{};SV.runs++;SV.kills=(SV.kills||0)+G.kills;
-  let kr=null;if(why==='win'){SV.wn=(SV.wn||0)+1;kr=keyRoll();const first=!SV.ex[x];SV.ex[x]=1;if(x>=(SV.exu||1)&&x<6)SV.exu=x+1;const tot=G.gold+(first?EXGOLD:0),add=Math.max(0,Math.min(tot,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;gl=['Gold brought home','+'+add+(first?' (incl. 30 reward)':'')+(add<tot?' (chest full)':'')];
-    if(first){SV.herb=(SV.herb||0)+4;nu=4}
-    if(x<6&&first)T[1]+=' The map shows a new road.';if(first&&exCount()===1)T[1]+=' Sofie and Torvald have set up their stalls by the east gate.';if(first&&exAll())T[1]+=' Beyond Gallows Hill, the High Road climbs into the mountains.'}else SV.goldLost=(SV.goldLost||0)+G.gold;
-  save();applyOpen();$('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=[...(gl?[gl]:[]),['Time',fmt(G.t)],...(nu?[['Quickthorn found',nu+' sprigs, for Sofie']]:[]),...(kr?[kr]:[]),['Bandits stopped',G.kills]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');G.result=why;$('endUnl').hidden=true;show('ovEnd')}
+function endEx(why){return pathEnd(why)}
 function end(why){$('endUnl').hidden=true;$('btnAgain').textContent='Back to camp';
   if(G.ex)return endEx(why);if(G.c2)return endC2(why);
   state='over';const T={win:['The pass holds!','The warlord is dead and the camp is safe.'],camp:['The camp has fallen','Too many barbarians reached the river. Blocking one with your body is sometimes worth the HP.'],archer:['The archer fell','Dodge more: the camp can take a few hits, you can\'t.']}[why];
@@ -6512,8 +6508,8 @@ function togglePause(){if(state==='play'){state='pause';$('pauseStats').innerHTM
 $('btnStart').onclick=()=>{initAudio();hide('ovStart');fadeTo(()=>enterCamp())};
 $('btnTut').onclick=()=>{initAudio();hide('ovStart');newGame(true)};
 $('btnPause').onclick=togglePause;$('btnResume').onclick=togglePause;
-$('btnRestart').onclick=()=>{hide('ovPause');if(G&&!G.tut){SV.runs++;if(G.mr||G.og)marchLost();save()}state='leaving';fadeTo(()=>enterCamp('lose'))};
-$('btnAgain').onclick=()=>{const r=G&&!G.tut?G.result:null;const ex=G&&G.ex,toMap=!!(G&&(G.mr||G.og)&&SV.march);hide('ovEnd');state='leaving';fadeTo(()=>{enterCamp(r,ex);if(toMap)openMap()})};
+$('btnRestart').onclick=()=>{hide('ovPause');if(G&&!G.tut){SV.runs++;save()}state='leaving';fadeTo(()=>enterCamp('lose'))};
+$('btnAgain').onclick=()=>{const r=G&&!G.tut?G.result:null;const ex=G&&G.ex,toMap=!!(G&&G.ex&&G.toMap);hide('ovEnd');state='leaving';fadeTo(()=>{enterCamp(r,ex);if(toMap)openMap()})};
 $('btnSound').onclick=()=>{muted=!muted;$('btnSound').textContent='Effects: '+(muted?'off':'on')};
 $('btnMusic').onclick=()=>{musicOn=!musicOn;$('btnMusic').textContent='Music: '+(musicOn?'on':'off')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
@@ -6552,7 +6548,7 @@ const TENTS=[
    hi:['Inventory day. Shop\'s closed. Go bother Bram.','Potions are counted, ward stones are not. Come back later.','Knut\'s rule one: nothing leaves without a stamp. Rule two: see rule one.','The ledger is full of numbers. Most of them are mine.']}
 ];
 const say=t=>{if(!t._b||!t._b.length){const b=t.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=rint(i+1);[b[i],b[j]]=[b[j],b[i]]}if(t._l!==undefined&&b.length>1&&b[b.length-1]===t._l){b.unshift(b.pop())}t._b=b}const i=t._b.pop();t._l=i;return t[i]};
-function applyOpen(){const h=TENTS.find(t=>t.id==='heal');if(h){h.open=!!(SV.sigrid||(SV.cl&&SV.cl[2]));if(h.open&&h.hiOpen)h.hi=exAll()?[...h.hiOpen,'If the High Road leaves you bleeding, I sell heal badges that will mend you from head to heel after a night in your tent.','Pin one of my heal badges to your coat before you leave, and use it in your tent when the road has been unkind to you.']:h.hiOpen}
+function applyOpen(){const h=TENTS.find(t=>t.id==='heal');if(h){h.open=!!(SV.sigrid||(SV.cl&&SV.cl[2]));if(h.open&&h.hiOpen)h.hi=h.hiOpen}
   const u=TENTS.find(t=>t.id==='sham');if(u){u.open=Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length>=4;if(u.open&&u.hiOpen)u.hi=u.hiOpen}}
 function tentGeo(t){
   const K=new Kit(),s=t.s;
@@ -6678,7 +6674,7 @@ function enterCamp(result,ex){
   else if(c2Open()&&!SV.c2seen)setTimeout(()=>{if(state==='camp')councilScene()},ex?1100:800);
   else if(SV.inspired&&!SV.inspSeen)setTimeout(()=>{if(state==='camp')inspScene()},ex?1100:800);
   else if(ullaRegDue())setTimeout(()=>{const k=ullaRegDue();if(state==='camp'&&k)ullaRegScene(k)},ex?1100:700);
-  else if(SV.ogreOpen&&!SV.ullaOgre)setTimeout(()=>{if(state==='camp')ullaOgreScene()},ex?1100:700);
+  else if(SV.ogreOpen&&SV.c2seen&&!SV.ullaOgre)setTimeout(()=>{if(state==='camp')ullaOgreScene()},ex?1100:700);
   else if(filipOpen()&&!SV.filip)setTimeout(()=>{if(state==='camp'&&FIL.o)filipScene()},900);
   else if(SV.filip&&giantOpen()&&!SV.gbSeen)setTimeout(()=>{if(state==='camp'&&FIL.o)giantScene()},900);
   const bram=NPCS.find(n=>n.t.id==='bow');if(result&&bram&&!ex)setTimeout(()=>{if(state==='camp')bubble(bram,say(result==='win'?bram.t.win:bram.t.lose))},900)}
@@ -6753,7 +6749,7 @@ $('btnCampMenu').onclick=()=>{if(state!=='camp')return;arcMenuBtns();CP.boardClo
 $('btnCmHero').onclick=()=>{hide('ovCampMenu');const h=SV.heal||{},d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bow.spd),c=.05+bowVal('crit',SV.bow.crit),done=Object.keys(SV.ex||{}).length;
   $('heroStats').innerHTML=[['Damage',d],['Attack speed',r.toFixed(1)+'/s'],['Crit chance',(c*100).toFixed(1)+'%'],['Hearts',HPMAX+(h.heart||0)],['Camp size',CAMPMAX+2*(h.camp||0)],['Roads walked',exCount()+' of 6']].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');
   const sm=SV.sham||{},hp=[];if(sm.pix)hp.push(['Pixie','Level '+sm.pix+'. Zaps barbarians near the camp.']);if(sm.bliss)hp.push(['Inspirational bliss','Inspirations recharge in 15 s or less.']);if(sm.alch)hp.push(['Alchemy',Math.round(ALCH[sm.alch]*100)+'% of kills pay double gold.']);
-  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+`<div class="hp1"><b>Quickthorn potions</b>${SV.pot||0} in your tent, ${beltSurge()} on your belt.</div><div class="hp1"><b>Expedition tent</b>${expTentMax()} HP.</div>`;show('ovHero')};
+  $('heroPow').innerHTML=hp.map(([a,b])=>`<div class="hp1"><b>${a}</b>${b}</div>`).join('')+`<div class="hp1"><b>Quickthorn potions</b>${SV.pot||0} in your tent, ${beltSurge()} on your belt.</div><div class="hp1"><b>Camp on the roads</b>${EXCAMP()} HP.</div>`;show('ovHero')};
 $('btnHeroClose').onclick=()=>{hide('ovHero');show('ovCampMenu')};
 $('btnCmClose').onclick=()=>{hide('ovCampMenu');state='camp'};
 $('btnCmTut').onclick=()=>{hide('ovCampMenu');state='leaving';fadeTo(()=>{$('campHud').hidden=true;newGame(true)})};
@@ -7012,7 +7008,7 @@ function openShop(n){if(state!=='camp')return;shopNpc=n;CP.joy=null;state='shop'
 function closeShop(){hide('ovShop');state='camp';shopNpc=null}
 function pips(lv,mx=BOWMAX){let h='';for(let i=1;i<=mx;i++)h+=`<i class="${i<=lv?'on':''}${i%5===0?' big':''}"></i>`;return h}
 const HEAL={
-  camp:{name:'Sturdier palisade',stat:'Camp health',max:5,base:100,c:'#3b82f6',ic:'build',show:v=>String(CAMPMAX+2*v),desc:'More camp HP at the start of every battle.'},
+  camp:{name:'Sturdier palisade',stat:'Camp health',max:5,base:100,c:'#3b82f6',ic:'build',show:v=>String(CAMPMAX+2*v),desc:'More camp HP in every battle, and +2 for the camp on the roads too.'},
   heart:{name:'Warm meals',stat:'Archer hearts',max:2,base:240,c:'#22c55e',ic:'medic',show:v=>String(HPMAX+v),desc:'An extra heart for the archer.'}};
 const SHAM={
   pix:{name:'Pixie',stat:'Pixie bolt',max:3,base:420,c:'#7be0e8',ic:'spd',show:v=>v?['','Weak','Steady','Keen'][v]:'None',desc:'A small pixie follows you and zaps barbarians that get near the camp. Slow, gentle, and it grows with your strength.'},
@@ -7028,8 +7024,7 @@ function shopRowsData(){
     return[row('surge','gsurge','Quickthorn surge','Glowing Quickthorn','Triple attack speed · 10 s','Surge · sparks hit the next foe · 10 s','#5fcf8a',15,'herb','pot','gpot'),
       ...(SV.ironFound?[{id:'sofie:iron',name:'Ironroot draught',d:'Every hit slows their steps and attacks · 12 s',stat:'Owned',c:'#d9b26a',ic:'spd',lv:0,mx:0,max:(SV.ironRoot||0)<=0,maxT:'SOLD OUT',noNx:1,pr:40,cur:`${SV.iron||0}</span> · Stock <span>${SV.ironRoot||0}`,svg:potSvg('iron',34)}]:[]),
       ...(SV.eyeFound?[row('eye','geye','Eyebright draught','Glowing Eyebright','Every shot crits · 6 s','Crits stagger · 6 s','#5aa8f0',25,'eyeHerb','eye','geye')]:[])]}
-  if(shopNpc&&shopNpc.t.id==='torv'){const lv=SV.tent||0,max=lv>=3;return[{id:'torv:tent',name:'Stouter tent',d:'Thicker canvas and doubled ropes for the tent you take on the High Road.',stat:'Expedition tent',c:'#c9a46a',ic:'build',lv,mx:3,max,pr:max?0:TENTPR[lv],cur:expTentMax(lv)+' HP',nxt:max?'':expTentMax(lv+1)+' HP',big:false},...(exAll()?[{id:'torv:kit',name:'Repair kit',d:'Packed for your next march, on top of the 3 free ones',stat:'Packed',c:'#7bb8e8',ic:'build',lv:0,mx:0,max:(SV.kitX||0)>=3,maxT:'FULL',noNx:1,pr:80,cur:(SV.kitX||0)+' of 3'}]:[])]}
-  if(shopNpc&&shopNpc.t.id==='heal')return[...Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}}),...(exAll()?[{id:'heal:badge',name:'Heal badge',d:'Heals the archer to full in your tent.',stat:'Owned',c:'#e0605a',ic:'medic',lv:0,mx:0,max:false,noNx:1,pr:150,cur:String(SV.badge||0),svg:'<svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#efe4cc" stroke="#b03a35" stroke-width="1.6"/><path d="M12 17.2s-5-3.1-5-6.6A2.9 2.9 0 0 1 12 8.9a2.9 2.9 0 0 1 5 1.7c0 3.5-5 6.6-5 6.6z" fill="#c0392b"/></svg>'}]:[])]
+  if(shopNpc&&shopNpc.t.id==='heal')return[...Object.keys(HEAL).map(k=>{const b=HEAL[k],lv=SV.heal[k],max=lv>=b.max;return{id:'heal:'+k,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:healPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}})]
   if(shopNpc&&shopNpc.t.id==='sham')return[...Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}}),...(SV.c2seen?pxRows():[])];
   const r1=Object.keys(BOW).map(k=>{const b=BOW[k],lv=Math.min(SV.bow[k],BOWMAX),max=lv>=BOWMAX;return{id:'bow:'+k,name:b.name,stat:b.stat,c:b.c,ic:k==='dmg'?'dmg':k==='spd'?'spd':'crit',lv,mx:BOWMAX,max,pr:max?0:bowPrice(k,lv),cur:b.show(bowVal(k,max?SV.bow[k]:lv)),nxt:max?'':b.show(bowVal(k,lv+1)),big:!max&&(lv+1)%5===0}});
   if(!SV.c2seen)return r1;
@@ -7041,15 +7036,12 @@ function renderShop(){
   $('shopNote').textContent=n.t.id==='sofie'?'':rows.filter(r=>!r.h).every(r=>r.max||SV.gold<r.pr)&&rows.some(r=>!r.h&&!r.max)?'Gold comes home with the victors.':'Upgrades stay for good.'}
 $('shopRows').addEventListener('click',e=>{const g=e.target.closest('.gtog');if(g){shopGlow[g.dataset.g]=!shopGlow[g.dataset.g];renderShop();snd(shopGlow[g.dataset.g]?990:520,.08,'sine',.05);return}const b=e.target.closest('.buy');if(!b||b.disabled)return;const[sh,k]=b.dataset.k.split(':');
   if(sh==='px'){pxBuy(k)}
-  else if(sh==='heal'&&k==='badge'){if(SV.gold<150)return;SV.gold-=150;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-150);SV.badge=(SV.badge||0)+1}
   else if(sh==='heal'){const lv=SV.heal[k],pr=healPrice(k,lv);if(lv>=HEAL[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.heal[k]++}
   else if(sh==='sham'){const lv=SV.sham[k],pr=shamPrice(k,lv);if(lv>=SHAM[k].max||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.sham[k]++}
   else if(sh==='sofie'&&(k==='gpot'||k==='geye')){const pr=k==='gpot'?30:50,hk=k==='gpot'?'herb':'eyeHerb';if((SV[hk]||0)<=0||(SV.glow||0)<=0||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV[hk]--;SV.glow--;SV[k]=(SV[k]||0)+1}
   else if(sh==='sofie'&&k==='iron'){if((SV.ironRoot||0)<=0||SV.gold<40)return;SV.gold-=40;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-40);SV.ironRoot--;SV.iron=(SV.iron||0)+1}
   else if(sh==='sofie'&&k==='eye'){if((SV.eyeHerb||0)<=0||SV.gold<25)return;SV.gold-=25;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-25);SV.eyeHerb--;SV.eye=(SV.eye||0)+1}
   else if(sh==='sofie'){if((SV.herb||0)<=0||SV.gold<15)return;SV.gold-=15;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-15);SV.herb--;SV.pot=(SV.pot||0)+1}
-  else if(sh==='torv'&&k==='kit'){if((SV.kitX||0)>=3||SV.gold<80)return;SV.gold-=80;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-80);SV.kitX=(SV.kitX||0)+1}
-  else if(sh==='torv'){const lv=SV.tent||0;if(lv>=3||SV.gold<TENTPR[lv])return;SV.gold-=TENTPR[lv];if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-TENTPR[lv]);SV.tent=lv+1;if(SV.march)SV.march.camp+=3}
   else if(sh==='bow2'){const lv=SV.bow[k],pr=bowPrice2(lv);if(lv<BOWMAX||lv>=BOWMAX2||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.bow[k]++}
   else{const lv=SV.bow[k],pr=bowPrice(k,lv);if(lv>=BOWMAX||SV.gold<pr)return;SV.gold-=pr;if(SV.betaGold)SV.betaGold=Math.max(0,SV.betaGold-pr);SV.bow[k]++}
   save();campHud();renderShop();snd(880,.12,'sine',.06,1320);snd(1320,.18,'triangle',.04,1760);if(!shopNpc.t.dlg)bubble(shopNpc,say(shopNpc.t.buy))});
@@ -7165,88 +7157,7 @@ function lmFort(g,p,s){g.save();g.translate(p.x,p.y);g.scale(s,s);shadow(g,58,12
   g.fillStyle='#6e1c16';g.beginPath();g.moveTo(-15,-61);g.lineTo(0,-80);g.lineTo(15,-61);g.closePath();g.fill();g.stroke();g.restore()}
 const MLM={camp:lmCamp,1:lmToll,2:lmBridge,3:lmInn,4:lmMarsh,5:lmHill,6:lmFort};
 /* ---- the static painting ---- */
-function paintMap(){
-  mpDpr=Math.min(1.5,devicePixelRatio||1);mapWc=Math.min(W,H*.64);mapX0=(W-mapWc)/2;mpGlow.length=0;
-  const cw=Math.round(W*mpDpr),ch=Math.round(H*mpDpr);mapBg.width=cw;mapBg.height=ch;mpBase=mkCv(cw,ch);mpBl=mkCv(cw,ch);mpS1=mkCv(Math.ceil(cw/2),Math.ceil(ch/2));mpS2=mkCv(Math.ceil(cw/4),Math.ceil(ch/4));mpS3=mkCv(Math.ceil(cw/8),Math.ceil(ch/8));
-  const g=mpBase.getContext('2d'),R=mkRng(7);g.setTransform(mpDpr,0,0,mpDpr,0,0);
-  // dark sea
-  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1a2f3e');gr.addColorStop(1,'#0a1720');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  for(let i=0;i<90;i++){const x=R()*W,y=R()*H;g.strokeStyle=`rgba(150,200,220,${.06+R()*.08})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x-9,y);g.quadraticCurveTo(x,y-4,x+9,y);g.stroke()}
-  const lcx=W/2,lcy=H*.48,lrx=mapWc*.5,lry=H*.41,LR=()=>mkRng(3);
-  g.fillStyle='rgba(60,120,130,.35)';blobPath(g,lcx,lcy,lrx+18,lry+16,30,.07,LR());g.fill();
-  g.fillStyle='#8c7546';blobPath(g,lcx,lcy,lrx+5,lry+5,30,.07,LR());g.fill();
-  gr=g.createLinearGradient(lcx-lrx,lcy-lry,lcx+lrx,lcy+lry);gr.addColorStop(0,'#8ea84e');gr.addColorStop(.45,'#5b8a3c');gr.addColorStop(1,'#25482a');g.fillStyle=gr;blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.fill();
-  g.save();blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.clip();
-  for(let i=0;i<40;i++){g.fillStyle=R()<.45?'rgba(230,200,110,.10)':'rgba(10,40,20,.18)';g.beginPath();g.ellipse(lcx+(R()-.5)*lrx*2,lcy+(R()-.5)*lry*2,26+R()*60,14+R()*30,R()*3,0,6.3);g.fill()}
-  for(let i=0;i<1400;i++){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;g.strokeStyle=R()<.5?'rgba(20,50,20,.28)':'rgba(190,210,120,.16)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*3);g.stroke()}
-  // river
-  const ry=MFR[2][1]*H,rp=[];for(let i=0;i<=26;i++){const x=lcx-lrx-30+i/26*(lrx*2+60);rp.push([x,ry+Math.sin(i*.7)*7+(i/26-.5)*18])}
-  const rs=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();rp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
-  rs(36,'rgba(10,25,15,.5)');rs(30,'#173f5a');rs(24,'#245f86');rs(11,'#3f88b2');
-  g.strokeStyle='rgba(220,240,255,.45)';g.lineWidth=1.4;for(let i=2;i<rp.length-2;i+=3){g.beginPath();g.moveTo(rp[i][0]-8,rp[i][1]+2);g.quadraticCurveTo(rp[i][0],rp[i][1]-3,rp[i][0]+8,rp[i][1]+2);g.stroke()}
-  g.restore();
-  g.save();ink(g,2.2);blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.stroke();g.restore();
-  // mountains along the north
-  {const Rm=mkRng(21),b0=H*.165;g.fillStyle='#2e2a3c';g.beginPath();g.moveTo(lcx-lrx*1.1,b0+H*.04);for(let i=0;i<=12;i++)g.lineTo(lcx-lrx*1.1+i/12*lrx*2.2,b0-30-Rm()*25);g.lineTo(lcx+lrx*1.1,b0+H*.04);g.closePath();g.fill();for(let i=0;i<8;i++){const x=lcx-lrx*1.05+i/7*lrx*2.1+(Rm()-.5)*20;drawPeak(g,x,b0,100+Rm()*40,80+Rm()*40,Rm,true)}
-   for(let i=0;i<7;i++){const x=lcx-lrx*.95+i/6*lrx*1.9+(Rm()-.5)*16;drawPeak(g,x,b0+H*.03+(Rm()-.5)*10,70+Rm()*30,52+Rm()*30,Rm,false)}
-   for(let i=0;i<26;i++){const x=lcx-lrx*1.02+i/25*lrx*2.04,y=b0+H*.035+(Rm()-.5)*8,r=16+Rm()*12;const gg=g.createRadialGradient(x-5,y-6,2,x,y,r);gg.addColorStop(0,'#7aa04c');gg.addColorStop(1,'#3a6234');g.fillStyle=gg;g.beginPath();g.ellipse(x,y,r*1.2,r*.75,0,0,6.3);g.fill();ink(g,1);g.beginPath();g.ellipse(x,y,r*1.2,r*.75,0,Math.PI*1.05,Math.PI*1.95);g.stroke()}}
-  // road
-  const segs=MSEG.map(([a,b])=>[mpx(a),mpx(b)]);
-  const road=(w,c,d)=>{g.save();g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';if(d)g.setLineDash(d);for(const[a,b]of segs){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}g.restore()};
-  road(17,'rgba(15,8,2,.55)');road(13,'#6e5230');road(8,'#a4844f');road(1.6,'rgba(60,40,15,.7)',[4,8]);
-  // forest
-  const nodes=[...Object.keys(MFR).map(mpx),...['camp',1,2,3,4,5,6].map(mpl)],trees=[];let n=0,tries=0;
-  while(n<130&&tries++<3000){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;if(((x-lcx)/lrx)**2+((y-lcy)/lry)**2>.82)continue;if(y<H*.2)continue;if(Math.abs(y-ry)<30)continue;
-    if(segDist(x,y,segs)<22)continue;let ok=true;for(const q of nodes)if(Math.hypot(x-q.x,y-q.y)<58){ok=false;break}if(!ok)continue;
-    for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<15){ok=false;break}if(!ok)continue;trees.push({x,y,s:.66+y/H*.5,p:R()<.55});n++}
-  trees.sort((a,b)=>a.y-b.y);for(const t of trees)(t.p?drawPine:drawTree)(g,t.x,t.y,t.s,R);
-  mpFlies.length=0;for(let i=0;i<22;i++){const t=trees[Math.floor(R()*trees.length)];if(t)mpFlies.push({x:t.x,y:t.y-14,ph:R()*6,sp:.5+R()})}
-  // landmarks
-  const R2=mkRng(11);for(const k of['camp',1,2,3,4,5,6]){const p=mpl(k);if(k===2){drawReeds(g,p.x-48,p.y-16,.9,R2);drawReeds(g,p.x+52,p.y+14,.9,R2)}MLM[k](g,p,msc(p.y),R2)}
-  // dusk light
-  g.save();g.globalCompositeOperation='soft-light';gr=g.createRadialGradient(W*.12,H*.04,10,W*.12,H*.04,H*.95);gr.addColorStop(0,'rgba(255,190,110,.9)');gr.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation='multiply';gr=g.createLinearGradient(0,H*.2,0,H);gr.addColorStop(0,'rgba(120,130,170,0)');gr.addColorStop(1,'rgba(70,80,140,.55)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore();
-  gr=g.createRadialGradient(W/2,H*.46,H*.28,W/2,H*.46,H*.82);gr.addColorStop(0,'rgba(5,3,0,0)');gr.addColorStop(1,'rgba(5,3,0,.75)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  // compass
-  {const cx=mapX0+mapWc*.86,cy=H*.68;g.save();g.translate(cx,cy);g.globalAlpha=.85;ink(g,1.2);g.strokeStyle='#d9b45a';g.beginPath();g.arc(0,0,22,0,6.3);g.stroke();g.beginPath();g.arc(0,0,17,0,6.3);g.stroke();
-   g.fillStyle='#b5342c';g.beginPath();g.moveTo(0,-30);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.fillStyle='#d9b45a';g.beginPath();g.moveTo(0,30);g.lineTo(5,0);g.lineTo(-5,0);g.fill();g.beginPath();g.moveTo(-28,0);g.lineTo(0,-4);g.lineTo(28,0);g.lineTo(0,4);g.closePath();g.fill();
-   g.fillStyle='#d9b45a';g.font='700 11px Cinzel,Georgia,serif';g.textAlign='center';g.fillText('N',0,-34);g.restore()}
-  // frame
-  g.save();g.lineWidth=12;g.strokeStyle='#1a1007';g.strokeRect(6,6,W-12,H-12);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(13,13,W-26,H-26);g.lineWidth=.8;g.strokeRect(17,17,W-34,H-34);g.restore()}
 /* ---- every frame ---- */
-function mapRender(dt){mapT+=dt;if(!mpBase)return;if(mapMode==='march')return marchRender(dt);const g=mapBg.getContext('2d'),sc=p=>msc(p.y);
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.drawImage(mpBase,0,0);g.setTransform(mpDpr,0,0,mpDpr,0,0);
-  // cloud shadows sliding over the land
-  for(let i=0;i<3;i++){const x=((mapT*10+i*240)%(W+300))-150,y=H*(.3+i*.2);g.fillStyle='rgba(5,10,20,.16)';g.beginPath();g.ellipse(x,y,110,46,-.2,0,6.3);g.fill()}
-  // the ferry
-  {const ry=MFR[2][1]*H,x=mapX0+mapWc*(.42+.36*Math.sin(mapT*.3)),y=ry+Math.sin(x*.01)*3+11+Math.sin(mapT*2)*1.2;g.save();g.translate(x,y);ink(g,1.2);g.fillStyle='#5a3a1c';g.beginPath();g.moveTo(-13,0);g.lineTo(13,0);g.lineTo(9,6);g.lineTo(-9,6);g.closePath();g.fill();g.stroke();g.fillStyle='#d8ccb0';g.beginPath();g.moveTo(1,-1);g.lineTo(1,-17);g.lineTo(12,-3);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,190,90,.9)';g.beginPath();g.arc(-9,-3,1.8,0,6.3);g.fill();g.restore()}
-  // smoke
-  for(const[k,dx,dy,c]of[[3,14,-48,'200,195,185'],[6,-52,-70,'60,55,55'],[6,46,-70,'60,55,55'],['camp',27,-8,'110,100,90']]){const p=mpl(k),s=sc(p);for(let i=0;i<5;i++){const t=((mapT*.35+i/5+(k==='camp'?.2:0))%1);g.fillStyle=`rgba(${c},${.5*(1-t)})`;g.beginPath();g.arc(p.x+(dx+Math.sin(t*5+i)*5+t*10)*s,p.y+(dy-t*40)*s,(3+t*9)*s,0,6.3);g.fill()}}
-  // flags
-  for(const[k,dx,dy,c]of[['camp',-34,-26,'#2f8a4f'],[5,0,-68,'#a8261f'],[6,0,-80,'#6e1c16'],[6,-57,-78,'#6e1c16'],[6,57,-78,'#6e1c16']]){const p=mpl(k),s=sc(p);g.save();g.translate(p.x+dx*s,p.y+dy*s);g.scale(s,s);ink(g,1.3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-16);g.stroke();
-    const t=mapT*5+dx;g.fillStyle=c;g.beginPath();g.moveTo(0,-16);g.quadraticCurveTo(7,-16+Math.sin(t)*3,15,-13+Math.sin(t+1)*2);g.quadraticCurveTo(7,-9+Math.sin(t)*2,0,-7);g.closePath();g.fill();g.stroke();g.restore()}
-  // fog over roads not yet open
-  for(let n=1;n<=6;n++){if(exOpen(n))continue;const p=mpl(n),q=mpx(n),s=sc(p),Rf=mkRng(n*31);const pts=[[p.x,p.y],[q.x,q.y]];
-    for(const[a,b]of MSEG)if(b===n){const A=mpx(a);pts.push([(A.x+q.x)/2,(A.y+q.y)/2])}
-    for(const[cx,cy]of pts)for(let i=0;i<5;i++){const ox=(Rf()-.5)*70*s+Math.sin(mapT*.3+i)*8,oy=(Rf()-.5)*40*s+Math.cos(mapT*.25+i)*4,r=(38+Rf()*28)*s;const gr=g.createRadialGradient(cx+ox,cy+oy,1,cx+ox,cy+oy,r);gr.addColorStop(0,'rgba(52,56,70,.72)');gr.addColorStop(1,'rgba(52,56,70,0)');g.fillStyle=gr;g.beginPath();g.arc(cx+ox,cy+oy,r,0,6.3);g.fill()}}
-  // the route to the chosen road
-  let pos=null,dir=1,walk=false;
-  if(mapGo){const q=mapGo;q.d+=dt*120;let rem=q.d;for(let i=0;i<q.pts.length-1;i++){const a=q.pts[i],b=q.pts[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);if(rem<=l){const k=rem/l;pos={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};dir=b.x>=a.x?1:-1;walk=true;break}rem-=l}
-    if(!pos){pos=q.pts[q.pts.length-1];if(!q.done){q.done=true;const x=q.x;setTimeout(()=>mapDepart(x),400)}}}
-  else{const p=mpx('camp');pos={x:p.x+8,y:p.y+16}}
-  if(mapSel&&exOpen(mapSel)&&!exDone(mapSel)){const pts=MRT[mapSel].map(mpx);g.save();g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
-    g.strokeStyle='rgba(20,5,0,.55)';g.lineWidth=5;g.setLineDash([9,7]);g.lineDashOffset=-mapT*26;g.stroke();g.strokeStyle='#e0402e';g.lineWidth=2.6;g.stroke();g.restore()}
-  // lights: windows, fires, lanterns, fireflies
-  g.save();g.globalCompositeOperation='lighter';
-  for(const L of mpGlow){const f=1+Math.sin(mapT*(1+L.fl*2.5)+L.ph)*L.fl*.4,r=L.r*f;const gr=g.createRadialGradient(L.x,L.y,0,L.x,L.y,r);gr.addColorStop(0,`rgba(${L.c},.55)`);gr.addColorStop(1,`rgba(${L.c},0)`);g.fillStyle=gr;g.beginPath();g.arc(L.x,L.y,r,0,6.3);g.fill()}
-  for(const F of mpFlies){const x=F.x+Math.sin(mapT*F.sp+F.ph)*12,y=F.y+Math.cos(mapT*F.sp*1.3+F.ph)*7,a=.35+.35*Math.sin(mapT*.9+F.ph*2);if(a<=0)continue;const gr=g.createRadialGradient(x,y,0,x,y,5);gr.addColorStop(0,`rgba(220,255,140,${a})`);gr.addColorStop(1,'rgba(220,255,140,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,5,0,6.3);g.fill()}
-  {const gr=g.createRadialGradient(pos.x,pos.y-10,0,pos.x,pos.y-10,26);gr.addColorStop(0,'rgba(255,200,120,.45)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.beginPath();g.arc(pos.x,pos.y-10,26,0,6.3);g.fill()}
-  g.restore();
-  mapArcher(g,pos,walk,dir);
-  // crows
-  for(let i=0;i<3;i++){const x=((mapT*16+i*150)%(W+60))-30,y=H*(.12+i*.05)+Math.sin(mapT*2+i)*5,f=Math.sin(mapT*10+i)*3;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-f);g.quadraticCurveTo(x,y+2,x+6,y-f);g.stroke()}
-  mapTilt(dt,pos&&mapGo?pos.y:mapSel?mpx(mapSel).y:H*.5);
-  mapPlace()}
 function mapArcher(g,pos,walk,dir){
   // the archer, with a torch
   {const s=msc(pos.y)*1.35,b=walk?Math.abs(Math.sin(mapT*14))*3:Math.sin(mapT*2)*.8;g.save();g.translate(pos.x,pos.y);g.scale(s,s);g.fillStyle='rgba(5,5,0,.45)';g.beginPath();g.ellipse(2,0,8,3,0,0,6.3);g.fill();g.translate(0,-b);ink(g,1.3);
@@ -7254,37 +7165,11 @@ function mapArcher(g,pos,walk,dir){
     g.fillStyle='#1f5a36';g.beginPath();g.moveTo(-5,-18);g.lineTo(0,-27);g.lineTo(5,-18);g.closePath();g.fill();g.stroke();g.strokeStyle='#4a2f18';g.lineWidth=1.6;g.beginPath();g.arc(-7*dir,-10,7,dir>0?2:-1.2,dir>0?4.3:1.2);g.stroke();
     g.strokeStyle='#4a2f18';g.lineWidth=1.6;g.beginPath();g.moveTo(6*dir,-8);g.lineTo(8*dir,-18);g.stroke();const fl=1+Math.sin(mapT*5)*.1;g.fillStyle='#ffb347';g.beginPath();g.ellipse(8*dir,-21,2.6*fl,4*fl,0,0,6.3);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(8*dir,-20,1.3,0,6.3);g.fill();g.restore()}
 }
-function mapTilt(dt,tgt){const g=mapBg.getContext('2d');
-  // tilt-shift: blur everything away from the focus line
-  mpFoc+=(tgt-mpFoc)*Math.min(1,dt*2.5);
-  if(!LOWQ){const s1=mpS1.getContext('2d'),s2=mpS2.getContext('2d'),bl=mpBl.getContext('2d');
-    const s3=mpS3.getContext('2d');for(const c of[s1,s2,s3]){c.globalCompositeOperation='copy';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'}
-    s1.drawImage(mapBg,0,0,mpS1.width,mpS1.height);s2.drawImage(mpS1,0,0,mpS2.width,mpS2.height);s3.drawImage(mpS2,0,0,mpS3.width,mpS3.height);s2.drawImage(mpS3,0,0,mpS2.width,mpS2.height);s1.drawImage(mpS2,0,0,mpS1.width,mpS1.height);bl.imageSmoothingQuality='high';
-    bl.globalCompositeOperation='copy';bl.drawImage(mpS1,0,0,mpBl.width,mpBl.height);bl.globalCompositeOperation='destination-in';
-    const fy=mpFoc*mpDpr,hh=H*mpDpr,gr=bl.createLinearGradient(0,fy-.36*hh,0,fy+.36*hh);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.36,'rgba(0,0,0,0)');gr.addColorStop(.64,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');
-    bl.fillStyle=gr;bl.fillRect(0,0,mpBl.width,mpBl.height);bl.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);g.drawImage(mpBl,0,0)}
-}
-function mapPlace(){for(const b of $('mapNodes').children){const n=+b.dataset.n,p=mpx(n),s=msc(p.y);b.style.left=(p.x+MMO[n][0]*s)+'px';b.style.top=(p.y+MMO[n][1]*s)+'px'}}
-function mapNodes(){$('mapNodes').innerHTML=EXP.map((x,i)=>{const n=i+1,done=exDone(n),open=exOpen(n);return`<button class="mnode${done?' done':open?' open':' lock'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?EXI[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
-function mapInfo(){const n=mapSel,x=EXP[n-1],done=exDone(n),open=exOpen(n),w=Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length;
-  $('mapCount').textContent=w+' of 6 roads walked';$('mapName').textContent=open||done?x.n:'Uncharted';
-  $('mapLine').textContent=done?x.won:open?x.f:n===6?'Fog hides the hill. Walk both the marsh and the heights first.':n>=4?'Fog lies beyond the inn. Walk the Ferryman\'s Rest first.':'Fog lies on this road. Walk the one before it first.';
-  $('mapGo').hidden=done||!open;$('mapAll').hidden=!!exNext()}
-function openMap(){if(state!=='camp')return;if(exAll())return openMarch();mapMode='roads';$('mapLine').hidden=false;$('mapTitle').textContent='The Roads East';$('mapBack').hidden=false;for(const id of['mapHome','mapKit','mapStat'])$(id).hidden=true;$('mapGo').textContent='Set out';state='map';CP.joy=null;mapGo=null;mapSel=exNext()||1;
-  for(let n=1;n<=6;n++)if(!exDone(n)&&exOpen(n)){mapSel=n;break}
-  paintMap();mpFoc=mpx(mapSel).y;mapNodes();mapInfo();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
-function closeMap(){hide('mapUI');document.body.classList.remove('maping');state='camp'}
-addEventListener('resize',()=>{if(state==='map'||state==='mapgo'){if(mapMode==='march')paintMarch();else paintMap()}});
-$('mapNodes').addEventListener('click',e=>{const b=e.target.closest('.mnode');if(!b||mapGo)return;if(mapMode==='march'){marchSel(+b.dataset.n);return}mapSel=+b.dataset.n;mapNodes();mapInfo();snd(520,.06,'sine',.04)});
-$('mapGo').onclick=()=>{if(mapMode==='march'){marchGo();return}const x=mapSel;if(!x||exDone(x)||!exOpen(x)||mapGo)return;state='mapgo';$('mapPanel').classList.add('leave');const p0=mpx('camp');mapGo={x,pts:[{x:p0.x+8,y:p0.y+16},...MRT[x].slice(1).map(mpx)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)};
-function mapDepart(x){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
-  $('trNum').textContent='The Roads East · '+EXI[x-1];$('trName').textContent=EXP[x-1].n;$('trLine').textContent=EXP[x-1].f;
-  const r=$('trRoute');r.classList.remove('run');void r.offsetWidth;r.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
-  trStart=()=>{hide('ovTravel');state='camp';startExp(x)}}
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
-$('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.20',['The Ogre Fells, roads 31 to 36, now open once Chapter 2 has begun, and Old Ulla tells you about them after the council. If you have already fought in the fells, they stay open.']],
+['Beta 0.7.19',['The expeditions are one long road now. The Roads East, the High Road, the Frost Pass, the Ash Steps and the Ogre Fells follow each other on a single winding path that you scroll up and down.','Every road is its own fight: the camp and your hearts are full at the start, and if you lose you simply try that road again. Your progress is never lost.','Each road gives one to three stars for how much of the camp you kept. Walk a road again to beat your stars; it pays half gold.','The expedition tent, repair kits and heal badges are gone, and Torvald has left the camp. Sigrid’s sturdier palisade now strengthens the camp on the roads as well.','Roads you walked before are marked with three stars, and gold carried on an unfinished march has been put in your chest.']],
 ['Beta 0.7.18',['Fixed the lane lines in the main chapters: a second, stray set of lines was drawn over the real ones, so the lanes looked uneven and doubled.']],
 ['Beta 0.7.17',['Once Chapter 2 has begun, Bram sells ten more levels of damage and attack speed, once the first ten are bought. Damage can reach 34 and attack speed 3.40 shots a second.']],
 ['Beta 0.7.16',['The camp across the river is tidied up: the tents stand further apart, the campfire has room of its own with a bench on each side, and nothing pokes through the tents or stands in the water any more.','On expeditions and in the Ogre Fells your tent stands beside the campfire instead of on top of it, and the fire has its stones and logs there too.']],
@@ -7505,21 +7390,19 @@ function filipChoose(a,inCut){if(a!=='leave'){SV.arrow=a;SV.filip=1;if(giantOpen
   $('dlgPick').innerHTML='';$('dlgTxt').textContent=t;if(inCut){ullaEnd(1600,null)}else setTimeout(()=>{hide('dlg');$('dlg').classList.remove('pick');state='camp'},1300)}
 $('dlg').addEventListener('click',e=>{if(state!=='filip')return;const b=e.target.closest('.dpk');if(b&&b.dataset.ar)filipChoose(b.dataset.ar,false)});
 /* ---------- the camp keeps up with you: lines that change as you go further, guard spats, and Bonas Jrun's escape ---------- */
-const PC={ex1:()=>exCount()>=1,wl:()=>(SV.wins||0)>0,exa:()=>exAll(),fp:()=>(SV.ascMax||1)>=2,as:()=>(SV.ascMax||1)>=3,og:()=>!!SV.ogreOpen,glow:()=>!!SV.glowFound,iron:()=>!!SV.ironFound,eye:()=>!!SV.eyeFound,free:()=>!!SV.bonasFree,hint:()=>(SV.wins||0)>0&&!SV.inspired};
+const PC={ex1:()=>exCount()>=1,wl:()=>(SV.wins||0)>0,exa:()=>exAll(),fp:()=>(SV.ascMax||1)>=2,as:()=>(SV.ascMax||1)>=3,og:()=>!!SV.ogreOpen&&!!SV.c2seen,glow:()=>!!SV.glowFound,iron:()=>!!SV.ironFound,eye:()=>!!SV.eyeFound,free:()=>!!SV.bonasFree,hint:()=>(SV.wins||0)>0&&!SV.inspired};
 const PROG={
  bow:[['ex1','You came back from the east gate with mud on your boots and every arrow spent, which is exactly how a bow ought to come home.'],['wl','The Warlord is dead and my bows did it, although I suppose you helped a little by pulling the strings.'],['exa','They say the bandits fled up the High Road, so bring me back a story from the mountains along with the bow.'],['fp','Cold makes a bowstring brittle, so keep yours under your coat while you are up in the Frost Pass.'],['as','If you go up the Ash Steps, wax the string twice, because heat is even worse for it than cold.'],['og','I have never made a bow for shooting at something the size of a barn, but I suppose the arrows do not mind.'],['hint','They say that if you hold both inspirations at their very best on a night that never ends, the fire stays with you for good. Nobody has managed it yet, so go and prove me wrong.']],
  heal:[['ex1','Bandit knives leave cleaner cuts than barbarian axes, which is the nicest thing anybody has ever said about bandits.'],['wl','With the Warlord gone I slept through a whole night for the first time in years, and then the barbarians came anyway, so I am back to work.'],['fp','Frostbite starts in the fingers, and an archer without fingers is just somebody holding a stick, so wear your gloves in the pass.'],['as','Burns from the Ash Steps need cool water and a clean cloth, and most of all they need you to stop standing in the fire.'],['og','Nothing in my bag mends what an ogre does to a body, so please make sure the ogre misses.']],
  sham:[['wl','The Warlord is dead, but the bones still rattle when I throw them, so something out there is not finished with you yet.'],['exa','The spirits follow you up the High Road, although they complain about the climb the whole way.'],['fp','The spirits do not like the cold any more than you do, so do not expect them to be cheerful in the Frost Pass.'],['as','Even the spirits sweat on the Ash Steps, and until now I did not know that they could.'],['og','The ogres have spirits of their own, big slow ones, and mine keep well out of their way.']],
  qm:[['ex1','I have started a new ledger just for the bandits you bring down east of the gate, and it is filling up faster than I would like.'],['wl','I wrote the Warlord’s name in the ledger and drew a line through it, and that was the best line I have drawn all year.'],['exa','The High Road is long, so I counted out the rope and the repair kits for your tent twice, and then a third time to be sure.'],['fp','The quartermaster in the Winter Hold keeps worse books than I do, and I would know, because everybody talks about his books.'],['as','Somewhere up the Ash Steps the Warlord’s treasurer is counting his last coins, and I hope you get there before he finishes.'],['og','I have never had to write the word ogre in the ledger before, so I had to ask Ulla how to spell it.']],
  sofie:[['wl','People say even the Warlord’s men drank my potions, which I have decided to take as a compliment.'],['exa','Quickthorn grows taller along the High Road, so bring me back as much of it as you can carry.'],['eye','Eyebright grows where it is cold and quiet, and it makes a draught that lets you see straight through a man’s armour.'],['glow','Hannah’s fireflies make my potions glow, and I have stopped asking myself how that works.'],['iron','Ironroot smells like an old boot, but it slows down anything you hit with it, so I am not complaining.']],
- torv:[['exa','Your tent will be pitched on rock and ice up the High Road, so check the pegs every night before you sleep.'],['fp','Snow is heavy on canvas, so knock it off the roof before you go to sleep in the Frost Pass.'],['as','The Ash Steps will put sparks on my canvas, and I will be the one patching the holes afterwards.'],['og','An ogre stepped on one of my tents once, and the tent came through it, which is more than I can say for the ogre’s foot.']],
  filip:[['wl','Everybody in camp is talking about the arrow that brought down the Warlord, and I like to think it was one of mine.'],['fp','The cold makes the fletching stiff, so if your arrows fly a little strange in the Frost Pass, that is the reason.'],['og','I tried to fletch an arrow big enough for an ogre, and Bram laughed at me until he had to sit down.']],
  hannah:[['wl','Now that the Warlord is gone, the fireflies seem brighter, although Sofie says that is just my imagination.'],['exa','Do they have fireflies up on the High Road? If you see any, tell them I have a jar waiting for them down here.'],['og','My brother says ogres eat fireflies by the handful, so I hope you never let one near the meadow.']],
  bonas:[['wl','I heard the Warlord is dead, and I would have cheered, but the guards were asleep and I did not want to wake them.'],['exa','People say you go up into the mountains now, so if you ever see a key lying around up there, you know where to find me.'],['og','I once met an ogre, or it might have been a very big goat, and either way it did not like me very much.']],
  archer:[['wl','I watched you put the Warlord down from the top of the wall, and I have been telling everybody it was my idea.'],['exa','They say the High Road goes up into the clouds, and I can barely hit a dummy down here at ground level.']],
  wood:[['wl','With the Warlord gone I am only splitting logs for the fire, which feels a great deal more peaceful than splitting them for the palisade.'],['fp','I hear it is so cold up in the Frost Pass that firewood is worth more than gold, so tell them I am open for business.']],
- carp:[['ex1','Torvald keeps borrowing my hammer for his tent pegs, and he has never once brought it back.'],['wl','I am carving a little statue of you for the square, but it keeps coming out looking like a goat.']],
- carry:[['exa','Every log I carry ends up in a repair kit for your tent now, so mind you use them well up on the High Road.']],
+ carp:[['ex1','Torvald packed up his tents and went back down to the coast, and he took my good hammer with him.'],['wl','I am carving a little statue of you for the square, but it keeps coming out looking like a goat.']],
  cook:[['wl','I made a stew to celebrate the Warlord, and nobody has dared to ask what is in it, which is very wise of them.'],['fp','I am packing you some stew for the Frost Pass, and it will still be warm when you get there if you run.'],['as','They say you can cook an egg on a rock up the Ash Steps, so perhaps I will finally get a day off.']],
  lute:[['wl','I have finished the song about you and the Warlord, and it only has one verse, because that is about how long the fight took.'],['exa','I am writing a new verse about the High Road, but the only thing that rhymes with Old Keep is sheep.'],['og','I tried to write a song about the ogres, but every rhyme I could find was rude.']],
  listen:[['wl','He sang the Warlord song again, and it gets longer every time, so I am fairly sure he is making it up as he goes.']],
@@ -7701,7 +7584,6 @@ const OGR=[
  {n:'Hollow Ridge',on:3,k:8,f:'The ridge is hollow, so the sound of their feet carries for miles and they know you are coming.',won:'The ridge is silent for the first time in years.'},
  {n:'The Crushed Gate',on:4,k:9,f:'Someone once built a gate across this pass, and the ogres have been walking over it ever since.',won:'There is nothing left of the gate, but the pass is open.'},
  {n:'The Sunless Hall',on:4,k:10,f:'At the end of the fells the ogres keep a hall dug into the mountain, and the Warlord’s last coin lies under the biggest of them.',won:'The last ogre falls, and the hall is yours, coin and all.'}];
-if(SV.march&&SV.march.og){SV.goldLost=(SV.goldLost||0)+(SV.march.gold||0);SV.march=null;save()}
 const OGHP=4200,soak=n=>n;
 const ogHp=(r,k)=>Math.round(OGHP*(1+.12*(r-1))*(1+.05*k));
 function ogSpawn(){const taken=G.en.filter(e=>e.ty==='ogre'&&!e.dead).map(e=>e.x);let l=rint(8),tries=0;while(tries++<12&&taken.some(x=>Math.abs(x-laneX(l))<1.3))l=rint(5);
@@ -7756,21 +7638,12 @@ function ogDraw(c2,e,pulse){if(e.rage){const s=scr(e.x,.03,e.z);c2.fillStyle=`rg
   if(e.st==='stompW'){ogPoly(c2,[scr(e.cx-.95,.03,e.z+1),scr(e.cx+.95,.03,e.z+1),scr(e.cx+.95,.03,.6),scr(e.cx-.95,.03,.6)],`rgba(230,30,30,${pulse*.55})`)}
   if(e.st==='ramW'||e.st==='ram'){ogPoly(c2,[scr(e.x-1.3,.03,e.z),scr(e.x+1.3,.03,e.z),scr(e.x+1.3,.03,RIVERZ),scr(e.x-1.3,.03,RIVERZ)],`rgba(240,150,30,${pulse*.5})`);
     const t=scr(e.x,3.6,e.z),w=60,f=clamp(1-(e.dmg0-e.hp)/(e.max*OGRAM),0,1);c2.fillStyle='rgba(0,0,0,.65)';c2.fillRect(t.x-w/2,t.y,w,5);c2.fillStyle='#f5b324';c2.fillRect(t.x-w/2,t.y,w*f,5);c2.font='900 24px Cinzel,Georgia,serif';c2.textAlign='center';c2.fillStyle='#ff9a3a';c2.fillText('!',t.x,t.y-6)}}
-/* ---- the end of a fight ---- */
-function endOgre(why){state='over';const r=G.og,M=SV.march||{r,camp:G.camp,kits:0,gold:0,og:1},n=OGR.length;SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows;
-  if(why==='win'){SV.wn=(SV.wn||0)+1;const hb=r>=n?3:1;SV.ironRoot=(SV.ironRoot||0)+hb;SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,r);M.gold+=G.gold;M.camp=G.camp;M.hp=G.hp;M.r=r+1;const qh=rnd()<1/3?3:0,eh=rnd()<1/3?3:0;if(qh)SV.herb=(SV.herb||0)+qh;if(eh){SV.eyeHerb=(SV.eyeHerb||0)+eh;SV.eyeFound=1}const hrow=['Found in the fells',[hb+' ironroot',qh?qh+' quickthorn':'',eh?eh+' eyebright':''].filter(Boolean).join(', ')+', for Sofie'];
-    if(r>=n){const add=Math.max(0,Math.min(M.gold,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.ogWins=(SV.ogWins||0)+1;SV.march=null;T=['The Sunless Hall is taken',OGR[n-1].won+' The gold is in the chest.'];rows=[['Gold brought home','+'+add.toLocaleString('en-US')+(add<M.gold?' (chest full)':'')],hrow];$('btnAgain').textContent='Home to the camp'}
-    else{SV.march=M;T=['Fight '+ROM8[r-1]+' is won',OGR[r-1].won];rows=[['Gold from this fight','+'+G.gold],['Gold carried',M.gold.toLocaleString('en-US')],hrow,['Tent',M.camp+' of '+G.cmax+' HP'],['Archer',G.hp+' of '+G.hmax+' HP']];$('btnAgain').textContent='To the map'}}
-  else{const lost=marchLost();T=[why==='camp'?'The tent has fallen':'The archer fell','The march is over, and the gold you carried is lost with it.'];rows=[['Gold lost',lost.toLocaleString('en-US')],['Fights won',(r-1)+' of '+n]]}
-  rows.push(['Time',fmt(G.t)],['Ogres felled',G.ogK||0]);save();applyOpen();
-  $('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('endUnl').hidden=true;G.result=why;show('ovEnd')}
-/* ---- starting the fells from the High Road map ---- */
-function startOgre(){if(state!=='map'||SV.march)return;SV.march={og:1,r:1,camp:expTentMax(),kits:3+takeKits(),gold:0,a:1,hp:hmaxNow()};save();openMarch()}
-$('mapOgre').onclick=startOgre;
+
+
 /* ---- Old Ulla speaks of the fells ---- */
 const ULLA_OGRE=['The bones have been restless since you took the Ember Gate, and they keep throwing the same pattern, a huge shape pacing back and forth across a road I have never seen.',
  'The marsh-folk speak of a path further east than any you have walked, where the bandits will not go and the ground shakes at night. The Warlord paid the ogres in coin to keep it, and now they hold the whole fell for themselves.',
- 'They are slow and enormous and they hit like a falling roof, so go there with a sound tent and a few of Sigrid’s badges in your pocket. You will find the new path on your map, past the Ash Steps.'];
+ 'They are slow and enormous and they hit like a falling roof, so go there with a strong palisade and a steady hand. The road on your map goes on past the Ash Steps and into the fells.'];
 function ullaOgreScene(){const n=NPCS.find(x=>x.t.id==='sham');if(!n)return;state='cut';CP.joy=null;CP.bub=null;$('campHud').hidden=true;fadeTo(()=>{CP.cut={n,i:0,cam:null,snap:true,lines:ULLA_OGRE,after:()=>{SV.ullaOgre=1;save();ullaEnd(300)}};document.body.classList.add('cutting');n.k.once('Interact');snd(220,.6,'sine',.05,330);
   const d=$('dlg');$('dlgName').textContent='Old Ulla';d.classList.remove('pick');show('dlg');ullaLine()})}
 /* ---------- your own tent: the potion chest and the belt you carry into a fight ---------- */
@@ -7826,10 +7699,10 @@ const SQ=[
   offer:'My stew needs something sharp, and Sofie says quickthorn is the sharpest thing in camp. Bring me three sprigs and I will make it worth your while.',
   goal:()=>'Bring the cook 3 quickthorn ('+Math.min(3,SV.herb||0)+'/3)',ready:()=>(SV.herb||0)>=3,
   hand:'That is the stuff, it already smells less like a boot. Take this potion, Sofie owes me one anyway.',pot:1,take:()=>{SV.herb-=3}},
- {id:'socks',n:'Thick Socks',g:'v:old',who:'the old man',av:()=>curReg()===2&&(SV.ascMax||1)===2,
-  offer:'I left two toes in the Frost Pass when I was young. Come back with all of yours, and with the tent in one piece, and I will believe you are better at this than I was.',
-  goal:()=>'Win a Frost Pass road without the tent losing health',ready:q=>!!q.ok,
-  hand:'Ten toes and a dry tent, well I never. Here, buy yourself some thicker socks.',gold:80},
+ {id:'socks',n:'Thick Socks',g:'v:old',who:'the old man',av:()=>(SV.ascMax||1)>=2,
+  offer:'I left two toes in the Frost Pass when I was young. Come back with all of yours, and with the camp in one piece, and I will believe you are better at this than I was.',
+  goal:()=>'Win a Frost Pass road without the camp losing health',ready:q=>!!q.ok,
+  hand:'Ten toes and a camp without a scratch, well I never. Here, buy yourself some thicker socks.',gold:80},
  {id:'pages',n:'Every Page',g:'n:qm',who:'Knut',av:()=>cdxSeenN().length>=10,
   offer:'An archer who has not read the archive is just a person holding a stick. Read every page you have filled in the Codex, and I will pay you for the effort.',
   goal:()=>{const s=cdxSeenN(),r=SV.cdxRead||{};return 'Read every Codex page you have filled ('+s.filter(e=>r[e.k]).length+'/'+s.length+')'},ready:()=>{const r=SV.cdxRead||{};return cdxSeenN().every(e=>r[e.k])},
@@ -7881,7 +7754,7 @@ function openQuests(){hide('ovCampMenu');state='cmenu';const rows=[];for(const d
   const where=s==='offer'?(d.who?'Talk to '+d.who:''):s==='done'?'Done':d.goal(q);rows.push(`<div class="qRow${s==='done'?' done':''}"><b>${d.n}</b><span>${where}</span></div>`)}
   $('qList').innerHTML=rows.length?rows.join(''):'<p class="note">Nobody in camp needs anything from you yet.</p>';show('ovQuests')}
 $('btnQuests').onclick=openQuests;$('btnQClose').onclick=()=>{hide('ovQuests');show('ovCampMenu')};
-/* ---------- the High Road: Quickthorn potions, the expedition tent, and the long march ---------- */
+/* ---------- the mountain roads and the potions you drink on them ---------- */
 const ROM8=['I','II','III','IV','V','VI','VII','VIII'];
 const MAR=[
  {n:'The Shepherd’s Track',len:40,tier:1,w:{grunt:1,runner:.3,axe:.12},f:'The bandits who fled Gallows Hill are hiding among the sheep pens, and the shepherds have gone up the mountain to wait it out.',won:'The shepherds come down again, and the sheep do not seem to have noticed anything.'},
@@ -7893,14 +7766,13 @@ const MAR=[
  {n:'The Frozen Tarn',len:70,tier:2,w:{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1},f:'A black lake lies under the ice, and there are fresh boot prints all along the far shore.',won:'The ice holds, and the boot prints lead nowhere now.'},
  {n:'The Old Keep',len:80,tier:2,w:{grunt:1,runner:.3,axe:.22,brute:.22,heavy:.14},f:'The paymaster keeps the Warlord’s coin in the old keep at the top of the road, behind the last of his hired swords.',won:'The paymaster is gone, and his chest goes home with you.'}];
 const exCount=()=>Object.keys(SV.ex||{}).filter(k=>SV.ex[k]).length,exAll=()=>exCount()>=6;
-const TENTPR=[250,500,900],expTentMax=lv=>10+3*(lv===undefined?(SV.tent||0):lv),stallOpen=()=>exCount()>=1;
+const stallOpen=()=>exCount()>=1;
 if(!SV.v5){SV.v5=1;SV.herb=(SV.herb||0)+4*exCount();save()}
 if(SV.wn===undefined){const M=SV.march;SV.wn=Object.values(SV.cl||{}).reduce((a,b)=>a+(+b||0),0)+Object.values(SV.ex||{}).filter(Boolean).length+8*(SV.marchWins||0)+6*(SV.ogWins||0)+(M?(M.r||1)-1:0);SV.wn=Math.min(SV.wn,Math.max(0,(SV.runs||0)-(SV.endRuns||0)));save()}
 if(((SV.marchBest||0)>=8||(SV.marchWins||0)>0)&&(SV.ascMax||1)<2){SV.ascMax=2;save()}
 
 /* ---- in battle: the potion and the repair kit ---- */
 const POTSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5fcf8a"/></svg>';
-const KITSVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M14.5 3.5l3-1.5 4.5 4.5-1.5 3-2-.6-2.4 2.4-3.4-3.4 2.4-2.4z" fill="#fff"/><path d="M11.4 9.2l3.4 3.4L5.6 21.8a2.4 2.4 0 0 1-3.4-3.4z" fill="#fff"/></svg>';
 const EYESVG='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-.9v4.2l5 8.3A3.4 3.4 0 0 1 15.7 22H8.3a3.4 3.4 0 0 1-2.9-5.3l5-8.3V4.2h-.9z" fill="#fff"/><path d="M7 15.2h10l1.6 2.7A1.9 1.9 0 0 1 17 20.6H7a1.9 1.9 0 0 1-1.6-2.7z" fill="#5aa8f0"/><ellipse cx="12" cy="17.6" rx="3" ry="1.6" fill="#fff"/><circle cx="12" cy="17.6" r=".9" fill="#1a3a6a"/></svg>';
 const PDEF={surge:{k:'surge',d:10},eye:{k:'eyeT',d:6},gsurge:{k:'gsT',d:10,also:'surge'},geye:{k:'geT',d:6,also:'eyeT'},iron:{k:'ironT',d:12}};
 function powExtraKey(){if(G.tut)return'';return PORDER.map(t=>{const n=beltLeftT(t),on=G[PDEF[t].k]>0;return n>0||on?t+n+(on?'a':''):''}).join('')}
@@ -7912,36 +7784,14 @@ function drinkPot(t){if(state!=='play'||!G||G.tut||beltLeftT(t)<=0)return;SV[POT
   const sv=t==='surge'||t==='gsurge',gl=!!POTS[t].glow;toast((gl?'Glowing ':'')+(sv?'Quickthorn surge!':t==='iron'?'Ironroot: your arrows slow their steps and attacks!':'Eyebright: every shot is true!'),POTS[t].c);
   if(sv){snd(520,.18,'triangle',.05,880);snd(880,.25,'sine',.04,1320)}else{snd(660,.2,'sine',.05,990);snd(990,.3,'sine',.04,1480)}if(gl)snd(1320,.35,'sine',.03,1760);burst(G.a.x,1.2,0,POTS[t].c,14,90)}
 const drinkSurge=()=>drinkPot('surge');
-function useKit(){if(state!=='play'||!G||!G.mr||!SV.march||SV.march.kits<=0||G.camp>=G.cmax)return;SV.march.kits--;G.camp=G.cmax;save();powK='';hudK='';
-  toast('The tent is mended','#7bb8e8');snd(300,.12,'square',.04,240);setTimeout(()=>snd(360,.12,'square',.04,300),140)}
 
-/* ---- the end of a road on the march ---- */
-function marchLost(){const M=SV.march;const lost=(M?M.gold||0:0)+(G?G.gold:0);SV.goldLost=(SV.goldLost||0)+lost;SV.march=null;return lost}
-function endMarch(why){state='over';const r=G.mr,M=SV.march||{r,camp:G.camp,kits:0,gold:0};SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows;
-  if(why==='win'){const sq=sqS('socks');if(sq&&sq.s==='on'&&(M.a||1)===2&&G.camp>=M.camp)sq.ok=1}
-  if(why==='win'){SV.wn=(SV.wn||0)+1;const eyeR=(M.a||1)>=2&&rnd()<.6,hb=eyeR?(r>=8?4:2):(r>=8?8:4);if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+hb;SV.eyeFound=1}else SV.herb=(SV.herb||0)+hb;const hrow=['Found on the road',hb+(eyeR?' eyebright':' quickthorn')+', for Sofie'];SV.marchBest=Math.max(SV.marchBest||0,r);M.gold+=G.gold;M.camp=G.camp;M.hp=G.hp;M.r=r+1;
-    const a=M.a||1;if(r>=8){if(a>=3&&!SV.ogreOpen)SV.ogreOpen=1;const nu=a>=(SV.ascMax||1);if(nu)SV.ascMax=a+1;const add=Math.max(0,Math.min(M.gold,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.marchWins=(SV.marchWins||0)+1;SV.march=null;
-      const RR=REGS[clamp(a,1,3)-1];T=[RR.r[7].n+' is taken',RR.r[7].won+' The gold is in the chest.'+(nu?(a>=3?' The Ash Steps are finished, and every road is walked.':' '+RR.n+' is finished, and a new path has opened.'):'')];rows=[['Gold brought home','+'+add.toLocaleString('en-US')+(add<M.gold?' (chest full)':'')],hrow];$('btnAgain').textContent='Home to the camp'}
-    else{SV.march=M;T=['Road '+ROM8[r-1]+' is taken',REGS[clamp(a,1,3)-1].r[r-1].won];rows=[['Gold from this road','+'+G.gold],['Gold carried',M.gold.toLocaleString('en-US')],hrow,['Tent',M.camp+' of '+G.cmax+' HP'],['Archer',G.hp+' of '+G.hmax+' HP']];$('btnAgain').textContent='To the map'}}
-  else{const lost=marchLost();T=[why==='camp'?'The tent has fallen':'The archer fell','The march is over, and the gold you carried is lost with it.'];rows=[['Gold lost',lost.toLocaleString('en-US')],['Roads taken',(r-1)+' of 8']]}
-  if(why==='win'){const kr=keyRoll();if(kr)rows.push(kr)}rows.push(['Time',fmt(G.t)],['Bandits stopped',G.kills]);save();applyOpen();
-  $('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('endUnl').hidden=true;G.result=why;show('ovEnd')}
 
-/* ---- the map of the High Road ---- */
+
+/* ---- painters for the mountain roads ---- */
 const MFR_HR={camp:[.50,.685],1:[.30,.628],2:[.68,.578],3:[.31,.515],4:[.31,.41],5:[.70,.37],6:[.40,.303],7:[.71,.245],8:[.49,.17]};
 const LO_HR={1:[-46,-4],2:[56,-6],3:[-54,-4],5:[50,-8],6:[-58,-2],7:[62,0],8:[0,-30]},BO_HR={8:[0,10]};
 const MFR_OG={camp:[.50,.685],1:[.31,.60],2:[.68,.52],3:[.33,.44],4:[.68,.36],5:[.34,.27],6:[.52,.175]};
 const LO_OG={1:[-46,-4],2:[56,-6],3:[-54,-4],4:[56,-4],5:[-56,-2],6:[0,-30]},BO_OG={6:[0,10]};
-let MFR2=MFR_HR,LO2=LO_HR,BO2=BO_HR;
-const ogMode=()=>SV.march?!!SV.march.og:regDone(),RDS=()=>ogMode()?OGR:REG().r;
-function mapSetMode(){const og=ogMode(),L=REG().lay;MFR2=og?MFR_OG:L.F;LO2=og?LO_OG:L.LO;BO2=og?BO_OG:L.BO}
-const GORGE=.462;
-let mT=70,mB=600;function mFit(){const P=$('mapPanel').getBoundingClientRect(),hd=$('mapHead').getBoundingClientRect();mT=Math.max(60,hd.bottom+6);mB=Math.min(H-40,(P.height?P.top:H*.75)-26)}
-const mY=f=>{const o=Math.min(70,(mB-mT)*.16);return mT+o+(f-.17)/(.685-.17)*(mB-mT-o-8)};
-const m2=k=>({x:mapX0+MFR2[k][0]*mapWc,y:mY(MFR2[k][1])});
-const rom=n=>{let s='';for(const[v,c]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=c;n-=v}return s};let ascSel=1;
-const m2l=k=>{const p=m2(k),s=msc(p.y),o=LO2[k]||[0,0];return{x:p.x+o[0]*s,y:p.y+o[1]*s}};
-const marchNext=()=>SV.march?SV.march.r:1;
 function hrPens(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);drawHouse(g,10,-4,.62,'#c9b48e','#6e3a1e',true);
   g.strokeStyle='#5a3d22';g.lineWidth=1.6;g.beginPath();g.ellipse(-14,10,22,9,0,0,6.3);g.stroke();for(let i=0;i<10;i++){const a=i/10*6.28;g.fillStyle='#5a3d22';g.fillRect(-14+Math.cos(a)*22-1,10+Math.sin(a)*9-5,2,6)}
   for(let i=0;i<6;i++){const x=-26+R()*24,y=6+R()*8;g.fillStyle='#efe9da';g.beginPath();g.ellipse(x,y,3.4,2.4,0,0,6.3);g.fill();ink(g,.8);g.stroke();g.fillStyle='#2a2420';g.beginPath();g.arc(x+3,y-.5,1.2,0,6.3);g.fill()}g.restore()}
@@ -7964,105 +7814,6 @@ function ogCairn(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);g.fillStyle
   g.strokeStyle='#4a2f18';g.lineWidth=3;g.beginPath();g.moveTo(16,3);g.lineTo(24,-22);g.stroke();g.fillStyle='#4a2f18';g.beginPath();g.ellipse(25,-25,4,6,.3,0,6.3);g.fill();g.restore()}
 const OGLM={camp:lmCamp,1:ogCairn,2:ogCairn,3:ogCairn,4:ogCairn,5:ogCairn,6:hrKeep};
 const HRLM={camp:lmCamp,1:hrPens,2:hrSpring,3:hrCharcoal,5:hrWolf,6:hrStones,7:hrTarn,8:hrKeep};
-function paintMarch(){
-  mapSetMode();const OG=ogMode(),P=OG?PAL_HR:REG().P;mpDpr=Math.min(1.5,devicePixelRatio||1);mapWc=Math.min(W,H*.64);mapX0=(W-mapWc)/2;mpGlow.length=0;
-  const cw=Math.round(W*mpDpr),ch=Math.round(H*mpDpr);mapBg.width=cw;mapBg.height=ch;mpBase=mkCv(cw,ch);mpBl=mkCv(cw,ch);mpS1=mkCv(Math.ceil(cw/2),Math.ceil(ch/2));mpS2=mkCv(Math.ceil(cw/4),Math.ceil(ch/4));mpS3=mkCv(Math.ceil(cw/8),Math.ceil(ch/8));
-  const g=mpBase.getContext('2d'),R=mkRng(41);g.setTransform(mpDpr,0,0,mpDpr,0,0);
-  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,P.sky[0]);gr.addColorStop(1,P.sky[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
-  for(let i=0;i<90;i++){const x=R()*W,y=R()*H;g.strokeStyle=`rgba(${P.skyL},${.05+R()*.07})`;g.lineWidth=1.2;g.beginPath();g.moveTo(x-9,y);g.quadraticCurveTo(x,y-4,x+9,y);g.stroke()}
-  mFit();const lcx=W/2,lcy=(mT+mB)/2,lrx=mapWc*.5,lry=(mB-mT)/2+40,LR=()=>mkRng(9);
-  g.fillStyle=P.rim;blobPath(g,lcx,lcy,lrx+18,lry+16,30,.07,LR());g.fill();
-  g.fillStyle=P.edge;blobPath(g,lcx,lcy,lrx+5,lry+5,30,.07,LR());g.fill();
-  gr=g.createLinearGradient(0,lcy-lry,0,lcy+lry);gr.addColorStop(0,P.land[0]);gr.addColorStop(.2,P.land[1]);gr.addColorStop(.5,P.land[2]);gr.addColorStop(1,P.land[3]);g.fillStyle=gr;blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.fill();
-  g.save();blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.clip();
-  for(let i=0;i<40;i++){const y=lcy+(R()-.5)*lry*2;g.fillStyle=y<H*.3?P.patch[0]:R()<.45?P.patch[1]:P.patch[2];g.beginPath();g.ellipse(lcx+(R()-.5)*lrx*2,y,26+R()*60,14+R()*30,R()*3,0,6.3);g.fill()}
-  for(let i=0;i<1200;i++){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;g.strokeStyle=y<H*.28?P.grass[0]:R()<.5?P.grass[1]:P.grass[2];g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*3);g.stroke()}
-  // the gorge
-  const gy=OG?-999:(m2(3).y+m2(4).y)/2,gp=[];for(let i=0;i<=30;i++){const x=lcx-lrx-30+i/30*(lrx*2+60);gp.push([x,gy+Math.sin(i*1.3)*5+(R()-.5)*6])}
-  const gs=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='miter';g.beginPath();gp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
-  if(!OG){gs(30,P.gorge[0]);gs(22,P.gorge[1]);gs(15,P.gorge[2]);gs(6,P.gorge[3])}
-  g.restore();g.save();ink(g,2.2);blobPath(g,lcx,lcy,lrx,lry,30,.07,LR());g.stroke();g.restore();
-  // mountains across the north
-  {const Rm=mkRng(23),b0=mT+46;g.fillStyle=P.ridge;g.beginPath();g.moveTo(lcx-lrx*1.1,b0+H*.04);for(let i=0;i<=12;i++)g.lineTo(lcx-lrx*1.1+i/12*lrx*2.2,b0-34-Rm()*26);g.lineTo(lcx+lrx*1.1,b0+H*.04);g.closePath();g.fill();
-   for(let i=0;i<8;i++){const x=lcx-lrx*1.05+i/7*lrx*2.1+(Rm()-.5)*20;drawPeak(g,x,b0,110+Rm()*40,90+Rm()*40,Rm,true)}
-   for(let i=0;i<6;i++){const x=lcx-lrx*.95+i/5*lrx*1.9+(Rm()-.5)*16;if(Math.abs(x-lcx)<40)continue;drawPeak(g,x,b0+H*.035,76+Rm()*30,58+Rm()*30,Rm,false)}}
-  // road
-  const keys=OG?['camp',1,2,3,4,5,6]:['camp',1,2,3,4,5,6,7,8],segs=[];for(let i=0;i<keys.length-1;i++)segs.push([m2(keys[i]),m2(keys[i+1])]);
-  const road=(w,c,d)=>{g.save();g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';if(d)g.setLineDash(d);g.beginPath();keys.forEach((k,i)=>{const p=m2(k);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.stroke();g.restore()};
-  road(17,P.road[0]);road(13,P.road[1]);road(8,P.road[2]);road(1.6,P.road[3],[4,8]);
-  // the rope bridge where the road crosses the gorge
-  if(!OG){const a=m2(3),b=m2(4),k=(gy-a.y)/(b.y-a.y),bx=a.x+(b.x-a.x)*k;lmBridge(g,{x:bx,y:gy},.62)}
-  // forest
-  const nodes=[...keys.map(m2),...keys.filter(k=>LO2[k]).map(m2l)],trees=[];let n=0,tries=0;
-  while(n<120&&tries++<3500){const x=lcx+(R()-.5)*lrx*2,y=lcy+(R()-.5)*lry*2;if(((x-lcx)/lrx)**2+((y-lcy)/lry)**2>.8)continue;if(y<mT+50)continue;if(Math.abs(y-gy)<22)continue;
-    if(segDist(x,y,segs)<22)continue;let ok=true;for(const q of nodes)if(Math.hypot(x-q.x,y-q.y)<52){ok=false;break}if(!ok)continue;
-    for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<15){ok=false;break}if(!ok)continue;trees.push({x,y,s:.62+y/H*.5,p:R()<.8});n++}
-  trees.sort((a,b)=>a.y-b.y);for(const t of trees)(P.tree==='snow'?snowPine:P.tree==='dead'?(t.p&&R()<.5?deadTree:(g,x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#2a2224';g.beginPath();g.ellipse(0,-3,7,5,0,0,6.3);g.fill();ink(g,1);g.stroke();g.restore()}):t.p?drawPine:drawTree)(g,t.x,t.y,t.s,R);
-  mpFlies.length=0;for(let i=0;i<16;i++){const t=trees[Math.floor(R()*trees.length)];if(t&&t.y>H*.35)mpFlies.push({x:t.x,y:t.y-14,ph:R()*6,sp:.5+R()})}
-  // landmarks, back to front
-  const R2=mkRng(13);for(const k of(OG?['camp',1,2,3,4,5,6]:['camp',1,2,3,5,6,7,8]).sort((a,b)=>m2l(a).y-m2l(b).y)){const p=k==='camp'?m2('camp'):m2l(k);(OG?OGLM:REG().LM)[k](g,p,msc(p.y),R2)}
-  // dusk light, colder than the roads east
-  g.save();g.globalCompositeOperation='soft-light';gr=g.createRadialGradient(W*.85,H*.03,10,W*.85,H*.03,H*.95);gr.addColorStop(0,`rgba(${P.soft})`);gr.addColorStop(1,'rgba(255,170,120,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation='multiply';gr=g.createLinearGradient(0,H*.15,0,H);gr.addColorStop(0,'rgba(110,120,170,0)');gr.addColorStop(1,`rgba(${P.mult})`);g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore();
-  gr=g.createRadialGradient(W/2,H*.44,H*.28,W/2,H*.44,H*.82);gr.addColorStop(0,'rgba(5,3,0,0)');gr.addColorStop(1,'rgba(5,3,0,.78)');g.fillStyle=gr;g.fillRect(0,0,W,H);
-  {const cx=mapX0+mapWc*.13,cy=mB-34;g.save();g.translate(cx,cy);g.globalAlpha=.85;g.strokeStyle='#d9b45a';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,6.3);g.stroke();g.beginPath();g.arc(0,0,15,0,6.3);g.stroke();
-   g.fillStyle='#b5342c';g.beginPath();g.moveTo(0,-27);g.lineTo(4.5,0);g.lineTo(-4.5,0);g.fill();g.fillStyle='#d9b45a';g.beginPath();g.moveTo(0,27);g.lineTo(4.5,0);g.lineTo(-4.5,0);g.fill();g.beginPath();g.moveTo(-25,0);g.lineTo(0,-3.5);g.lineTo(25,0);g.lineTo(0,3.5);g.closePath();g.fill();
-   g.font='700 10px Cinzel,Georgia,serif';g.textAlign='center';g.fillText('N',0,-31);g.restore()}
-  g.save();g.lineWidth=12;g.strokeStyle='#1a1007';g.strokeRect(6,6,W-12,H-12);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(13,13,W-26,H-26);g.lineWidth=.8;g.strokeRect(17,17,W-34,H-34);g.restore()}
-const mSnow=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random(),ph:Math.random()*6}));
-function marchAt(){const nx=marchNext(),k=nx>1?nx-1:'camp',p=m2(k);return{x:p.x+14,y:p.y+12}}
-function marchRender(dt){const g=mapBg.getContext('2d'),nx=marchNext();
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.drawImage(mpBase,0,0);g.setTransform(mpDpr,0,0,mpDpr,0,0);
-  for(let i=0;i<3;i++){const x=((mapT*9+i*240)%(W+300))-150,y=H*(.28+i*.2);g.fillStyle='rgba(5,10,20,.17)';g.beginPath();g.ellipse(x,y,110,46,-.2,0,6.3);g.fill()}
-  // smoke from the charcoal mound, the camp and the keep
-  const LAST=ogMode()?6:8;for(const[k,dx,dy,c]of ogMode()?[['camp',27,-8,'110,100,90'],[6,-52,-70,'60,55,55'],[6,46,-70,'60,55,55']]:[...REG().smoke.map(k=>[k,0,-2,curReg()===3?'60,50,50':'70,62,58']),['camp',27,-8,'110,100,90'],[8,-52,-70,'60,55,55'],[8,46,-70,'60,55,55']]){const p=k==='camp'?m2('camp'):m2l(k),s=msc(p.y);for(let i=0;i<5;i++){const t=((mapT*.3+i/5+(k===3?.4:0))%1);g.fillStyle=`rgba(${c},${.55*(1-t)})`;g.beginPath();g.arc(p.x+(dx+Math.sin(t*5+i)*5+t*10)*s,p.y+(dy-t*40)*s,(3+t*9)*s,0,6.3);g.fill()}}
-  for(const[dx,dy]of[[0,-80],[-57,-78],[57,-78]]){const p=m2l(LAST),s=msc(p.y);g.save();g.translate(p.x+dx*s,p.y+dy*s);g.scale(s,s);ink(g,1.3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-16);g.stroke();const t=mapT*5+dx;g.fillStyle='#4a1a3a';g.beginPath();g.moveTo(0,-16);g.quadraticCurveTo(7,-16+Math.sin(t)*3,15,-13+Math.sin(t+1)*2);g.quadraticCurveTo(7,-9+Math.sin(t)*2,0,-7);g.closePath();g.fill();g.stroke();g.restore()}
-  // fog over the roads ahead
-  for(let n=nx+1;n<=LAST;n++){const q=m2(n),Rf=mkRng(n*37),pts=[[q.x,q.y]];if(LO2[n]){const l=m2l(n);pts.push([l.x,l.y])}const A=m2(n-1);pts.push([(A.x+q.x)/2,(A.y+q.y)/2]);const s=msc(q.y);
-    for(const[cx,cy]of pts)for(let i=0;i<5;i++){const ox=(Rf()-.5)*70*s+Math.sin(mapT*.3+i)*8,oy=(Rf()-.5)*40*s+Math.cos(mapT*.25+i)*4,r=(38+Rf()*28)*s;const gr=g.createRadialGradient(cx+ox,cy+oy,1,cx+ox,cy+oy,r);gr.addColorStop(0,'rgba(52,56,72,.74)');gr.addColorStop(1,'rgba(52,56,72,0)');g.fillStyle=gr;g.beginPath();g.arc(cx+ox,cy+oy,r,0,6.3);g.fill()}}
-  // the next stretch of road
-  if(nx<=LAST){const a=marchAt(),b=m2(nx);g.save();g.lineCap='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle='rgba(20,5,0,.55)';g.lineWidth=5;g.setLineDash([9,7]);g.lineDashOffset=-mapT*26;g.stroke();g.strokeStyle='#e0402e';g.lineWidth=2.6;g.stroke();g.restore()}
-  let pos=marchAt(),dir=1,walk=false;
-  if(mapGo){const q=mapGo;q.d+=dt*110;let rem=q.d;pos=null;for(let i=0;i<q.pts.length-1;i++){const a=q.pts[i],b=q.pts[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);if(rem<=l){const k=rem/l;pos={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};dir=b.x>=a.x?1:-1;walk=true;break}rem-=l}
-    if(!pos){pos=q.pts[q.pts.length-1];if(!q.done){q.done=true;const x=q.x;setTimeout(()=>marchDepart(x),400)}}}
-  g.save();g.globalCompositeOperation='lighter';
-  for(const L of mpGlow){const f=1+Math.sin(mapT*(1+L.fl*2.5)+L.ph)*L.fl*.4,r=L.r*f;const gr=g.createRadialGradient(L.x,L.y,0,L.x,L.y,r);gr.addColorStop(0,`rgba(${L.c},.55)`);gr.addColorStop(1,`rgba(${L.c},0)`);g.fillStyle=gr;g.beginPath();g.arc(L.x,L.y,r,0,6.3);g.fill()}
-  for(const F of mpFlies){const x=F.x+Math.sin(mapT*F.sp+F.ph)*12,y=F.y+Math.cos(mapT*F.sp*1.3+F.ph)*7,a=.35+.35*Math.sin(mapT*.9+F.ph*2);if(a<=0)continue;const gr=g.createRadialGradient(x,y,0,x,y,5);gr.addColorStop(0,`rgba(220,255,140,${a})`);gr.addColorStop(1,'rgba(220,255,140,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,5,0,6.3);g.fill()}
-  {const gr=g.createRadialGradient(pos.x,pos.y-10,0,pos.x,pos.y-10,26);gr.addColorStop(0,'rgba(255,200,120,.45)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.beginPath();g.arc(pos.x,pos.y-10,26,0,6.3);g.fill()}
-  g.restore();mapArcher(g,pos,walk,dir);
-  // weather: snow on the high ground, a blizzard in the pass, embers on the steps
-  {const fx=ogMode()?'snow':REG().P.fx;if(fx==='embers'){for(const f of mSnow){const y=H-((f.y+mapT*.035*f.s)%1)*H,x=(f.x*W+Math.sin(mapT*.9+f.ph)*14+W)%W;g.globalAlpha=.3+.5*(y/H);g.fillStyle=f.s>.9?'#ffb347':'#ff6a2a';g.beginPath();g.arc(x,y,.8+f.s*.8,0,6.3);g.fill()}}
-   else{const deep=fx==='blizzard'?1:.55;g.fillStyle='rgba(240,246,255,.8)';for(const f of mSnow){const y=((f.y+mapT*.02*f.s*(deep>.9?1.8:1))%1)*H*deep,x=(f.x*W+Math.sin(mapT*.8+f.ph)*10+mapT*(deep>.9?18:0)+W*4)%W;g.globalAlpha=.25+.5*(1-y/(H*deep));g.beginPath();g.arc(x,y,1+f.s,0,6.3);g.fill()}}g.globalAlpha=1}
-  for(let i=0;i<2;i++){const x=((mapT*14+i*190)%(W+60))-30,y=H*(.2+i*.07)+Math.sin(mapT*2+i)*5,f=Math.sin(mapT*10+i)*3;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.6;g.beginPath();g.moveTo(x-6,y-f);g.quadraticCurveTo(x,y+2,x+6,y-f);g.stroke()}
-  mapTilt(dt,mapGo&&pos?pos.y:m2(Math.min(LAST,mapSel||nx)).y);marchPlace()}
-function marchPlace(){for(const b of $('mapNodes').children){const n=+b.dataset.n,p=m2(n),s=msc(p.y),o=BO2[n]||[0,0];b.style.left=(p.x+o[0]*s)+'px';b.style.top=(p.y+o[1]*s)+'px'}}
-function marchNodes(){const nx=marchNext();$('mapNodes').innerHTML=RDS().map((x,i)=>{const n=i+1,done=n<nx,open=n===nx;return`<button class="mnode${done?' done':open?' open':' lock nol'}${n===mapSel?' sel':''}" data-n="${n}">${done?'✓':open?ROM8[i]:'?'}<i>${open||done?x.n:'Unknown'}</i></button>`}).join('')}
-function marchInfo(){const ah=$('mapPanel').offsetHeight;marchInfo0();if(mpBase&&Math.abs($('mapPanel').offsetHeight-ah)>2){paintMarch();marchNodes()}}
-function marchInfo0(){const M=SV.march,nx=marchNext(),dn=false,n=Math.min(mapSel||nx,RDS().length),R=RDS()[n-1],max=expTentMax();
-  $('mapCount').textContent=M?(ogMode()?'Fight '+nx+' of '+OGR.length:'Road '+nx+' of 8'):ogMode()?'Six fights':'Eight roads';
-  $('mapName').textContent=n<=nx?R.n:'Uncharted';
-  const st=$('mapStat');st.hidden=false;$('mapAsc').hidden=true;
-  const a=M?M.a||1:curReg();
-  const ch=(l,v)=>`<span class="chip">${l} <b>${v}</b></span>`;$('mapLine').hidden=true;
-  st.innerHTML=M?ch('Tent',M.camp+'/'+max)+ch('Archer',marchHp()+'/'+hmaxNow())+ch('Gold',M.gold.toLocaleString('en-US')):a>1&&!ogMode()?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'';st.hidden=!st.innerHTML;
-  $('mapGo').hidden=dn;$('mapGo').textContent=M?'March on':'Set out';$('mapAll').hidden=true;
-  const k=$('mapKit');k.hidden=!M;if(M){k.disabled=false;k.textContent='Go to the tent'}
-  $('mapOgre').hidden=!!M||!SV.ogreOpen||ogMode();const h=$('mapHome');h.hidden=!M;if(M)h.textContent='Go home';$('mapBack').hidden=!!M}
-function marchSel(n){mapSel=n;marchNodes();marchInfo();snd(520,.06,'sine',.04)}
-function openMarch(){mapMode='march';state='map';CP.joy=null;mapGo=null;mapSel=marchNext();mapSetMode();$('mapTitle').textContent=ogMode()?'The Ogre Fells':REG().n;
-  show('mapUI');marchInfo0();paintMarch();mpFoc=m2(Math.min(mapSel,RDS().length)).y;marchNodes();show('mapUI');document.body.classList.add('maping');snd(196,.4,'triangle',.05,294)}
-function marchGo(){if(mapGo)return;if(!SV.march){SV.march=regDone()?{og:1,r:1,camp:expTentMax(),kits:3+takeKits(),gold:0,a:1,hp:hmaxNow()}:{r:1,camp:expTentMax(),kits:3+takeKits(),gold:0,a:curReg(),hp:hmaxNow()};save()}const r=SV.march.r;mapSel=r;marchNodes();
-  state='mapgo';$('mapPanel').classList.add('leave');mapGo={x:r,pts:[marchAt(),m2(r)],d:0,done:false};snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),450)}
-function marchDepart(r){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');mapGo=null;state='travel';
-  $('trNum').textContent=(ogMode()?'The Ogre Fells':REG().n)+' · '+ROM8[r-1];$('trName').textContent=RDS()[r-1].n;$('trLine').textContent=RDS()[r-1].f;
-  const t=$('trRoute');t.classList.remove('run');void t.offsetWidth;t.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
-  trStart=()=>{hide('ovTravel');state='camp';startMarchRoad(r)}}
-function startMarchRoad(r){if(state!=='camp')return;perfReset();state='leaving';fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(ogMode())newGame(false,2,1,0,r);else newGame(false,MAR[r-1].tier,1,r)})}
-$('mapKit').onclick=enterXT;
-$('mapHome').onclick=()=>{const M=SV.march;if(!M||mapGo)return;const add=Math.max(0,Math.min(M.gold,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;SV.march=null;save();
-  closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5);campHud();snd(880,.12,'sine',.06,1320)};
-$('ascL').onclick=()=>{if(ascSel>1){ascSel--;marchInfo();snd(440,.06,'sine',.04)}};
-$('ascR').onclick=()=>{if(ascSel<(SV.ascMax||1)){ascSel++;marchInfo();snd(560,.06,'sine',.04)}};
 /* ---------- three regions instead of three ascents: the High Road, the Frost Pass and the Ash Steps ---------- */
 const FPN=[
  ['The Snowed Huts','The herders’ huts are buried to the eaves, and somebody has dug the doors out from the inside.','The herders can have their huts back, snow and all.'],
@@ -8115,32 +7866,26 @@ const REGS=[
  {n:'The High Road',r:MAR,lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_HR,smoke:[3]},
  {n:'The Frost Pass',r:regMk(FPN),lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_FP,smoke:[3]},
  {n:'The Ash Steps',r:regMk(ASN),lay:{F:MFR_HR,LO:LO_HR,BO:BO_HR},LM:HRLM,P:PAL_AS,smoke:[3]}];
-const takeKits=()=>{const n=SV.kitX||0;SV.kitX=0;return n};
-const curReg=()=>SV.march&&!SV.march.og?clamp(SV.march.a||1,1,3):clamp(SV.ascMax||1,1,3),REG=()=>REGS[curReg()-1],regDone=()=>(SV.ascMax||1)>=4&&!SV.march;
+const curReg=()=>clamp(SV.ascMax||1,1,3),REG=()=>REGS[curReg()-1],regDone=()=>(SV.ascMax||1)>=4;
 /* old saves: regions you already reached have been talked about */
 if(!SV.v6){SV.v6=1;const am=SV.ascMax||1;if(am>=2)SV.ullaFP=1;if(am>=3)SV.ullaAS=1;save()}
 /* Old Ulla tells you about each new region */
 const ULLA_FP=['The bones went cold in my hands last night, and they kept showing me the same picture of a pass buried in snow, high above the road you have just walked.',
  'The bandits who ran from the Old Keep have climbed up into the Frost Pass, where the Warlord’s quartermaster keeps his winter stores in a hold cut into the ice.',
- 'The High Road is finished now, so you will not be needing it again. The Frost Pass is on your map, so wrap up warm before you go.'];
+ 'The road on your map climbs on past the High Road into the Frost Pass, so wrap up warm before you go.'];
 const ULLA_AS=['The bones came out of the fire black and still too hot to touch, which is never a good sign for anybody.',
  'Past the Frost Pass the mountain is awake, and the last of the Warlord’s men have fled up the Ash Steps to his treasurer and whatever gold he has left.',
- 'The Frost Pass is behind you for good. The Ash Steps are on your map now, and I hope your boots are thicker than they look.'];
+ 'The road on your map goes on past the Frost Pass and up the Ash Steps, and I hope your boots are thicker than they look.'];
 function ullaRegScene(k){const n=NPCS.find(x=>x.t.id==='sham');if(!n)return;state='cut';CP.joy=null;CP.bub=null;$('campHud').hidden=true;fadeTo(()=>{CP.cut={n,i:0,cam:null,snap:true,lines:k==='FP'?ULLA_FP:ULLA_AS,after:()=>{SV['ulla'+k]=1;if(k==='AS')SV.ullaFP=1;save();ullaEnd(300)}};document.body.classList.add('cutting');n.k.once('Interact');snd(220,.6,'sine',.05,330);
   const d=$('dlg');$('dlgName').textContent='Old Ulla';d.classList.remove('pick');show('dlg');ullaLine()})}
 const ullaRegDue=()=>(SV.ascMax||1)>=3&&!SV.ullaAS?'AS':(SV.ascMax||1)>=2&&!SV.ullaFP?'FP':null;
-/* ---------- Sofie the herbalist and Torvald the tentmaker, by the east gate ---------- */
+/* ---------- Sofie the herbalist, by the east gate ---------- */
 const STALLS=[
  {id:'sofie',x:17.2,z:-5.5,yaw:0,kk:{m:'Rogue',show:[]},name:'Sofie',title:'Herbalist',open:false,dlg:1,
   hiShut:['I have the pots and the fire ready, but nothing to brew until somebody brings me quickthorn from the roads east of the gate.','Quickthorn only grows along the roads east of the gate, so walk one of them and I will have something on this shelf when you come back.','Every potion I make starts with a sprig of quickthorn, and you will find it on the roads beyond the east gate.'],
   hiOpen:['Any traveller would pay forty for one of these, but you carried the herbs in yourself, so fifteen will do.','Every road you walk brings back a little more quickthorn, and every handful of it is another potion on my shelf.','Drink it when the road gets crowded and not a moment before, because the surge does not last long.','If you drink a second one while the first is still working, it simply keeps you going for longer.'],
   hiEmpty:['The shelf is bare until you bring me more quickthorn, so walk another road and I will brew the moment you are back.','You have bought every potion I could make, which is flattering, but I need more quickthorn before I can make another.'],
-  buy:['Mind the cork, because it has a habit of flying off when you least expect it.','That one came out a little greener than usual, which is always a good sign.','Drink it quickly, because it tastes a good deal better that way.','Another one off the shelf, and you earned every drop of it.']},
- {id:'torv',x:21.6,z:-5.5,yaw:0,kk:{m:'Barbarian',show:[]},name:'Torvald',title:'Tentmaker',open:false,dlg:1,
-  hiShut:['A tent is only as good as the places it has seen, and you have not walked a single road yet, so come back when you have.','I make tents for people who leave the camp, and so far you have only been as far as the river.'],
-  hiOpen:['Canvas, rope and good ash poles are all a tent needs, along with a little of my know-how, which is the expensive part.','Bandits cut the ropes before they do anything else, so the first thing I do with any tent is double them.','I have patched tents from here to the sea, and I can tell yours has been somewhere rough.','On the High Road your tent is all you have, so let me make it a proper one before you go.'],
-  hiMax:['There is nothing more I can do to that tent without turning it into a house, and you would never get a house up the High Road.','That is the finest tent I have ever stitched, so try to bring it back in one piece.'],
-  buy:['That tent will outlast the bandits, and very likely me as well.','I doubled the stitching on the side the arrows tend to come from.','Mind the new poles, because they are still a little green.']}];
+  buy:['Mind the cork, because it has a habit of flying off when you least expect it.','That one came out a little greener than usual, which is always a good sign.','Drink it quickly, because it tastes a good deal better that way.','Another one off the shelf, and you earned every drop of it.']}];
 let stallsBuilt=false;const STSC=1.22;
 function cellTex(src,cells){const im=src.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const cs=im.width/8;
   for(const k in cells){const[r,cc]=k.split(',').map(Number),d=x.getImageData(cc*cs,r*cs,cs,cs),p=d.data,t=new THREE.Color(cells[k]);let m=0;for(let i=0;i<p.length;i+=4)m+=(p[i]+p[i+1]+p[i+2])/3;m/=p.length/4;
@@ -8178,10 +7923,10 @@ function buildStall(S){const st=new THREE.Group();st.position.set(S.x,0,S.z);st.
     NPCS.push({t:S,g,k,x:S.x,z:S.z,ph:rnd()*6,talk:0,nr:2.9,h:3.6,ly:3.25,zone:S.zone})}
 function buildStalls(){stallsBuilt=true;for(const S of STALLS)if(!S.late)buildStall(S)}
 function stallsTick(dt){if(!stallsBuilt)buildStalls();const on=stallOpen();
-  for(const S of STALLS){S.open=on;S.lines=!on?S.hiShut:S.id==='sofie'&&!(SV.herb>0)?S.hiEmpty:S.id==='torv'&&(SV.tent||0)>=3?S.hiMax:S.hiOpen;S.hi=null;S.open=true;S.shut=!on;if(S.glow)S.glow.material.opacity=.55+Math.sin(performance.now()/500)*.2}}
+  for(const S of STALLS){S.open=on;S.lines=!on?S.hiShut:S.id==='sofie'&&!(SV.herb>0)?S.hiEmpty:S.hiOpen;S.hi=null;S.open=true;S.shut=!on;if(S.glow)S.glow.material.opacity=.55+Math.sin(performance.now()/500)*.2}}
 function stallTalk(S){if(state!=='camp')return;const n=NPCS.find(q=>q.t===S);if(!n)return;state='stalltalk';CP.joy=null;
   $('dlgName').textContent=S.name;$('dlg').classList.add('pick');$('dlgTxt').textContent=S.shut?say(S.lines):sayP(S.id,S.lines);$('dlgNext').hidden=true;
-  $('dlgPick').innerHTML=(S.shut?'':`<button class="dpk" data-st="buy"><b>${S.id==='sofie'?'Buy potions':'Improve my tent'}</b></button>`)+'<button class="dpk" data-st="leave"><b>Leave</b></button>';show('dlg');n.k.once&&n.k.once('Interact');snd(520,.1,'sine',.05,700);stallTalk.n=n}
+  $('dlgPick').innerHTML=(S.shut?'':`<button class="dpk" data-st="buy"><b>Buy potions</b></button>`)+'<button class="dpk" data-st="leave"><b>Leave</b></button>';show('dlg');n.k.once&&n.k.once('Interact');snd(520,.1,'sine',.05,700);stallTalk.n=n}
 $('dlg').addEventListener('click',e=>{if(state!=='stalltalk')return;const b=e.target.closest('.dpk');if(!b||!b.dataset.st)return;const n=stallTalk.n;hide('dlg');$('dlg').classList.remove('pick');state='camp';CP.closed=n;if(b.dataset.st==='buy')openShop(n)});
 /* ---------- Old Ulla's thanks, once every road is walked ---------- */
 const ULLA_LINES=['You have walked every road east of the gate and come back from each of them. Every night I read the bones for you, and every night they said you would die in the marsh, so I am glad to be wrong for once.',
@@ -8229,10 +7974,10 @@ function witchDraw(c2,pulse){for(const c of G.curses||[]){const lock=c.t<=0,pts=
     const w=c.w,p=scr(w.x,1.4*w.sz+(w.lev||0),w.z),q=scr(c.x,.05,0);c2.globalAlpha=.35;c2.setLineDash([5,7]);c2.lineWidth=1.5;c2.beginPath();c2.moveTo(p.x,p.y);c2.lineTo(q.x,q.y);c2.stroke();c2.setLineDash([]);c2.globalAlpha=1}
   const C=G.cu;if(!C)return;let y=0;const t=scr(G.a.x,2.6,0);for(const k in C)if(C[k]>0){c2.font='800 12px Nunito,sans-serif';c2.textAlign='center';const s=WNAME[k]+' '+Math.ceil(C[k])+'s',w=c2.measureText(s).width+12;
     c2.fillStyle='rgba(0,0,0,.6)';c2.fillRect(t.x-w/2,t.y-y-14,w,16);c2.fillStyle=WCOL[k];c2.fillText(s,t.x,t.y-y-2);y+=18}}
-/* ---------- the inside of your expedition tent: mend it, rest in it, restock the belt ---------- */
+/* ---------- the inside of your own tent: the gold chest and the potion chest ---------- */
 const XS=new THREE.Scene(),XCOL=[],XFL=[],XT={built:false,near:null,closed:null,wait:0,mode:null,tear:[]};
 const XROOM={x0:-3.5,x1:3.5,z0:-3.9,z1:3.9},XSP={kit:{x:-2.3,z:-1.7,n:'Patch kit'},bed:{x:2.3,z:-1.7,n:'Bedroll'},chest:{x:0,z:-3.1,n:'Potion chest'}};
-const inXT=()=>!!CA&&CA.g.parent===XS,hmaxNow=()=>HPMAX+((SV.heal||{}).heart||0),marchHp=()=>{const M=SV.march;return M&&M.hp!=null?clamp(M.hp,1,hmaxNow()):hmaxNow()};
+const inXT=()=>!!CA&&CA.g.parent===XS,hmaxNow=()=>HPMAX+((SV.heal||{}).heart||0);
 function xcandle(x,y,z,k){icyl(.05,.06,.22,'#efe4c8',x,y+.11,z,XS,8);const f=glow('#ffc46a',.8,x,y+.3,z,XS);const l=new THREE.PointLight(0xffa24a,k||1.3,8,1.6);l.position.set(x,y+.5,z);XS.add(l);XFL.push({l,f,base:l.intensity,ph:rnd()*9})}
 function buildXT(){XT.built=true;XS.background=lin('#0b0705');
   XS.add(new THREE.HemisphereLight(0xffe6c0,0x3a2a1a,.6));const dl=new THREE.DirectionalLight(0xffe2b8,.45);dl.position.set(-3,10,5);XS.add(dl);
@@ -8266,10 +8011,8 @@ function buildXT(){XT.built=true;XS.background=lin('#0b0705');
   xcandle(-1.1,.04,-.2,1.4);xcandle(1.1,.04,-.2,1.4);
   {const g=glow('#7aa0ff',1.3,0,.9,4.7,XS);g.material.opacity=.35;const l=new THREE.PointLight(0x6f8fff,.6,5,1.6);l.position.set(0,1.4,4.8);XS.add(l)}}
 function xtLook(){for(const m of XT.kitM||[])m.visible=!XT.home;for(const m of XT.goldM||[])m.visible=!!XT.home}
-function xtMend(){for(const t of XT.tear)t.visible=!!SV.march&&SV.march.camp<expTentMax()}
 /* going in from the map and back out */
-function enterXT(){if(state!=='map'||!SV.march||mapGo)return;state='xtentgo';CP.joy=null;fadeTo(()=>{hide('mapUI');document.body.classList.remove('maping');if(!XT.built)buildXT();XT.home=false;xtLook();XS.add(CA.g);IP={x:0,z:3.3,ang:0,k:0,vx:0,vz:0};XT.near=null;XT.closed=null;XT.wait=0;xtMend();state='xtent';snd(196,.4,'triangle',.05,262)})}
-function leaveXT(){if(state!=='xtent')return;state='xtentgo';CP.joy=null;fadeTo(()=>{CS.add(CA.g);if(XT.home){XT.home=false;state='camp';$('campHud').hidden=false;CP.x=OWN.x;CP.z=OWN.z+2.6;CP.ang=0;CP.ownClosed=true;CP.near=null;campHud()}else openMarch()})}
+function leaveXT(){if(state!=='xtent')return;state='xtentgo';CP.joy=null;fadeTo(()=>{CS.add(CA.g);XT.home=false;state='camp';$('campHud').hidden=false;CP.x=OWN.x;CP.z=OWN.z+2.6;CP.ang=0;CP.ownClosed=true;CP.near=null;campHud()})}
 function enterHome(){if(state!=='camp')return;state='leaving';CP.joy=null;CP.bub=null;fadeTo(()=>{$('campHud').hidden=true;if(!XT.built)buildXT();XT.home=true;xtLook();XS.add(CA.g);IP={x:0,z:3.3,ang:0,k:0,vx:0,vz:0};XT.near=null;XT.closed=null;XT.wait=0;state='xtent';snd(196,.4,'triangle',.05,262)})}
 function xtUpdate(dt){
   let mx=0,mz=0;if(state==='xtent'){if(CP.joy){mx=CP.joy.vx;mz=CP.joy.vy}if(keys.l)mx-=1;if(keys.r)mx+=1;if(keys.u)mz-=1;if(keys.d)mz+=1;const m=Math.hypot(mx,mz);if(m>1){mx/=m;mz/=m}}
@@ -8290,17 +8033,187 @@ function xtDraw2d(){c2.clearRect(0,0,W,H);c2.textAlign='center';c2.lineJoin='rou
   const lab=(x,y,z,a,col)=>{const p=iscr(x,y,z);if(p.b)return;const bob=Math.sin(t*2.4)*3;c2.font='700 14px Cinzel,Georgia,serif';c2.strokeStyle='rgba(0,0,0,.85)';c2.lineWidth=4;c2.strokeText(a,p.x,p.y+bob);c2.fillStyle=col;c2.fillText(a,p.x,p.y+bob)};
   if(XT.home)lab(XSP.kit.x,1.7,XSP.kit.z,SV.gold.toLocaleString('en-US')+' / '+chestMax().toLocaleString('en-US')+' gold','#f3d27a');else{lab(XSP.kit.x,1.7,XSP.kit.z,XSP.kit.n,'#f3d27a');lab(XSP.bed.x,1.4,XSP.bed.z,XSP.bed.n,'#ffb08a')}lab(XSP.chest.x,1.9,XSP.chest.z,XSP.chest.n,'#9ff0bf');lab(0,1.5,4.3,XT.home?'Back to the camp':'Back to the map','#f3d27a')}
 /* ---------- the little panels ---------- */
-function openXT(k){if(k==='gold')return;if(k==='chest'){CP.joy=null;openOwn();return}
-  XT.mode=k;state='xtpanel';CP.joy=null;xtRender();show('ovXT');snd(392,.12,'sine',.05,523)}
+function openXT(k){if(k==='chest'){CP.joy=null;openOwn()}}
 function closeXT(){hide('ovXT');state='xtent';save()}
-function xtRender(){const M=SV.march;if(!M)return;const mx=expTentMax(),hm=hmaxNow(),hp=marchHp(),bd=SV.badge||0,row=(a,b)=>`<div class="sgold">${a} <b>${b}</b></div>`,b=$('xtGo');
-  if(XT.mode==='kit'){$('xtT').textContent='Patch kit';$('xtRows').innerHTML=row('Tent',M.camp+' of '+mx)+row('Repair kits',M.kits);b.textContent=M.camp>=mx?'The tent is whole':M.kits>0?'Mend the tent':'No repair kits left';b.disabled=!(M.kits>0&&M.camp<mx);$('xtNote').textContent=''}
-  else{$('xtT').textContent='Bedroll';$('xtRows').innerHTML=row('Archer',hp+' of '+hm)+row('Heal badges',bd);b.textContent=hp>=hm?'You are well':bd>0?'Use a heal badge':'No heal badges';b.disabled=!(bd>0&&hp<hm);$('xtNote').textContent=bd<=0&&hp<hm?'Sigrid sells heal badges at the camp.':''}}
-$('xtGo').onclick=()=>{const M=SV.march;if(!M||state!=='xtpanel')return;
-  if(XT.mode==='kit'){const mx=expTentMax();if(M.kits<=0||M.camp>=mx)return;M.kits--;M.camp=mx;xtMend();snd(300,.12,'square',.04,240);setTimeout(()=>snd(360,.12,'square',.04,300),140)}
-  else{if((SV.badge||0)<=0||marchHp()>=hmaxNow())return;SV.badge--;M.hp=hmaxNow();snd(520,.18,'triangle',.05,880);setTimeout(()=>snd(880,.25,'sine',.04,1320),120)}
-  save();xtRender()};
 $('xtDone').onclick=closeXT;
+/* ---------- the long road: every expedition on one winding path, one road after another ---------- */
+const EXCAMP=()=>10+2*((SV.heal||{}).camp||0);
+let PRUN=null;
+const PZ=[
+ {k:'east',n:'The Roads East',N:6,base:'#527a3a',land:['#77a04c','#46703a'],patch:['rgba(230,200,110,.10)','rgba(10,40,20,.18)'],grass:['rgba(20,50,20,.3)','rgba(190,210,120,.17)'],road:['rgba(15,8,2,.55)','#6e5230','#a4844f','rgba(60,40,15,.7)'],fx:'flies'},
+ {k:'hr',n:'The High Road',a:1,N:8,base:'#56704a',land:['#7f9468','#4a6440'],patch:['rgba(220,225,230,.10)','rgba(10,30,20,.2)'],grass:['rgba(255,255,255,.14)','rgba(20,45,25,.28)'],road:['rgba(15,8,2,.55)','#6a5032','#a08354','rgba(60,40,15,.7)'],fx:'snowlight'},
+ {k:'fp',n:'The Frost Pass',a:2,N:8,base:'#b7c4d0',land:['#e8eef4','#a9b8c8'],patch:['rgba(255,255,255,.35)','rgba(80,110,150,.14)'],grass:['rgba(255,255,255,.4)','rgba(90,110,140,.18)'],road:['rgba(30,30,50,.4)','#7c6e5e','#b8a88e','rgba(60,40,15,.55)'],fx:'snow'},
+ {k:'as',n:'The Ash Steps',a:3,N:8,base:'#463b37',land:['#5e4e46','#2f2725'],patch:['rgba(255,110,40,.07)','rgba(0,0,0,.25)'],grass:['rgba(0,0,0,.28)','rgba(170,150,130,.12)'],road:['rgba(0,0,0,.6)','#3e322c','#6a5a4e','rgba(255,120,50,.35)'],fx:'embers'},
+ {k:'og',n:'The Ogre Fells',N:6,base:'#5c5468',land:['#7e6c84','#454054'],patch:['rgba(170,90,150,.14)','rgba(15,15,25,.22)'],grass:['rgba(160,95,150,.28)','rgba(25,25,35,.28)'],road:['rgba(10,5,10,.55)','#5e4a46','#8e7866','rgba(40,25,20,.7)'],fx:'mist'}];
+const PATH=[];PZ.forEach((z,zi)=>{z.p0=PATH.length;for(let i=1;i<=z.N;i++)PATH.push({z:zi,i})});
+function pInfo(p){const s=PATH[p],z=PZ[s.z];return z.k==='east'?EXP[s.i-1]:z.k==='og'?OGR[s.i-1]:REGS[z.a-1].r[s.i-1]}
+const pStars=p=>(SV.pst&&SV.pst[p])||0,pDone=p=>pStars(p)>0,
+  // the Ogre Fells wait for Chapter 2, unless you have already fought there
+  ogLock=()=>!SV.c2seen&&!((SV.ogBest||0)>0||PATH.some((s,p)=>s.z===4&&pDone(p))),pLock=p=>!!PATH[p]&&PATH[p].z===4&&ogLock(),
+  pOpen=p=>p<=(SV.pth||0)&&p<PATH.length&&!pLock(p),pTotal=()=>PATH.reduce((a,_,p)=>a+pStars(p),0);
+const pLabel=p=>{const s=PATH[p],z=PZ[s.z];return z.n+' · '+(z.k==='og'?'Fight ':'Road ')+ROM8[s.i-1]};
+
+/* old saves: what you walked before is walked now, with three stars; a march left half done brings its gold home */
+if(!SV.v7){SV.v7=1;SV.pst=SV.pst||{};const M=SV.march,am=SV.ascMax||1,d=[];
+  for(let i=1;i<=6;i++)d.push(exDone(i));
+  for(let a=1;a<=3;a++)for(let i=1;i<=8;i++)d.push(am>a||!!(M&&!M.og&&(M.a||1)===a&&i<(M.r||1)));
+  for(let i=1;i<=6;i++)d.push((SV.ogWins||0)>0||(SV.ogBest||0)>=i||!!(M&&M.og&&i<(M.r||1)));
+  d.forEach((x,p)=>{if(x)SV.pst[p]=3});let n=0;while(n<d.length&&d[n])n++;SV.pth=n;
+  if(M){const add=Math.max(0,Math.min(M.gold||0,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add}
+  SV.march=null;save()}
+SV.march=null;
+
+/* ---- fighting a road ---- */
+function pStart(p){if(state!=='camp'||!pOpen(p))return;const s=PATH[p],z=PZ[s.z];PRUN={p,a:z.a||1};perfReset();state='leaving';
+  fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east')newGame(false,EXP[s.i-1].tier,s.i);else if(z.k==='og')newGame(false,2,1,0,s.i);else newGame(false,MAR[s.i-1].tier,1,s.i)})}
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex||1},z=PZ[s.z],I=pInfo(Math.max(0,p)),first=!pDone(p),last=s.i===z.N;
+  SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows=[];G.toMap=true;
+  if(why==='win'){SV.wn=(SV.wn||0)+1;const st=G.camp>=G.cmax*.85?3:G.camp>=G.cmax*.5?2:1,old=pStars(p);SV.pst=SV.pst||{};if(p>=0&&st>old)SV.pst[p]=st;if(p===(SV.pth||0))SV.pth=p+1;
+    rows.push(['Stars',starTxt(Math.max(st,old))+(st>old&&!first?' (new best)':'')]);
+    let pay=first?G.gold:Math.round(G.gold/2),note=first?'':' (half, walked before)';if(z.k==='east'&&first){pay+=EXGOLD;note=' (incl. '+EXGOLD+' reward)'}
+    const add=Math.max(0,Math.min(pay,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;if(add<pay)note+=' (chest full)';rows.push(['Gold brought home','+'+add.toLocaleString('en-US')+note]);
+    const half=n=>first?n:Math.ceil(n/2);
+    if(z.k==='east'){SV.ex=SV.ex||{};SV.ex[s.i]=1;if(first){SV.herb=(SV.herb||0)+4;rows.push(['Quickthorn found','4 sprigs, for Sofie'])}}
+    else if(z.k==='og'){const hb=half(last?3:1);SV.ironRoot=(SV.ironRoot||0)+hb;SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);const qh=rnd()<1/3?3:0,eh=rnd()<1/3?3:0;if(qh)SV.herb=(SV.herb||0)+qh;if(eh){SV.eyeHerb=(SV.eyeHerb||0)+eh;SV.eyeFound=1}
+      rows.push(['Found in the fells',[hb+' ironroot',qh?qh+' quickthorn':'',eh?eh+' eyebright':''].filter(Boolean).join(', ')+', for Sofie'])}
+    else{const eyeR=z.a>=2&&rnd()<.6,hb=half(eyeR?(last?4:2):(last?8:4));if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+hb;SV.eyeFound=1}else SV.herb=(SV.herb||0)+hb;SV.marchBest=Math.max(SV.marchBest||0,s.i);rows.push(['Found on the road',hb+(eyeR?' eyebright':' quickthorn')+', for Sofie'])}
+    if(z.k==='fp'&&G.camp>=G.cmax){const q=sqS('socks');if(q&&q.s==='on')q.ok=1}
+    T=[I.n+' is taken',I.won];
+    if(z.k==='east'&&first&&exCount()===1)T[1]+=' Sofie has set up her stall by the east gate.';
+    if(first&&last){G.toMap=false;
+      if(z.k==='east')T[1]+=' The road climbs on into the mountains.';
+      else if(z.k==='og'){SV.ogWins=(SV.ogWins||0)+1;T[1]+=' Every road on the map is walked, for now.'}
+      else{SV.marchWins=(SV.marchWins||0)+1;if((SV.ascMax||1)<=z.a)SV.ascMax=z.a+1;if(z.a>=3)SV.ogreOpen=1;T[1]+=' '+z.n+' is walked'+(z.a>=3&&ogLock()?', and the fells beyond wait for Chapter 2.':', and the road goes on.')}}
+    if(z.k!=='og'){const kr=keyRoll();if(kr)rows.push(kr)}}
+  else{SV.goldLost=(SV.goldLost||0)+G.gold;T=[why==='camp'?'The camp has fallen':'The archer fell','The road will still be there. Try it again whenever you are ready.'];rows.push(['Gold lost',G.gold.toLocaleString('en-US')])}
+  rows.push(['Time',fmt(G.t)],z.k==='og'?['Ogres felled',G.ogK||0]:['Bandits stopped',G.kills]);save();applyOpen();
+  $('endT').textContent=T[0];$('endS').textContent=T[1];$('endStats').innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('');$('endUnl').hidden=true;
+  $('btnAgain').textContent=G.toMap?'To the map':'Home to the camp';G.result=why;show('ovEnd')}
+
+/* ---- the map: one long painted strip that scrolls ---- */
+const PM={y:0,v:0,tgt:null,drag:null,sel:0,mw:0,x0:0,dpr:1,t:0,top:0,pts:[],line:[],vig:null,hop:0,fx:[]};
+const PSTEP=122,PZGAP=210,PBOT=170,PTOP=330;
+const pX=f=>PM.x0+f*PM.mw,pSY=wy=>H-(wy-PM.y);
+function pLayout(){PM.mw=Math.min(W,470);PM.x0=(W-PM.mw)/2;let y=0;PM.pts=[];
+  PZ.forEach((z,zi)=>{z.y0=y;let ny=y+(zi?PZGAP:PBOT);for(let i=0;i<z.N;i++){const p=z.p0+i;PM.pts[p]={f:.5+Math.sin(p*1.1+.5)*.28,y:ny};ny+=PSTEP}z.y1=ny-PSTEP+(zi===PZ.length-1?PTOP:PSTEP*.45);y=z.y1});
+  PM.top=y;const ctl=[{f:.5,y:40},...PM.pts,{f:.5,y:PM.top-140}];PM.line=[];
+  for(let i=0;i<ctl.length-1;i++){const a=ctl[Math.max(0,i-1)],b=ctl[i],c=ctl[i+1],d=ctl[Math.min(ctl.length-1,i+2)];
+    for(let k=0;k<14;k++){const t=k/14,t2=t*t,t3=t2*t,cr=(p0,p1,p2,p3)=>.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);PM.line.push({f:cr(a.f,b.f,c.f,d.f),y:cr(a.y,b.y,c.y,d.y)})}}
+  PM.line.push(ctl[ctl.length-1])}
+const PLM={east:MLM,hr:HRLM,fp:FPLM,as:ASLM,og:OGLM};
+function pTreeFn(k,R){return k==='fp'?snowPine:k==='as'?deadTree:k==='hr'?drawPine:k==='og'?(R()<.6?pBoulder:drawPine):(R()<.5?drawPine:drawTree)}
+function pBoulder(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);shadow(g,9,3);g.fillStyle='#7a7484';g.beginPath();g.ellipse(0,-4,8,6,0,0,6.3);g.fill();ink(g,1);g.stroke();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(-2,-6,4,2.5,0,0,6.3);g.fill();g.restore()}
+function pPaintZone(zi){const z=PZ[zi],w=W,S=zi<PZ.length-1?170:0,h=Math.ceil(z.y1-z.y0)+S,d=PM.dpr,cv=mkCv(Math.round(w*d),Math.round(h*d)),g=cv.getContext('2d'),R=mkRng(101+zi*17);g.setTransform(d,0,0,d,0,0);
+  const L=(wy)=>z.y1+S-wy,X=pX;z.off=S;mpGlow.length=0;mpDpr=d;
+  let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,z.land[1]);gr.addColorStop(.5,z.land[0]);gr.addColorStop(1,z.land[1]);g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<h/18;i++){g.fillStyle=z.patch[R()<.5?0:1];g.beginPath();g.ellipse(R()*w,R()*h,26+R()*60,14+R()*30,R()*3,0,6.3);g.fill()}
+  for(let i=0;i<h*w/110;i++){const x=R()*w,y=R()*h;g.strokeStyle=z.grass[R()<.5?0:1];g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*3);g.stroke()}
+  // the road, drawn through this band
+  const seg=PM.line.filter(q=>q.y>=z.y0-80&&q.y<=z.y1+80).map(q=>({x:X(q.f),y:L(q.y)}));
+  const road=(lw,c,dash)=>{g.save();g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';if(dash)g.setLineDash(dash);g.beginPath();seg.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.stroke();g.restore()};
+  // features across the band: a river on the Roads East, a gorge on the mountain roads, lava cracks on the steps
+  const cross=[];
+  if(z.k==='east'){const p=z.p0+1,ry=L(PM.pts[p].y)-4,rp=[];for(let i=0;i<=26;i++){const x=-30+i/26*(w+60);rp.push([x,ry+Math.sin(i*.7)*7+(i/26-.5)*16])}
+    const rs=(lw,c)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.beginPath();rp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+    rs(36,'rgba(10,25,15,.5)');rs(30,'#173f5a');rs(24,'#245f86');rs(11,'#3f88b2');g.strokeStyle='rgba(220,240,255,.45)';g.lineWidth=1.4;for(let i=2;i<rp.length-2;i+=3){g.beginPath();g.moveTo(rp[i][0]-8,rp[i][1]+2);g.quadraticCurveTo(rp[i][0],rp[i][1]-3,rp[i][0]+8,rp[i][1]+2);g.stroke()}cross.push(ry)}
+  if(z.a){const p=z.p0+3,gy=L(PM.pts[p].y),gp=[];for(let i=0;i<=30;i++)gp.push([-30+i/30*(w+60),gy+Math.sin(i*1.3)*5+(R()-.5)*6]);
+    const gs=(lw,c)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();gp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+    if(z.k==='as'){gs(30,'rgba(0,0,0,.5)');gs(20,'#3a1208');gs(12,'#c2410c');gs(5,'#ffb347');for(let i=0;i<8;i++)glowHere(g,gp[i*4][0],gp[i*4][1],34,'255,110,40',.5)}else{gs(30,'rgba(15,8,4,.45)');gs(22,'#4a3a2c');gs(15,'#1c120a');gs(6,'#08040a')}cross.push(gy)}
+  if(z.k==='as')for(let i=0;i<14;i++){let x=R()*w,y=R()*h;g.strokeStyle='rgba(255,120,40,.55)';g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++){x+=(R()-.5)*22;y+=(R()-.5)*10;g.lineTo(x,y)}g.stroke()}
+  road(19,z.road[0]);road(14,z.road[1]);road(9,z.road[2]);road(1.6,z.road[3],[4,8]);
+  // bridges where the road crosses
+  for(const cy of cross){let bx=null;for(let i=1;i<seg.length;i++)if((seg[i-1].y-cy)*(seg[i].y-cy)<=0){bx=seg[i].x;break}if(bx!==null)lmBridge(g,{x:bx,y:cy+2},.62)}
+  // landmarks beside each road
+  const lms=[];const LM=PLM[z.k],R2=mkRng(13+zi);
+  for(let i=1;i<=z.N;i++){const p=z.p0+i-1,q=PM.pts[p],fn=LM[i];if(!fn||(z.a&&i===4)||(z.k==='east'&&i===2))continue;const side=q.f<.5?1:-1,lx=X(q.f)+side*Math.min(96,PM.mw*.24),ly=L(q.y)-6;lms.push({x:lx,y:ly,fn,s:.78})}
+  if(zi===0)lms.push({x:X(.5),y:L(40)+6,fn:lmCamp,s:.9});
+  // trees, kept off the road and the landmarks
+  const trees=[];let tries=0;const want=Math.round(h*w/2300);
+  while(trees.length<want&&tries++<want*30){const x=R()*w,y=S+10+R()*(h-S-14);if(seg.some(q=>Math.hypot(q.x-x,q.y-y)<26))continue;if(lms.some(l=>Math.hypot(l.x-x,(l.y-y)*1.4)<62))continue;if(cross.some(c=>Math.abs(c-y)<26))continue;
+    if(PM.pts.some((q,p)=>PATH[p].z===zi&&Math.hypot(X(q.f)-x,L(q.y)-y)<46))continue;if(trees.some(t=>Math.hypot(t.x-x,t.y-y)<15))continue;trees.push({x,y,s:.7+R()*.3,fn:pTreeFn(z.k,R)})}
+  const all=[...trees.map(t=>({y:t.y,d:()=>t.fn(g,t.x,t.y,t.s,R)})),...lms.map(l=>({y:l.y,d:()=>l.fn(g,{x:l.x,y:l.y},l.s,R2)}))];all.sort((a,b)=>a.y-b.y);for(const o of all)o.d();
+  if(z.k==='east'){const q=PM.pts[z.p0+1];drawReeds(g,X(q.f)-60,L(q.y)-18,.9,R2);drawReeds(g,X(q.f)+60,L(q.y)+12,.9,R2)}
+  z.flies=[];if(z.fx==='flies')for(let i=0;i<18;i++){const t=trees[Math.floor(R()*trees.length)];if(t)z.flies.push({x:t.x,y:t.y-14,ph:R()*6,sp:.5+R()})}
+  // dusk light
+  g.save();g.globalCompositeOperation='multiply';g.fillStyle=zi===2?'rgba(150,165,215,.55)':zi===3?'rgba(150,95,105,.5)':'rgba(120,130,185,.45)';g.fillRect(0,0,w,h);g.restore();
+  // the top edge fades out over the map above, so one land runs into the next
+  if(S){g.save();g.globalCompositeOperation='destination-out';gr=g.createLinearGradient(0,0,0,S+50);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,S+50);g.restore()}
+  z.glow=mpGlow.map(o=>({x:o.x,y:o.y,r:o.r,c:o.c,fl:o.fl,ph:o.ph}));mpGlow.length=0;z.cv=cv;z.h=h}
+function pPaint(){PM.dpr=Math.min(1.5,devicePixelRatio||1);mapBg.width=Math.round(W*PM.dpr);mapBg.height=Math.round(H*PM.dpr);pLayout();PZ.forEach((_,i)=>pPaint1(i));
+  const v=mkCv(Math.round(W*PM.dpr),Math.round(H*PM.dpr)),g=v.getContext('2d');g.setTransform(PM.dpr,0,0,PM.dpr,0,0);
+  let gr=g.createRadialGradient(W/2,H*.48,H*.3,W/2,H*.48,H*.85);gr.addColorStop(0,'rgba(5,3,0,0)');gr.addColorStop(1,'rgba(5,3,0,.72)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.lineWidth=12;g.strokeStyle='#1a1007';g.strokeRect(6,6,W-12,H-12);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(13,13,W-26,H-26);g.lineWidth=.8;g.strokeRect(17,17,W-34,H-34);PM.vig=v;
+  PM.fx=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random(),ph:Math.random()*6}))}
+function pPaint1(i){pPaintZone(i)}
+function pClampY(y){const ph=$('mapPanel').offsetHeight||240;return clamp(y,-ph-10,Math.max(0,PM.top-H+60))}
+function pFocus(p,snap){const q=PM.pts[p];PM.tgt=pClampY(q.y-H*.58);if(snap){PM.y=PM.tgt;PM.tgt=null}}
+function pStar(g,x,y,r,on){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle=on?'#ffd34a':'rgba(30,20,10,.75)';g.fill();g.lineWidth=1.2;g.strokeStyle=on?'#8a5a08':'rgba(200,170,110,.6)';g.stroke()}
+function pSign(g,x,y,txt,sub){g.save();g.font='900 15px Cinzel,Georgia,serif';const tw=Math.max(g.measureText(txt).width,sub?g.measureText(sub).width*.8:0)+30,th=sub?44:32;
+  g.fillStyle='#3a2412';g.fillRect(x-tw/2+10,y,5,34);g.fillRect(x+tw/2-15,y,5,34);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x-tw/2+3,y-th+3,tw,th);
+  const gr=g.createLinearGradient(0,y-th,0,y);gr.addColorStop(0,'#6e4826');gr.addColorStop(1,'#3e2612');g.fillStyle=gr;g.fillRect(x-tw/2,y-th,tw,th);g.lineWidth=1.5;g.strokeStyle='#b8862f';g.strokeRect(x-tw/2+.5,y-th+.5,tw-1,th-1);
+  g.textAlign='center';g.fillStyle='#f3d27a';g.shadowColor='#000';g.shadowBlur=3;g.fillText(txt,x,y-th+21);if(sub){g.font='italic 600 12px Alegreya,Georgia,serif';g.fillStyle='#e9d8b0';g.fillText(sub,x,y-9)}g.restore()}
+function mapRender(dt){PM.t+=dt;mapT+=dt;if(!PM.vig)return;const g=mapBg.getContext('2d'),d=PM.dpr,t=PM.t;
+  if(!PM.drag){if(PM.tgt!==null){PM.y+=(PM.tgt-PM.y)*Math.min(1,dt*6);if(Math.abs(PM.tgt-PM.y)<.5){PM.y=PM.tgt;PM.tgt=null}}else if(Math.abs(PM.v)>1){PM.y=pClampY(PM.y+PM.v*dt);PM.v*=Math.pow(.05,dt)}else PM.v=0}
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#0a1210';g.fillRect(0,0,mapBg.width,mapBg.height);
+  for(let i=PZ.length-1;i>=0;i--){const z=PZ[i],top=pSY(z.y1)-z.off;if(top>H||top+z.h<0)continue;g.drawImage(z.cv,0,Math.round(top*d))}
+  g.setTransform(d,0,0,d,0,0);
+  // light from fires and lava, fireflies, weather
+  g.save();g.globalCompositeOperation='lighter';
+  for(const z of PZ){const top=pSY(z.y1)-z.off;if(top>H||top+z.h<0)continue;
+    for(const L of z.glow){const y=top+L.y;if(y<-60||y>H+60)continue;const f=1+Math.sin(t*(1+L.fl*2.5)+L.ph)*L.fl*.4,r=L.r*f,gr=g.createRadialGradient(L.x,y,0,L.x,y,r);gr.addColorStop(0,`rgba(${L.c},.5)`);gr.addColorStop(1,`rgba(${L.c},0)`);g.fillStyle=gr;g.beginPath();g.arc(L.x,y,r,0,6.3);g.fill()}
+    for(const F of z.flies||[]){const x=F.x+Math.sin(t*F.sp+F.ph)*12,y=top+F.y+Math.cos(t*F.sp*1.3+F.ph)*7,a=.35+.35*Math.sin(t*.9+F.ph*2);if(a<=0||y<0||y>H)continue;const gr=g.createRadialGradient(x,y,0,x,y,5);gr.addColorStop(0,`rgba(220,255,140,${a})`);gr.addColorStop(1,'rgba(220,255,140,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,5,0,6.3);g.fill()}}
+  g.restore();
+  for(const z of PZ){const top=Math.max(0,pSY(z.y1)),bot=Math.min(H,pSY(z.y0));if(bot<=top)continue;const fx=z.fx,bh=bot-top;
+    if(fx==='snow'||fx==='snowlight'){const n=fx==='snow'?70:30;g.fillStyle='rgba(240,246,255,.8)';for(let i=0;i<n;i++){const f=PM.fx[i],y=top+((f.y+t*.03*f.s)%1)*bh,x=(f.x*W+Math.sin(t*.8+f.ph)*10+t*(fx==='snow'?16:4)+W*9)%W;g.globalAlpha=.3+.4*f.s/1.4;g.beginPath();g.arc(x,y,.8+f.s*.9,0,6.3);g.fill()}}
+    else if(fx==='embers'){for(const f of PM.fx){const y=bot-((f.y+t*.04*f.s)%1)*bh,x=(f.x*W+Math.sin(t*.9+f.ph)*14+W)%W;g.globalAlpha=.25+.5*((y-top)/bh);g.fillStyle=f.s>.9?'#ffb347':'#ff6a2a';g.beginPath();g.arc(x,y,.8+f.s*.8,0,6.3);g.fill()}}
+    else if(fx==='mist'){for(let i=0;i<5;i++){const x=((t*12+i*170)%(W+340))-170,y=top+bh*(.15+i*.18),gr=g.createRadialGradient(x,y,1,x,y,140);gr.addColorStop(0,'rgba(200,190,215,.16)');gr.addColorStop(1,'rgba(200,190,215,0)');g.fillStyle=gr;g.fillRect(x-140,y-140,280,280)}}
+    g.globalAlpha=1}
+  // fog over the roads not yet reached
+  const nx=SV.pth||0;for(let p=nx;p<PATH.length;p++){if(pOpen(p))continue;const q=PM.pts[p],y=pSY(q.y);if(y<-90||y>H+90)continue;const x=pX(q.f),Rf=mkRng(p*37);
+    for(let i=0;i<4;i++){const ox=(Rf()-.5)*90+Math.sin(t*.3+i)*8,oy=(Rf()-.5)*50+Math.cos(t*.25+i)*4,r=44+Rf()*30,gr=g.createRadialGradient(x+ox,y+oy,1,x+ox,y+oy,r);gr.addColorStop(0,'rgba(40,44,58,.62)');gr.addColorStop(1,'rgba(40,44,58,0)');g.fillStyle=gr;g.beginPath();g.arc(x+ox,y+oy,r,0,6.3);g.fill()}}
+  // signs at the start of each map, and at the end of the road
+  for(const z of PZ){const y=pSY(z.y0+(z===PZ[0]?PBOT*.62:PZGAP*.5));if(y>-60&&y<H+60){const reach=PATH[z.p0]&&pOpen(z.p0),lk=z.k==='og'&&ogLock()&&(SV.pth||0)>=z.p0;pSign(g,W/2,y+16,reach?z.n:lk?'Chapter 2':'Unknown lands',reach?z.N+(z.k==='og'?' fights':' roads'):lk?'Opens when Chapter 2 begins':'')}}
+  {const y=pSY(PM.top-110);if(y>-60)pSign(g,W/2,y+10,'The road goes on','More roads are coming')}
+  // the roads themselves
+  for(let p=0;p<PATH.length;p++){const q=PM.pts[p],y=pSY(q.y);if(y<-40||y>H+40)continue;const x=pX(q.f),st=pStars(p),open=pOpen(p),cur=open&&p===nx&&!st,sel=p===PM.sel,r=19;
+    if(sel){const pr=1+Math.sin(t*4)*.08;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x,y,r*.6,x,y,r*2.4*pr);gr.addColorStop(0,'rgba(255,190,70,.7)');gr.addColorStop(1,'rgba(255,190,70,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*2.4*pr,0,6.3);g.fill();g.restore()}
+    g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x+2,y+5,r+2,r*.7,0,0,6.3);g.fill();
+    const gr=g.createRadialGradient(x-6,y-7,2,x,y,r);if(st){gr.addColorStop(0,'#7cc48c');gr.addColorStop(1,'#1f5a36')}else if(open){gr.addColorStop(0,'#ef6a4c');gr.addColorStop(1,'#7a1810')}else{gr.addColorStop(0,'#6a6a78');gr.addColorStop(1,'#2a2a36')}
+    g.fillStyle=gr;g.beginPath();g.arc(x,y,r*(cur?1+Math.sin(t*3)*.05:1),0,6.3);g.fill();g.lineWidth=2.5;g.strokeStyle=open?'#e9c46a':'#8a8070';g.stroke();g.lineWidth=1.5;g.strokeStyle='#140b04';g.beginPath();g.arc(x,y,r+2.2,0,6.3);g.stroke();
+    g.font='800 15px Cinzel,Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=open?'#fbf0d2':'#b8b0a2';g.shadowColor='#000';g.shadowBlur=3;g.fillText(String(p+1),x,y+1);g.shadowBlur=0;g.textBaseline='alphabetic';
+    if(st||open&&!cur)for(let k=0;k<3;k++)pStar(g,x+(k-1)*13,y-r-6-(k===1?4:0),6,k<st);
+  }
+  // the archer waits by the road you picked
+  {const q=PM.pts[PM.sel],x=pX(q.f)+(q.f<.5?28:-28),y=pSY(q.y)+14;let hy=0;if(PM.hop>0){PM.hop-=dt;hy=Math.abs(Math.sin(PM.hop*14))*6}mapArcher(g,{x,y:y-hy},PM.hop>0,q.f<.5?-1:1)}
+  g.setTransform(1,0,0,1,0,0);g.drawImage(PM.vig,0,0);
+  // the heading follows the part of the road you are looking at
+  {const wy=PM.y+H*.55;let zi=0;PZ.forEach((z,i)=>{if(wy>=z.y0)zi=i});const reach=pOpen(PZ[zi].p0),tt=reach?PZ[zi].n:PZ[zi].k==='og'&&ogLock()&&(SV.pth||0)>=PZ[zi].p0?'Chapter 2':'Unknown lands';if(PM.head!==tt){PM.head=tt;$('mapTitle').textContent=tt}}}
+function pInfoPanel(){const p=PM.sel,s=PATH[p],z=PZ[s.z],open=pOpen(p),st=pStars(p),I=pInfo(p);
+  $('mapCount').textContent='★ '+pTotal()+' of '+PATH.length*3;
+  $('mapName').textContent=open?(p+1)+'. '+I.n:'Road '+(p+1);$('mapLine').hidden=false;$('mapLine').textContent=open?(st?I.won:I.f):pLock(p)?'The Ogre Fells open when Chapter 2 begins.':'Fog hides this road. Win the one before it first.';
+  const ch=(l,v)=>`<span class="chip">${l} <b>${v}</b></span>`,a=z.a||1,stat=$('mapStat');
+  stat.innerHTML=open?(st?ch('Stars',starTxt(st)):'')+(a>1?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'')+(st?ch('Gold','half'):''):'';stat.hidden=!stat.innerHTML;
+  $('mapGo').hidden=!open;$('mapGo').textContent=st?'Walk it again':'Set out'}
+function pSel(p,snap){PM.sel=clamp(p,0,PATH.length-1);pInfoPanel();pFocus(PM.sel,snap)}
+function openMap(){if(state!=='camp')return;mapMode='path';state='map';CP.joy=null;mapGo=null;
+  for(const id of['mapHome','mapKit','mapOgre','mapAsc','mapAll'])$(id).hidden=true;$('mapNodes').innerHTML='';$('mapBack').hidden=false;$('mapPanel').classList.remove('leave');
+  show('mapUI');document.body.classList.add('maping');PM.head=null;pPaint();let s0=Math.min(SV.pth||0,PATH.length-1);while(s0>0&&!pOpen(s0))s0--;pSel(s0,true);snd(196,.4,'triangle',.05,294)}
+function closeMap(){hide('mapUI');document.body.classList.remove('maping');state='camp'}
+addEventListener('resize',()=>{if(state==='map'||state==='mapgo'){pPaint();pFocus(PM.sel,true)}});
+mapBg.style.pointerEvents='auto';mapBg.style.touchAction='none';
+mapBg.addEventListener('pointerdown',e=>{if(state!=='map')return;PM.drag={id:e.pointerId,y0:e.clientY,x0:e.clientX,sy:PM.y,lt:performance.now(),ly:e.clientY,moved:false};PM.v=0;PM.tgt=null;try{mapBg.setPointerCapture(e.pointerId)}catch(_){}});
+mapBg.addEventListener('pointermove',e=>{const D=PM.drag;if(!D||D.id!==e.pointerId)return;const dy=e.clientY-D.y0;if(Math.abs(dy)>6||Math.abs(e.clientX-D.x0)>6)D.moved=true;PM.y=pClampY(D.sy+dy);const now=performance.now(),dt=Math.max(1,now-D.lt);PM.v=(e.clientY-D.ly)/dt*1000;D.lt=now;D.ly=e.clientY});
+function pUp(e){const D=PM.drag;if(!D||D.id!==e.pointerId)return;PM.drag=null;if(performance.now()-D.lt>90)PM.v=0;
+  if(!D.moved&&state==='map'){let best=-1,bd=30;for(let p=0;p<PATH.length;p++){const q=PM.pts[p],dd=Math.hypot(pX(q.f)-e.clientX,pSY(q.y)-e.clientY);if(dd<bd){bd=dd;best=p}}if(best>=0){PM.sel=best;pInfoPanel();snd(520,.06,'sine',.04)}}}
+mapBg.addEventListener('pointerup',pUp);mapBg.addEventListener('pointercancel',e=>{PM.drag=null});
+mapBg.addEventListener('wheel',e=>{if(state!=='map')return;PM.tgt=null;PM.v=0;PM.y=pClampY(PM.y-e.deltaY);e.preventDefault()},{passive:false});
+$('mapGo').onclick=()=>{const p=PM.sel;if(state!=='map'||!pOpen(p))return;state='mapgo';PM.hop=.55;$('mapPanel').classList.add('leave');snd(196,.5,'triangle',.05,262);setTimeout(()=>snd(262,.5,'triangle',.05,330),300);setTimeout(()=>pDepart(p),650)};
+function pDepart(p){hide('mapUI');document.body.classList.remove('maping');$('mapPanel').classList.remove('leave');state='travel';const I=pInfo(p);
+  $('trNum').textContent=pLabel(p);$('trName').textContent=I.n;$('trLine').textContent=I.f;
+  const r=$('trRoute');r.classList.remove('run');void r.offsetWidth;r.classList.add('run');show('ovTravel');snd(262,.5,'triangle',.05,330);
+  trStart=()=>{hide('ovTravel');state='camp';pStart(p)}}
+$('mapBack').onclick=()=>{if(state!=='map')return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- Knut's Archive: a small tent with a big room inside, the Codex and the Reckoning ---------- */
 const ARC={door:null,built:false,near:null,closed:null,from:null};
 const IS=new THREE.Scene(),IC=new THREE.PerspectiveCamera(50,1,.1,120);let IP={x:0,z:4.6,ang:0,k:0,vx:0,vz:0},ICOL=[],IFL=[];
@@ -8441,7 +8354,7 @@ function renderReck(){const d=10+bowVal('dmg',SV.bow.dmg),r=2+bowVal('spd',SV.bo
   else s+=`<p class="cdxNote">No pixie yet.</p>`;
   const lst=rows=>rows.map(([a,b])=>`<div class="rkL"><b>${a}</b>${b}</div>`).join('');
   s+=`${lst([['Alchemy',sm.alch?Math.round(ALCH[sm.alch]*100)+'% of kills pay double, about ×'+(1+ALCH[sm.alch]).toFixed(2)+' gold':'Not learned'],['Inspirational bliss',sm.bliss?'Recharge capped at 15 s':'Not learned'],...(SV.inspired?[['Inspired','Every '+((SV.sham||{}).bliss?'third':'fourth')+' arrow flies as three and passes through three enemies.']]:[])])}`;
-  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s. Each extra potion adds 10 s.'],['Potions in your tent',String(SV.pot||0)],['Eyebright draught','Every shot is a critical hit for 6 s. Each extra draught adds 6 s. Found on High Road roads from Ascent II, 30% of the time.'],['Glowing Quickthorn','The surge, and every arrow sends a spark into the next enemy in its lane for 25% damage. 1 herb and 1 firefly glow.'],['Glowing Eyebright','Every shot crits, and crits knock the enemy back a step. 1 herb and 1 firefly glow.'],['Potion belt',beltSlots()+' slots of 3 potions each, refilled before every fight and every road'],['Expedition tent',expTentMax()+' HP'],['Tent repair kits','3 for each march on the High Road, each one mends the tent to full']])}`;
+  s+=`<h4 class="cdxH4">On the roads</h4>${lst([['Quickthorn potion','Three times the attack speed for 10 s. Each extra potion adds 10 s.'],['Potions in your tent',String(SV.pot||0)],['Eyebright draught','Every shot is a critical hit for 6 s. Each extra draught adds 6 s. Found on High Road roads from Ascent II, 30% of the time.'],['Glowing Quickthorn','The surge, and every arrow sends a spark into the next enemy in its lane for 25% damage. 1 herb and 1 firefly glow.'],['Glowing Eyebright','Every shot crits, and crits knock the enemy back a step. 1 herb and 1 firefly glow.'],['Potion belt',beltSlots()+' slots of 3 potions each, refilled before every fight and every road'],['Camp on the roads',EXCAMP()+' HP, full again on every road']])}`;
   $('reckBody').innerHTML=s}
 /* wiring */
 $('cdxBody').addEventListener('click',e=>{const b=e.target.closest('.cdxE');if(!b||b.classList.contains('lock'))return;cdxSel=b.dataset.k;renderCodex();$('cdxBody').scrollTop=0;snd(520,.06,'sine',.04)});
