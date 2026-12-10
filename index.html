@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.20';
+const VERSION='Beta 0.7.21';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -7168,6 +7168,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.21',['Herbs for potions now drop on half of the roads you win instead of all of them. Your very first road always has some, so Sofie can start brewing.','Every road pays a gold reward the first time you reach each star: one star (the first clear), two stars and three stars. Three stars pays double, and the rewards grow the further along the road you go. The map shows what the next star is worth.']],
 ['Beta 0.7.20',['The Ogre Fells, roads 31 to 36, now open once Chapter 2 has begun, and Old Ulla tells you about them after the council. If you have already fought in the fells, they stay open.']],
 ['Beta 0.7.19',['The expeditions are one long road now. The Roads East, the High Road, the Frost Pass, the Ash Steps and the Ogre Fells follow each other on a single winding path that you scroll up and down.','Every road is its own fight: the camp and your hearts are full at the start, and if you lose you simply try that road again. Your progress is never lost.','Each road gives one to three stars for how much of the camp you kept. Walk a road again to beat your stars; it pays half gold.','The expedition tent, repair kits and heal badges are gone, and Torvald has left the camp. Sigrid’s sturdier palisade now strengthens the camp on the roads as well.','Roads you walked before are marked with three stars, and gold carried on an unfinished march has been put in your chest.']],
 ['Beta 0.7.18',['Fixed the lane lines in the main chapters: a second, stray set of lines was drawn over the real ones, so the lanes looked uneven and doubled.']],
@@ -8067,17 +8068,24 @@ SV.march=null;
 function pStart(p){if(state!=='camp'||!pOpen(p))return;const s=PATH[p],z=PZ[s.z];PRUN={p,a:z.a||1};perfReset();state='leaving';
   fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east')newGame(false,EXP[s.i-1].tier,s.i);else if(z.k==='og')newGame(false,2,1,0,s.i);else newGame(false,MAR[s.i-1].tier,1,s.i)})}
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+// paid once per road, the first time you reach each star: one star is the first clear
+const starBonus=(p,k)=>{const b=30+6*p;return k>=3?2*b:b};
 function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex||1},z=PZ[s.z],I=pInfo(Math.max(0,p)),first=!pDone(p),last=s.i===z.N;
   SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows=[];G.toMap=true;
   if(why==='win'){SV.wn=(SV.wn||0)+1;const st=G.camp>=G.cmax*.85?3:G.camp>=G.cmax*.5?2:1,old=pStars(p);SV.pst=SV.pst||{};if(p>=0&&st>old)SV.pst[p]=st;if(p===(SV.pth||0))SV.pth=p+1;
     rows.push(['Stars',starTxt(Math.max(st,old))+(st>old&&!first?' (new best)':'')]);
-    let pay=first?G.gold:Math.round(G.gold/2),note=first?'':' (half, walked before)';if(z.k==='east'&&first){pay+=EXGOLD;note=' (incl. '+EXGOLD+' reward)'}
+    // gold: kill gold (half on a road walked before), plus a reward the first time you reach each star on this road
+    let pay=first?G.gold:Math.round(G.gold/2),note=first?'':' (half, walked before)';
+    const sb=[];for(let k=old+1;k<=st;k++)sb.push(starBonus(p,k));const sbt=sb.reduce((a,b)=>a+b,0);
+    if(sbt){pay+=sbt;note+=' (incl. '+sbt.toLocaleString('en-US')+' star reward)'}
     const add=Math.max(0,Math.min(pay,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;if(add<pay)note+=' (chest full)';rows.push(['Gold brought home','+'+add.toLocaleString('en-US')+note]);
-    const half=n=>first?n:Math.ceil(n/2);
-    if(z.k==='east'){SV.ex=SV.ex||{};SV.ex[s.i]=1;if(first){SV.herb=(SV.herb||0)+4;rows.push(['Quickthorn found','4 sprigs, for Sofie'])}}
-    else if(z.k==='og'){const hb=half(last?3:1);SV.ironRoot=(SV.ironRoot||0)+hb;SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);const qh=rnd()<1/3?3:0,eh=rnd()<1/3?3:0;if(qh)SV.herb=(SV.herb||0)+qh;if(eh){SV.eyeHerb=(SV.eyeHerb||0)+eh;SV.eyeFound=1}
-      rows.push(['Found in the fells',[hb+' ironroot',qh?qh+' quickthorn':'',eh?eh+' eyebright':''].filter(Boolean).join(', ')+', for Sofie'])}
-    else{const eyeR=z.a>=2&&rnd()<.6,hb=half(eyeR?(last?4:2):(last?8:4));if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+hb;SV.eyeFound=1}else SV.herb=(SV.herb||0)+hb;SV.marchBest=Math.max(SV.marchBest||0,s.i);rows.push(['Found on the road',hb+(eyeR?' eyebright':' quickthorn')+', for Sofie'])}
+    // herbs: an even chance on every road won (your very first road always has some, so Sofie can start brewing)
+    const half=n=>first?n:Math.ceil(n/2),drop=(z.k==='east'&&exCount()===0)||rnd()<.5;
+    if(z.k==='east'){SV.ex=SV.ex||{};SV.ex[s.i]=1;if(drop){const n=half(4);SV.herb=(SV.herb||0)+n;rows.push(['Quickthorn found',n+' sprigs, for Sofie'])}}
+    else if(z.k==='og'){SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);if(drop){const hb=half(last?3:1);SV.ironRoot=(SV.ironRoot||0)+hb;const qh=rnd()<1/3?3:0,eh=rnd()<1/3?3:0;if(qh)SV.herb=(SV.herb||0)+qh;if(eh){SV.eyeHerb=(SV.eyeHerb||0)+eh;SV.eyeFound=1}
+      rows.push(['Found in the fells',[hb+' ironroot',qh?qh+' quickthorn':'',eh?eh+' eyebright':''].filter(Boolean).join(', ')+', for Sofie'])}}
+    else{SV.marchBest=Math.max(SV.marchBest||0,s.i);if(drop){const eyeR=z.a>=2&&rnd()<.6,hb=half(eyeR?(last?4:2):(last?8:4));if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+hb;SV.eyeFound=1}else SV.herb=(SV.herb||0)+hb;rows.push(['Found on the road',hb+(eyeR?' eyebright':' quickthorn')+', for Sofie'])}}
+    if(!drop)rows.push(['Herbs','none on this road'])
     if(z.k==='fp'&&G.camp>=G.cmax){const q=sqS('socks');if(q&&q.s==='on')q.ok=1}
     T=[I.n+' is taken',I.won];
     if(z.k==='east'&&first&&exCount()===1)T[1]+=' Sofie has set up her stall by the east gate.';
@@ -8193,7 +8201,7 @@ function pInfoPanel(){const p=PM.sel,s=PATH[p],z=PZ[s.z],open=pOpen(p),st=pStars
   $('mapCount').textContent='★ '+pTotal()+' of '+PATH.length*3;
   $('mapName').textContent=open?(p+1)+'. '+I.n:'Road '+(p+1);$('mapLine').hidden=false;$('mapLine').textContent=open?(st?I.won:I.f):pLock(p)?'The Ogre Fells open when Chapter 2 begins.':'Fog hides this road. Win the one before it first.';
   const ch=(l,v)=>`<span class="chip">${l} <b>${v}</b></span>`,a=z.a||1,stat=$('mapStat');
-  stat.innerHTML=open?(st?ch('Stars',starTxt(st)):'')+(a>1?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'')+(st?ch('Gold','half'):''):'';stat.hidden=!stat.innerHTML;
+  stat.innerHTML=open?(st?ch('Stars',starTxt(st)):'')+(a>1?ch('Health','+'+20*(a-1)+'%')+ch('Armour','+'+(a-1))+ch('Gold','+'+25*(a-1)+'%'):'')+(st?ch('Gold','half'):'')+(st<3?ch('Next '+'★'.repeat(st+1),'+'+starBonus(p,st+1).toLocaleString('en-US')):''):'';stat.hidden=!stat.innerHTML;
   $('mapGo').hidden=!open;$('mapGo').textContent=st?'Walk it again':'Set out'}
 function pSel(p,snap){PM.sel=clamp(p,0,PATH.length-1);pInfoPanel();pFocus(PM.sel,snap)}
 function openMap(){if(state!=='camp')return;mapMode='path';state='map';CP.joy=null;mapGo=null;
