@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.25';
+const VERSION='Beta 0.7.27';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -7168,6 +7168,8 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.27',['Herbs are rare now: a road you win drops a single herb half of the time, one quickthorn, eyebright or ironroot. The first time you get three stars on a road, the herb is guaranteed.']],
+['Beta 0.7.26',['Three stars now need a clean road: the camp must not lose any health. Two stars still need half the camp or more.']],
 ['Beta 0.7.25',['Four more High Road roads between the Scree Slope and the Eagle Crag: the Goat Track, the Fallen Tower, the Hermit’s Cave and the Windy Saddle. Each is only a touch harder than the one before, so you can earn the gold for a few more of Bram’s upgrades before the climb gets steep.','The High Road has sixteen roads now, 44 roads in all, and everything after road 12 moved four numbers up the map.']],
 ['Beta 0.7.24',['The mountain roads get harder more evenly. Enemy health now grows a little on every road instead of jumping at the Rope Bridge, the extra armour comes at the Hanging Ledge instead of the Rope Bridge, and bigger groups creep in slowly instead of all at once.']],
 ['Beta 0.7.23',['Half as many herbs when a road does drop them: 2 quickthorn instead of 4 (4 instead of 8 on the last road of a map), 1 eyebright instead of 2, and 2 instead of 3 of each in the Ogre Fells. Roads walked again still give half of that.']],
@@ -8094,19 +8096,18 @@ const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const starBonus=(p,k)=>{const b=30+6*p;return k>=3?2*b:b};
 function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex||1},z=PZ[s.z],I=pInfo(Math.max(0,p)),first=!pDone(p),last=s.i===z.N;
   SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows=[];G.toMap=true;
-  if(why==='win'){SV.wn=(SV.wn||0)+1;const st=G.camp>=G.cmax*.85?3:G.camp>=G.cmax*.5?2:1,old=pStars(p);SV.pst=SV.pst||{};if(p>=0&&st>old)SV.pst[p]=st;if(p===(SV.pth||0))SV.pth=p+1;
+  if(why==='win'){SV.wn=(SV.wn||0)+1;const st=G.camp>=G.cmax?3:G.camp>=G.cmax*.5?2:1,old=pStars(p);SV.pst=SV.pst||{};if(p>=0&&st>old)SV.pst[p]=st;if(p===(SV.pth||0))SV.pth=p+1;
     rows.push(['Stars',starTxt(Math.max(st,old))+(st>old&&!first?' (new best)':'')]);
     // gold: kill gold (half on a road walked before), plus a reward the first time you reach each star on this road
     let pay=first?G.gold:Math.round(G.gold/2),note=first?'':' (half, walked before)';
     const sb=[];for(let k=old+1;k<=st;k++)sb.push(starBonus(p,k));const sbt=sb.reduce((a,b)=>a+b,0);
     if(sbt){pay+=sbt;note+=' (incl. '+sbt.toLocaleString('en-US')+' star reward)'}
     const add=Math.max(0,Math.min(pay,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;if(add<pay)note+=' (chest full)';rows.push(['Gold brought home','+'+add.toLocaleString('en-US')+note]);
-    // herbs: an even chance on every road won (your very first road always has some, so Sofie can start brewing)
-    const half=n=>first?n:Math.ceil(n/2),drop=(z.k==='east'&&exCount()===0)||rnd()<.5;
-    if(z.k==='east'){SV.ex=SV.ex||{};SV.ex[s.i]=1;if(drop){const n=half(2);SV.herb=(SV.herb||0)+n;rows.push(['Quickthorn found',n+' sprigs, for Sofie'])}}
-    else if(z.k==='og'){SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);if(drop){const hb=half(last?2:1);SV.ironRoot=(SV.ironRoot||0)+hb;const qh=rnd()<1/3?2:0,eh=rnd()<1/3?2:0;if(qh)SV.herb=(SV.herb||0)+qh;if(eh){SV.eyeHerb=(SV.eyeHerb||0)+eh;SV.eyeFound=1}
-      rows.push(['Found in the fells',[hb+' ironroot',qh?qh+' quickthorn':'',eh?eh+' eyebright':''].filter(Boolean).join(', ')+', for Sofie'])}}
-    else{SV.marchBest=Math.max(SV.marchBest||0,s.i);if(drop){const eyeR=z.a>=2&&rnd()<.6,hb=half(eyeR?(last?2:1):(last?4:2));if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+hb;SV.eyeFound=1}else SV.herb=(SV.herb||0)+hb;rows.push(['Found on the road',hb+(eyeR?' eyebright':' quickthorn')+', for Sofie'])}}
+    // herbs: one herb, on half of the roads won; always one the first time a road gets three stars, and on your very first road
+    const drop=(z.k==='east'&&exCount()===0)||(st>=3&&old<3)||rnd()<.5;
+    if(z.k==='east'){SV.ex=SV.ex||{};SV.ex[s.i]=1;if(drop){SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 quickthorn, for Sofie'])}}
+    else if(z.k==='og'){SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);if(drop){SV.ironRoot=(SV.ironRoot||0)+1;rows.push(['Found in the fells','1 ironroot, for Sofie'])}}
+    else{SV.marchBest=Math.max(SV.marchBest||0,s.i);if(drop){const eyeR=z.a>=2&&rnd()<.6;if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+1;SV.eyeFound=1}else SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 '+(eyeR?'eyebright':'quickthorn')+', for Sofie'])}}
     if(!drop)rows.push(['Herbs','none on this road'])
     if(z.k==='fp'&&G.camp>=G.cmax){const q=sqS('socks');if(q&&q.s==='on')q.ok=1}
     T=[I.n+' is taken',I.won];
