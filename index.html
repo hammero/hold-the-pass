@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.17';
+const VERSION='Beta 0.7.18';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5491,7 +5491,7 @@ const shade=(c,k)=>{const x=new THREE.Color(c);x.offsetHSL(0,0,k);return'#'+x.ge
 
 
 const FOGX=lin('#3b4a43');
-function setTheme(ex,nar,og){if(nar===undefined)nar=ex;const c=ex?FOGX:FOGC;scene.background=c;scene.fog.color.copy(c);scene.fog.near=ex?13:22;scene.fog.far=ex?38:50;HEMI.color.setHex(ex?0x9ab5a6:0x7a7fd0);HEMI.groundColor.setHex(ex?0x1a2018:0x1d1a12);for(const o of SKYO)o.visible=!ex;for(const o of NEXV)o.visible=!ex;for(const o of EXV)o.visible=!!ex;HEMI.intensity=ex?.7:.5;for(const fl of flames){fl.f.visible=fl.f2.visible=fl.g.visible=!ex}for(const tl of torchLights)tl.l.visible=!ex;LDIV8.forEach(l=>l.visible=!nar);LDIV5.forEach(l=>l.visible=nar);if(CAMPG)CAMPG.visible=!ex&&!og;OGV.forEach(o=>o.visible=!!og);for(const m of MISTS){m.uniforms.uC.value.copy(lin(ex?'#9fbfae':'#8a90c8'));m.uniforms.uO.value=ex?.18:.14}}
+function setTheme(ex,nar,og){if(nar===undefined)nar=ex;const c=ex?FOGX:FOGC;scene.background=c;scene.fog.color.copy(c);scene.fog.near=ex?13:22;scene.fog.far=ex?38:50;HEMI.color.setHex(ex?0x9ab5a6:0x7a7fd0);HEMI.groundColor.setHex(ex?0x1a2018:0x1d1a12);for(const o of SKYO)o.visible=!ex;for(const o of NEXV)o.visible=!ex;for(const o of EXV)o.visible=!!ex;HEMI.intensity=ex?.7:.5;for(const fl of flames){fl.f.visible=fl.f2.visible=fl.g.visible=!ex}for(const tl of torchLights)tl.l.visible=!ex;LDIV8.forEach(l=>l.visible=!nar);LDIV5.forEach(l=>l.visible=!!nar);if(CAMPG)CAMPG.visible=!ex&&!og;OGV.forEach(o=>o.visible=!!og);for(const m of MISTS){m.uniforms.uC.value.copy(lin(ex?'#9fbfae':'#8a90c8'));m.uniforms.uO.value=ex?.18:.14}}
 /* ---------- graphics: post effects (bloom, colour grade, vignette), water, ground detail, sway, mist ---------- */
 // quality: 'high' = everything, 'normal' = no post effects, 'light' = also no shadows and a lower resolution
 let GQ='high';try{const g=localStorage.getItem('htp_gq');if(g==='high'||g==='normal'||g==='light')GQ=g;else if(LOWQ)GQ='light'}catch(e){}
@@ -7285,6 +7285,7 @@ let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trSt
 $('mapBack').onclick=()=>{if(mapGo)return;closeMap();CP.exClosed=true;CP.x=Math.min(CP.x,37.5)};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.18',['Fixed the lane lines in the main chapters: a second, stray set of lines was drawn over the real ones, so the lanes looked uneven and doubled.']],
 ['Beta 0.7.17',['Once Chapter 2 has begun, Bram sells ten more levels of damage and attack speed, once the first ten are bought. Damage can reach 34 and attack speed 3.40 shots a second.']],
 ['Beta 0.7.16',['The camp across the river is tidied up: the tents stand further apart, the campfire has room of its own with a bench on each side, and nothing pokes through the tents or stands in the water any more.','On expeditions and in the Ogre Fells your tent stands beside the campfire instead of on top of it, and the fire has its stones and logs there too.']],
 ['Beta 0.7.15',['New graphics. Torches, fire, sparks and the river glow softly, the colours are richer, and the edges of the screen are a little darker.','The river has real moving water now, with moonlight glinting on it and foam along the banks.','The roads and the grass have fine detail: gravel, stones and cracks.','Moonlight catches the edges of every fighter, so they stand out from the road.','Grass, reeds, bushes and trees sway in the wind, and moonbeams fall through the trees onto the road.','Hits throw glowing sparks.','Graphics in the pause menu now has three settings: high, normal (no glow) and light (fastest). If a phone struggles, the glow switches itself off first.']],
