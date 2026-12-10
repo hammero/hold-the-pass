@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.27';
+const VERSION='Beta 0.7.28';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -5395,7 +5395,7 @@ const COIN={grunt:1,runner:1,brute:3,heavy:5,axe:2,berserk:2,shield:2,thrower:4,
 const chestMax=()=>(typeof SV!=='undefined'&&SV.lvl>=7)?10000:3000;
 const EXGOLD=30,EXP=[{n:'The Toll Road',len:30,tier:1,f:'Bandits tax travellers on the old road.',won:'The toll is lifted.'},{n:'The Reed Crossing',len:40,tier:1,f:'Cutpurses hide in the reeds by the ford.',won:'The ford is safe to cross.'},{n:'The Ferryman\'s Rest',len:50,tier:1,f:'The inn has new owners. Nobody asked them.',won:'The ferryman thanks you with a free crossing.'},{n:'The Burnt Mill',len:60,tier:2,f:'Deserters have made the mill their fort.',won:'The mill wheel turns again.'},{n:'The Drowned Ditch',len:70,tier:2,f:'Poachers wait where the road sinks.',won:'The ditch is quiet.'},{n:'Gallows Hill',len:80,tier:2,f:'Their leader waits at the top of the hill.',won:'The hill is yours.'}],EXI=['I','II','III','IV','V','VI'];
 const EXW=[{grunt:1,runner:.25},{grunt:1,runner:.3,axe:.15},{grunt:1,runner:.3,axe:.25},{grunt:1,runner:.3,axe:.15,brute:.14},{grunt:1,runner:.3,axe:.2,brute:.2},{grunt:1,runner:.3,axe:.2,brute:.2,heavy:.1}];
-const LTG=()=>G.c2?LT2[G.c2]:G.mr?G.rd.len:G.ex?EXP[G.ex-1].len:LT[G.lvl];
+const LTG=()=>G.c2?LT2[G.c2]:G.ex&&!G.og&&G.rd?G.rd.len:G.ex?EXP[0].len:LT[G.lvl];
 const WHP={1:1,2:1.1,3:1.3,4:1.6,5:1.8,6:2.35};
 const LT={1:60,2:120,3:180,4:210,5:240,6:300,7:Infinity},CHL={1:[25],2:[45],3:[40,110],4:[35,85,150],5:[35,90,145,195],6:[45,95,150,205,255]};CHL[7]=Array.from({length:90},(_,i)=>i<5?CHL[6][i]:255+(i-4)*70);
 const WAVES=['The Ford','Torchlight','Shields Up','Powder and Smoke','The Long Night','The Warlord','Without End'];
@@ -6119,18 +6119,18 @@ function saveCode(){const p=btoa(unescape(encodeURIComponent(JSON.stringify(SV))
 function readCode(t){try{t=String(t).replace(/\s+/g,'');const m=t.match(/HTP1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)$/);if(!m||codeHash(m[1])!==m[2])return null;let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const o=JSON.parse(decodeURIComponent(escape(atob(b))));if(!o||typeof o!=='object'||typeof o.gold!=='number'||!o.bow||!o.heal)return null;return o}catch(e){return null}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
-// Bowyer: 10 levels per line, small steps, every 5th level is a big step
+// Bowyer: 15 levels per line in Chapter 1, small steps, every 5th level is a big step
 const BOW={
   dmg:{name:'Heavier arrowheads',stat:'Starting damage',step:1,big:2,base:35,c:'#e5483f',show:v=>String(10+v),desc:'Every arrow hits harder from the first second.'},
   spd:{name:'Lighter draw',stat:'Starting attack speed',step:.05,big:.15,base:35,c:'#f2c21b',show:v=>(2+v).toFixed(2)+'/s',desc:'Nock and loose faster.'},
   crit:{name:'Keen eye',stat:'Starting crit chance',step:.01,big:.02,base:40,c:'#a855f7',show:v=>Math.round((.05+v)*100)+'%',desc:'More critical hits, and crits ignore armour.'}
 };
-const BOWMAX=10;
+const BOWMAX=15;
 const bowVal=(k,lv)=>{const b=BOW[k];let v=0;for(let i=1;i<=lv;i++)v+=i%5===0?b.big:b.step;return v};
-const bowPrice=(k,lv)=>Math.round(BOW[k].base*Math.pow(1.46,lv)/5)*5;
-// Chapter 2: ten more levels of damage and attack speed (levels 11-20), same steps, own prices
-const BOWMAX2=20,BOW2={dmg:{name:'Heavier arrowheads II',d:'Bram’s finest heads, for the armour Chapter 2 brings.'},spd:{name:'Lighter draw II',d:'A string Bram swears he will never make again.'}};
-const bowPrice2=(lv)=>Math.round(500*Math.pow(1.2,lv-10)*((lv+1)%5===0?1.5:1)/10)*10;
+const bowPrice=(k,lv)=>lv<10?Math.round(BOW[k].base*Math.pow(1.46,lv)/5)*5:Math.round(1100*Math.pow(1.15,lv-10)*((lv+1)%5===0?1.5:1)/10)*10;
+// Chapter 2: ten more levels of damage and attack speed (levels 16-25), same steps, own prices
+const BOWMAX2=25,BOW2={dmg:{name:'Heavier arrowheads II',d:'Bram’s finest heads, for the armour Chapter 2 brings.'},spd:{name:'Lighter draw II',d:'A string Bram swears he will never make again.'}};
+const bowPrice2=(lv)=>Math.round(1000*Math.pow(1.2,lv-15)*((lv+1)%5===0?1.5:1)/10)*10;
 /* ---------- game state ---------- */
 let G=null,state='menu',hudK='',powK='';
 const dmg=()=>10+G.bow.dmg+G.n.dmg;
@@ -6143,11 +6143,11 @@ function clearMeshes(){if(!G)return;for(const e of G.en)rmE(e);for(const a of G.
 function newGame(tut,lvl,ex,mr,og,ch2){
   clearMeshes();const nar=ex&&!og;LX0=nar?2:3.5;XM=nar?2.9:4.45;setTheme(nar,nar,!!og);
   const hl=SV.heal||{};const rpl=!tut&&(ch2?ch2<7&&!!C2().cl[ch2]:lvl&&lvl<7&&!!(SV.cl&&SV.cl[lvl]));G={replay:rpl,t:0,cmax:CAMPMAX+2*(hl.camp||0),hmax:HPMAX+(hl.heart||0),camp:CAMPMAX+2*(hl.camp||0),hp:HPMAX+(hl.heart||0),n:{spd:0,dmg:0,crit:0},pw:{},act:{},at:{},cd:{},kills:0,got:0,en:[],ar:[],axes:[],pt:[],tx:[],spawnT:.8,chiefs:0,boss:null,bossPhase:false,bossDead:false,gold:0,noUp:0,wallT:WALL0,wall:null,pan:0,tut:tut?{i:-1,wait:.5,targets:[],picked:false}:null,a:{x:0,tx:0,cd:.4,inv:0,walk:0},shake:0,endT:0,fx:[],boom:[],bombs:[],lvl:tut?1:(lvl||1),lvlEnd:false,bow:{dmg:bowVal('dmg',SV.bow.dmg),spd:bowVal('spd',SV.bow.spd),crit:bowVal('crit',SV.bow.crit)}};
-  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.rd=G.mr?(PRUN&&PATH[PRUN.p]&&PZ[PATH[PRUN.p].z].a?pInfo(PRUN.p):MAR[clamp(Math.round(G.mr),1,8)-1]):null;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&PRUN?PRUN.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=EXCAMP()}
+  G.c2=ch2||0;G.shotN=0;G.ex=ex||0;G.mr=mr||0;G.rd=G.ex&&!G.og&&PRUN&&PATH[PRUN.p]&&PZ[PATH[PRUN.p].z].k!=='og'?pInfo(PRUN.p):G.mr?MAR[clamp(Math.round(G.mr),1,8)-1]:G.ex?Object.assign({w:EXW[clamp(Math.round(G.ex),1,6)-1]},EXP[clamp(Math.round(G.ex),1,6)-1]):null;G.og=og||0;G.ogK=0;G.ogT=.8;G.bt=tut?{}:{iron:beltCount('iron'),surge:beltCount('surge'),eye:beltCount('eye'),gsurge:beltCount('gsurge'),geye:beltCount('geye')};G.eyeT=0;G.gsT=0;G.geT=0;G.asc=G.mr&&PRUN?PRUN.a||1:1;G.surge=0;if(G.ex){G.replay=false;G.cmax=G.camp=EXCAMP()}
   hudK='';powK='';G.fire=!tut&&SV.arrow==='fire';G.giant=!tut&&SV.arrow==='giant';if(!tut&&SV.sham&&SV.sham.pix){G.px=makePixie(SV.sham.pix)}$('pows').innerHTML='';$('potw').innerHTML='';
   $('hud').hidden=false;document.body.classList.toggle('tut',!!tut);$('tut').hidden=!tut;$('pows').classList.remove('tutpulse');
   $('hud').hidden=true;$('tut').hidden=true;
-  state='intro';if(G.og)banner('The Ogre Fells · '+ROM8[G.og-1],OGR[G.og-1].n);else if(G.mr)banner(PRUN&&PATH[PRUN.p]?pLabel(PRUN.p):REGS[clamp(G.asc||1,1,3)-1].n,G.rd.n);else if(G.ex)banner('The Roads East · '+EXI[G.ex-1],EXP[G.ex-1].n);else if(G.c2)banner('Chapter II · '+ROM[G.c2-1],W2[G.c2-1]);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
+  state='intro';if(G.og)banner('The Ogre Fells · '+ROM8[G.og-1],OGR[G.og-1].n);else if(G.mr)banner(PRUN&&PATH[PRUN.p]?pLabel(PRUN.p):REGS[clamp(G.asc||1,1,3)-1].n,G.rd.n);else if(G.ex)banner(PRUN&&PATH[PRUN.p]?pLabel(PRUN.p):'The Roads East',G.rd.n);else if(G.c2)banner('Chapter II · '+ROM[G.c2-1],W2[G.c2-1]);else banner('Defend the camp','The barbarians are coming');snd(147,1.4,'sawtooth',.05,110);
 }
 function camStart(){
   const tut=!!G.tut;$('hud').hidden=false;$('tut').hidden=!tut;state='play';
@@ -6203,7 +6203,7 @@ const LF=()=>G.lvl>=7?clamp(G.t/360,0,1):clamp(G.t/LTG(),0,1);
 const TYI={runner:[1,.3],axe:[2,.13],bomb:[3,.08],brute:[4,.12],berserk:[5,.14],heavy:[6,.11]};
 function pickType(t){
   const f=LF(),o=[['grunt',1]];
-  if(G.ex){const w=G.mr?G.rd.w:EXW[G.ex-1],r=clamp(f*3,0,1),a=Object.keys(w).map(k=>[k,w[k]*(k==='grunt'?1:r)]).filter(x=>x[1]>0);let s=a.reduce((q,b)=>q+b[1],0)*rnd();for(const[k,v]of a){s-=v;if(s<=0)return k}return'grunt'}
+  if(G.ex){const w=G.rd?G.rd.w:EXW[0],r=clamp(f*3,0,1),a=Object.keys(w).map(k=>[k,w[k]*(k==='grunt'?1:r)]).filter(x=>x[1]>0);let s=a.reduce((q,b)=>q+b[1],0)*rnd();for(const[k,v]of a){s-=v;if(s<=0)return k}return'grunt'}
   for(const k in TYI){const[iw,w]=TYI[k];if(G.lvl>iw)o.push([k,G.lvl>=7?w*clamp((G.t-iw*35)/60,0,1):w]);else if(G.lvl===iw){const r=clamp((f-.25)/.5,0,1);if(r>0)o.push([k,w*r])}}
   let s=o.reduce((a,b)=>a+b[1],0)*rnd();for(const[k,w]of o){s-=w;if(s<=0)return k}return'grunt'}
 function spawnGroup(){
@@ -7028,7 +7028,7 @@ function shopRowsData(){
   if(shopNpc&&shopNpc.t.id==='sham')return[...Object.keys(SHAM).map(k=>{const b=SHAM[k],lv=SV.sham[k],max=lv>=b.max;return{id:'sham:'+k,d:b.desc,name:b.name,stat:b.stat,c:b.c,ic:b.ic,lv,mx:b.max,max,pr:max?0:shamPrice(k,lv),cur:b.show(lv),nxt:max?'':b.show(lv+1),big:false}}),...(SV.c2seen?pxRows():[])];
   const r1=Object.keys(BOW).map(k=>{const b=BOW[k],lv=Math.min(SV.bow[k],BOWMAX),max=lv>=BOWMAX;return{id:'bow:'+k,name:b.name,stat:b.stat,c:b.c,ic:k==='dmg'?'dmg':k==='spd'?'spd':'crit',lv,mx:BOWMAX,max,pr:max?0:bowPrice(k,lv),cur:b.show(bowVal(k,max?SV.bow[k]:lv)),nxt:max?'':b.show(bowVal(k,lv+1)),big:!max&&(lv+1)%5===0}});
   if(!SV.c2seen)return r1;
-  return[...r1,{h:'Chapter 2 · Bram’s finest work'},...Object.keys(BOW2).map(k=>{const b=BOW[k],t=BOW2[k],lv=SV.bow[k],lock=lv<BOWMAX,max=lv>=BOWMAX2;return{id:'bow2:'+k,name:t.name,d:lock?'Opens when '+b.name+' is at 10 of 10.':t.d,stat:b.stat,c:b.c,ic:k,lv:Math.max(0,lv-BOWMAX),mx:10,max:max||lock,maxT:lock?'LOCKED':'MAX',pr:max||lock?0:bowPrice2(lv),cur:b.show(bowVal(k,lv)),nxt:max||lock?'':b.show(bowVal(k,lv+1)),big:!max&&!lock&&(lv+1)%5===0}})]}
+  return[...r1,{h:'Chapter 2 · Bram’s finest work'},...Object.keys(BOW2).map(k=>{const b=BOW[k],t=BOW2[k],lv=SV.bow[k],lock=lv<BOWMAX,max=lv>=BOWMAX2;return{id:'bow2:'+k,name:t.name,d:lock?'Opens when '+b.name+' is at '+BOWMAX+' of '+BOWMAX+'.':t.d,stat:b.stat,c:b.c,ic:k,lv:Math.max(0,lv-BOWMAX),mx:10,max:max||lock,maxT:lock?'LOCKED':'MAX',pr:max||lock?0:bowPrice2(lv),cur:b.show(bowVal(k,lv)),nxt:max||lock?'':b.show(bowVal(k,lv+1)),big:!max&&!lock&&(lv+1)%5===0}})]}
 function renderShop(){
   const n=shopNpc,rows=shopRowsData();$('shopT').textContent=n.t.name+' the '+n.t.title;$('shopGold').textContent=SV.gold.toLocaleString('en-US');
   $('shopRows').innerHTML=rows.map(r=>r.h?`<div class="shead">${r.h}</div>`:`<div class="srow" style="--c:${r.c}"><div class="sic">${r.svg||gsvg(r.ic,34)}</div><div class="stx"><b>${r.name}</b>${r.d?`<div class="sst" style="font-size:12px;opacity:.8;font-style:italic">${r.d}</div>`:''}<div class="sst">${r.stat}: <span>${r.cur}</span>${r.max||r.noNx?'':` → <span class="nx">${r.nxt}</span>`}</div>${r.x?`<div class="sst">${r.x}</div>`:''}<div class="pips">${pips(r.lv,r.mx)}</div></div>
@@ -7168,6 +7168,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.28',['Ten new roads near the start. The Roads East have eleven roads now, with a new one between each of the old ones: the Milestone, the Goose Farm, the Old Well, the Watchtower and the Hanged Man’s Oak. The High Road gets five more early on: the Sheep Wash, the Cairn Field, the Woodcutters’ Camp, the Lonely Pine and the Echo Gorge. Each sits between the roads around it in difficulty, with the same stars and rewards.','Bram sells five more levels of damage, attack speed and crit in Chapter 1, up to level 15: damage 28, attack speed 3.05 a second and crit 23%.','His Chapter 2 levels follow on from there, levels 16 to 25 for damage and attack speed.','There are 54 roads now. Your stars moved with their roads, and the new ones are open if you are already past them.']],
 ['Beta 0.7.27',['Herbs are rare now: a road you win drops a single herb half of the time, one quickthorn, eyebright or ironroot. The first time you get three stars on a road, the herb is guaranteed.']],
 ['Beta 0.7.26',['Three stars now need a clean road: the camp must not lose any health. Two stars still need half the camp or more.']],
 ['Beta 0.7.25',['Four more High Road roads between the Scree Slope and the Eagle Crag: the Goat Track, the Fallen Tower, the Hermit’s Cave and the Windy Saddle. Each is only a touch harder than the one before, so you can earn the gold for a few more of Bram’s upgrades before the climb gets steep.','The High Road has sixteen roads now, 44 roads in all, and everything after road 12 moved four numbers up the map.']],
@@ -7840,8 +7841,19 @@ const ASN=[
  ['The Obsidian Ring','A ring of black stones stands around a fire that nobody lit, and the bandits have made it their camp.','The ring is empty, and the fire burns on with nobody left to warm.'],
  ['The Ember Lake','A lake of slow fire lies across the top of the steps, and the only path runs along its shore.','The shore is yours, and the lake goes on glowing without you.'],
  ['The Ember Gate','At the top of the steps the Warlord’s treasurer has walled himself in behind a gate of black iron with the last of his gold.','The gate is open, and the treasurer’s gold goes home with you.']];
-MAR.forEach((m,i)=>m.k=i+1);
-const HRR=[...MAR.slice(0,5),
+MAR.forEach((m,i)=>m.k=i+1);MAR[3].cross='gorge';
+const mixW=(a,b,t)=>{const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=+(((a[k]||0)*(1-t)+(b[k]||0)*t).toFixed(3));return o};
+const HRX=(k,len,a,b,t,n,f,won,lm)=>({n,k,len,tier:k<4?1:2,w:mixW(a.w,b.w,t),f,won,lm});
+const HRR=[MAR[0],
+ HRX(1.5,42,MAR[0],MAR[1],.5,'The Sheep Wash','The shepherds wash their flock in the stream here every spring, and this spring the bandits got there first.','The sheep get their wash after all, and they do not thank you for it.','pond'),
+ MAR[1],
+ HRX(2.5,47,MAR[1],MAR[2],.5,'The Cairn Field','Travellers leave a stone on the cairns for luck, and the bandits leave nothing on the travellers.','The cairns stand quiet, and you add a stone of your own.','cairn'),
+ MAR[2],
+ HRX(3.5,52,MAR[2],MAR[3],.5,'The Woodcutters’ Camp','The woodcutters fled up the hill when the bandits came, and they left their axes in the logs.','The woodcutters come down for their axes, and their supper is still warm.','hut'),
+ MAR[3],
+ HRX(4.33,56,MAR[3],MAR[4],.33,'The Lonely Pine','A single great pine stands over the road, and there is a bandit in every one of its branches.','The pine stands alone again, and the branches are only branches.','pine'),
+ HRX(4.67,58,MAR[3],MAR[4],.67,'The Echo Gorge','Every shout in the gorge comes back three times, so the bandits sound like an army even when they are not.','The gorge is quiet, and it gives you back your own breathing.','peak'),
+ MAR[4],
  {n:'The Scree Slope',k:5.2,len:61,tier:2,w:{grunt:1,runner:.33,axe:.2,brute:.18,heavy:.015},f:'The first of the armoured men from the Watch Stones have come down to the scree, and the loose stones rattle under their boots.',won:'The scree slides on without them, and the slope goes quiet.'},
  {n:'The Goat Track',k:5.24,len:61,tier:2,w:{grunt:1,runner:.33,axe:.2,brute:.18,heavy:.017},f:'A goat track zigzags up past the scree, and every bend hides a bandit with a crossbow and too much time on his hands.',won:'The goats can have their track back, and they seem to expect a thank you.'},
  {n:'The Fallen Tower',k:5.28,len:61,tier:2,w:{grunt:1,runner:.33,axe:.2,brute:.185,heavy:.019},f:'An old signal tower lies on its side across the road, and the bandits have made a fort out of the rubble.',won:'The rubble is only rubble again, and the road runs over it.'},
@@ -7880,7 +7892,8 @@ function deadTree(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);shadow(g,8,3);
 function snowPine(g,x,y,s){drawPine(g,x,y,s);snowCap(g,x,y,s)}
 function hrCrag(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);const Rp=mkRng(91);drawPeak(g,0,4,52,60,Rp,false);for(let i=0;i<3;i++){const x=-16+i*14,y=-58+i*6;g.strokeStyle='rgba(10,6,2,.85)';g.lineWidth=1.5;g.beginPath();g.moveTo(x-5,y);g.quadraticCurveTo(x,y+3,x+5,y);g.stroke()}g.restore()}
 function hrShrine(g,p,s,R){g.save();g.translate(p.x,p.y);g.scale(s,s);drawTower(g,0,0,.7,'#8a857a','#3a2c2a',22,true);for(let i=0;i<4;i++){const x=-20+i*12,y=-46-(i%2)*6;g.fillStyle='#14100c';g.beginPath();g.ellipse(x,y,3,1.6,0,0,6.3);g.fill()}g.restore()}
-const HRLM12={camp:lmCamp,1:hrPens,2:hrSpring,3:hrCharcoal,5:hrWolf,6:hrCrag,7:hrWolf,8:hrShrine,9:hrCrag,10:hrWolf,11:hrCrag,12:hrWolf,13:hrShrine,14:hrStones,15:hrTarn,16:hrKeep};
+const HRLMN={'The Shepherd’s Track':hrPens,'Cold Spring':hrSpring,'The Charcoal Wood':hrCharcoal,'Wolf Pass':hrWolf,'The Scree Slope':hrCrag,'The Goat Track':hrWolf,'The Fallen Tower':hrShrine,'The Hermit’s Cave':hrCrag,'The Windy Saddle':hrWolf,'The Eagle Crag':hrCrag,'The Hanging Ledge':hrWolf,'The Ravens’ Rest':hrShrine,'The Watch Stones':hrStones,'The Frozen Tarn':hrTarn,'The Old Keep':hrKeep};
+HRR.forEach(r=>{if(!r.lm&&HRLMN[r.n])r.lm=HRLMN[r.n]});
 const FPLM={camp:lmCamp,1:lmSnowHuts,2:lmIceFalls,3:lmLodge,5:hrWolf,6:lmStonesC('#c9d6e2','170,210,255'),7:hrTarn,8:hrKeep};
 const ASLM={camp:lmCamp,1:lmBurntFarm,2:lmPool('#ffe7a0','#e8762a','#6a2010',['#3a3030','#2a2222'],'255,130,50'),3:lmVents,5:hrWolf,6:lmStonesC('#2c2630','255,110,50'),7:lmLavaLake,8:hrKeep};
 const REGS=[
@@ -8060,14 +8073,22 @@ $('xtDone').onclick=closeXT;
 /* ---------- the long road: every expedition on one winding path, one road after another ---------- */
 const EXCAMP=()=>10+2*((SV.heal||{}).camp||0);
 let PRUN=null;
+/* the Roads East: the six old roads, with a new one between each pair */
+const EASTR=(()=>{const o=EXP.map((x,i)=>Object.assign({},x,{k:i+1,w:EXW[i],lm:MLM[i+1]}));o[1].cross='river';const X=(i,len,n,f,won,lm)=>{const a=o[i-1],b=o[i];return{n,k:i+.5,len,tier:a.tier,w:mixW(a.w,b.w,.5),f,won,lm}};
+  return[o[0],X(1,35,'The Milestone','Somebody has painted the old milestone red and is charging a coin to read it.','The milestone is free to read again, and it says the same as it always did.','stone'),
+   o[1],X(2,45,'The Goose Farm','The geese on this farm have never liked strangers, and the bandits hiding in the barn like them even less.','The geese have the farm to themselves again, and they hiss at you anyway.','farm'),
+   o[2],X(3,55,'The Old Well','The only well for miles has a bucket, a rope and a gang of cutthroats who want paying for both.','The bucket comes up full, and nobody asks you for a coin.','well'),
+   o[3],X(4,65,'The Watchtower','A tumbledown watchtower looks over the marsh, and the deserters have climbed into it.','The tower is empty again, and the view from the top is yours.','tower'),
+   o[4],X(5,75,'The Hanged Man’s Oak','The oak at the foot of the hill has seen a great many bad things, and the bandits are planning one more.','The oak stands over a quiet road, and the hill above it waits.','oak'),
+   o[5]]})();
 const PZ=[
- {k:'east',n:'The Roads East',N:6,base:'#527a3a',land:['#77a04c','#46703a'],patch:['rgba(230,200,110,.10)','rgba(10,40,20,.18)'],grass:['rgba(20,50,20,.3)','rgba(190,210,120,.17)'],road:['rgba(15,8,2,.55)','#6e5230','#a4844f','rgba(60,40,15,.7)'],fx:'flies'},
- {k:'hr',n:'The High Road',a:1,N:16,base:'#56704a',land:['#7f9468','#4a6440'],patch:['rgba(220,225,230,.10)','rgba(10,30,20,.2)'],grass:['rgba(255,255,255,.14)','rgba(20,45,25,.28)'],road:['rgba(15,8,2,.55)','#6a5032','#a08354','rgba(60,40,15,.7)'],fx:'snowlight'},
+ {k:'east',n:'The Roads East',N:11,base:'#527a3a',land:['#77a04c','#46703a'],patch:['rgba(230,200,110,.10)','rgba(10,40,20,.18)'],grass:['rgba(20,50,20,.3)','rgba(190,210,120,.17)'],road:['rgba(15,8,2,.55)','#6e5230','#a4844f','rgba(60,40,15,.7)'],fx:'flies'},
+ {k:'hr',n:'The High Road',a:1,N:21,base:'#56704a',land:['#7f9468','#4a6440'],patch:['rgba(220,225,230,.10)','rgba(10,30,20,.2)'],grass:['rgba(255,255,255,.14)','rgba(20,45,25,.28)'],road:['rgba(15,8,2,.55)','#6a5032','#a08354','rgba(60,40,15,.7)'],fx:'snowlight'},
  {k:'fp',n:'The Frost Pass',a:2,N:8,base:'#b7c4d0',land:['#e8eef4','#a9b8c8'],patch:['rgba(255,255,255,.35)','rgba(80,110,150,.14)'],grass:['rgba(255,255,255,.4)','rgba(90,110,140,.18)'],road:['rgba(30,30,50,.4)','#7c6e5e','#b8a88e','rgba(60,40,15,.55)'],fx:'snow'},
  {k:'as',n:'The Ash Steps',a:3,N:8,base:'#463b37',land:['#5e4e46','#2f2725'],patch:['rgba(255,110,40,.07)','rgba(0,0,0,.25)'],grass:['rgba(0,0,0,.28)','rgba(170,150,130,.12)'],road:['rgba(0,0,0,.6)','#3e322c','#6a5a4e','rgba(255,120,50,.35)'],fx:'embers'},
  {k:'og',n:'The Ogre Fells',N:6,base:'#5c5468',land:['#7e6c84','#454054'],patch:['rgba(170,90,150,.14)','rgba(15,15,25,.22)'],grass:['rgba(160,95,150,.28)','rgba(25,25,35,.28)'],road:['rgba(10,5,10,.55)','#5e4a46','#8e7866','rgba(40,25,20,.7)'],fx:'mist'}];
 const PATH=[];PZ.forEach((z,zi)=>{z.p0=PATH.length;for(let i=1;i<=z.N;i++)PATH.push({z:zi,i})});
-function pInfo(p){const s=PATH[p],z=PZ[s.z];return z.k==='east'?EXP[s.i-1]:z.k==='og'?OGR[s.i-1]:REGS[z.a-1].r[s.i-1]}
+function pInfo(p){const s=PATH[p],z=PZ[s.z];return z.k==='east'?EASTR[s.i-1]:z.k==='og'?OGR[s.i-1]:REGS[z.a-1].r[s.i-1]}
 const pStars=p=>(SV.pst&&SV.pst[p])||0,pDone=p=>pStars(p)>0,
   // the Ogre Fells wait for Chapter 2, unless you have already fought there
   ogLock=()=>!SV.c2seen&&!((SV.ogBest||0)>0||PATH.some((s,p)=>s.z===4&&pDone(p))),pLock=p=>!!PATH[p]&&PATH[p].z===4&&ogLock(),
@@ -8086,11 +8107,13 @@ if(!SV.v7){SV.v7=1;SV.pst=SV.pst||{};const M=SV.march,am=SV.ascMax||1,d=[];
 if(!SV.v8){SV.v8=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=11?p+4:p]=o[k]}SV.pst=n;if((SV.pth||0)>11)SV.pth+=4;save()}
 /* saves from 0.7.22 to 0.7.24: four more High Road roads after road 12 */
 if(!SV.v9){SV.v9=1;const o=SV.pst||{},n={};for(const k in o){const p=+k;n[p>=12?p+4:p]=o[k]}SV.pst=n;if((SV.pth||0)>12)SV.pth+=4;save()}
+/* saves before 0.7.28: five new roads on the Roads East and five early on the High Road */
+if(!SV.v10){SV.v10=1;const mp=n=>n<6?2*n:n<22?(n-6<5?11+[0,2,4,6,9][n-6]:16+(n-6)):n+10,o=SV.pst||{},nn={};for(const k in o)nn[mp(+k)]=o[k];SV.pst=nn;SV.pth=(SV.pth||0)>=44?54:mp(SV.pth||0);save()}
 SV.march=null;
 
 /* ---- fighting a road ---- */
 function pStart(p){if(state!=='camp'||!pOpen(p))return;const s=PATH[p],z=PZ[s.z];PRUN={p,a:z.a||1};perfReset();state='leaving';
-  fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east')newGame(false,EXP[s.i-1].tier,s.i);else if(z.k==='og')newGame(false,2,1,0,s.i);else{const I=pInfo(p);newGame(false,I.tier,1,I.k)}})}
+  fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east'){const I=pInfo(p);newGame(false,I.tier,I.k)}else if(z.k==='og')newGame(false,2,1,0,s.i);else{const I=pInfo(p);newGame(false,I.tier,1,I.k)}})}
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // paid once per road, the first time you reach each star: one star is the first clear
 const starBonus=(p,k)=>{const b=30+6*p;return k>=3?2*b:b};
@@ -8105,7 +8128,7 @@ function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex
     const add=Math.max(0,Math.min(pay,chestMax()-SV.gold));SV.gold+=add;SV.totalGold=(SV.totalGold||0)+add;if(add<pay)note+=' (chest full)';rows.push(['Gold brought home','+'+add.toLocaleString('en-US')+note]);
     // herbs: one herb, on half of the roads won; always one the first time a road gets three stars, and on your very first road
     const drop=(z.k==='east'&&exCount()===0)||(st>=3&&old<3)||rnd()<.5;
-    if(z.k==='east'){SV.ex=SV.ex||{};SV.ex[s.i]=1;if(drop){SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 quickthorn, for Sofie'])}}
+    if(z.k==='east'){SV.ex=SV.ex||{};if(I.k%1===0)SV.ex[I.k]=1;if(drop){SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 quickthorn, for Sofie'])}}
     else if(z.k==='og'){SV.ironFound=1;SV.ogBest=Math.max(SV.ogBest||0,s.i);if(drop){SV.ironRoot=(SV.ironRoot||0)+1;rows.push(['Found in the fells','1 ironroot, for Sofie'])}}
     else{SV.marchBest=Math.max(SV.marchBest||0,s.i);if(drop){const eyeR=z.a>=2&&rnd()<.6;if(eyeR){SV.eyeHerb=(SV.eyeHerb||0)+1;SV.eyeFound=1}else SV.herb=(SV.herb||0)+1;rows.push(['Found on the road','1 '+(eyeR?'eyebright':'quickthorn')+', for Sofie'])}}
     if(!drop)rows.push(['Herbs','none on this road'])
@@ -8132,7 +8155,12 @@ function pLayout(){PM.mw=Math.min(W,470);PM.x0=(W-PM.mw)/2;let y=0;PM.pts=[];
   for(let i=0;i<ctl.length-1;i++){const a=ctl[Math.max(0,i-1)],b=ctl[i],c=ctl[i+1],d=ctl[Math.min(ctl.length-1,i+2)];
     for(let k=0;k<14;k++){const t=k/14,t2=t*t,t3=t2*t,cr=(p0,p1,p2,p3)=>.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);PM.line.push({f:cr(a.f,b.f,c.f,d.f),y:cr(a.y,b.y,c.y,d.y)})}}
   PM.line.push(ctl[ctl.length-1])}
-const PLM={east:MLM,hr:HRLM12,fp:FPLM,as:ASLM,og:OGLM};
+const PLMS={stone:(g,p,s)=>{g.save();g.translate(p.x,p.y);g.scale(s,s);shadow(g,8,3);g.fillStyle='#b8402e';g.fillRect(-4,-16,8,16);ink(g,1.1);g.strokeRect(-4,-16,8,16);g.restore()},
+  farm:(g,p,s)=>{drawHouse(g,p.x,p.y,.7*s,'#d8c8a2','#7a3a22',true);for(let i=0;i<4;i++){g.fillStyle='#f4efe2';g.beginPath();g.ellipse(p.x-30+i*7,p.y+12+(i%2)*3,3,2,0,0,6.3);g.fill()}},
+  well:(g,p,s)=>{g.save();g.translate(p.x,p.y);g.scale(s,s);shadow(g,12,4);g.fillStyle='#8a857a';g.beginPath();g.ellipse(0,0,11,6,0,0,6.3);g.fill();ink(g,1.2);g.stroke();g.fillStyle='#1a2a3a';g.beginPath();g.ellipse(0,-1,7,3.5,0,0,6.3);g.fill();g.fillStyle='#5a3d22';g.fillRect(-10,-20,2,18);g.fillRect(8,-20,2,18);g.fillStyle='#7a3a22';g.beginPath();g.moveTo(-14,-18);g.lineTo(0,-28);g.lineTo(14,-18);g.closePath();g.fill();g.stroke();g.restore()},
+  tower:(g,p,s)=>drawTower(g,p.x,p.y,.8*s,'#9c9384','#4a3a2a',26,false),oak:(g,p,s,R)=>{drawTree(g,p.x,p.y,1.5*s,R)},
+  pond:lmPool('#bfe6ef','#3f88b2','#1d4a6a',['#8a8478','#6f6a60'],'150,220,255'),cairn:ogCairn,hut:(g,p,s)=>drawHouse(g,p.x,p.y,.6*s,'#8a6a48','#4a2f22',true),pine:(g,p,s)=>drawPine(g,p.x,p.y,1.6*s),peak:hrCrag};
+const PLM={east:MLM,hr:{},fp:FPLM,as:ASLM,og:OGLM};
 function pTreeFn(k,R){return k==='fp'?snowPine:k==='as'?deadTree:k==='hr'?drawPine:k==='og'?(R()<.6?pBoulder:drawPine):(R()<.5?drawPine:drawTree)}
 function pBoulder(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);shadow(g,9,3);g.fillStyle='#7a7484';g.beginPath();g.ellipse(0,-4,8,6,0,0,6.3);g.fill();ink(g,1);g.stroke();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(-2,-6,4,2.5,0,0,6.3);g.fill();g.restore()}
 function pPaintZone(zi){const z=PZ[zi],w=W,S=zi<PZ.length-1?170:0,h=Math.ceil(z.y1-z.y0)+S,d=PM.dpr,cv=mkCv(Math.round(w*d),Math.round(h*d)),g=cv.getContext('2d'),R=mkRng(101+zi*17);g.setTransform(d,0,0,d,0,0);
@@ -8145,10 +8173,11 @@ function pPaintZone(zi){const z=PZ[zi],w=W,S=zi<PZ.length-1?170:0,h=Math.ceil(z.
   const road=(lw,c,dash)=>{g.save();g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';if(dash)g.setLineDash(dash);g.beginPath();seg.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.stroke();g.restore()};
   // features across the band: a river on the Roads East, a gorge on the mountain roads, lava cracks on the steps
   const cross=[];
-  if(z.k==='east'){const p=z.p0+1,ry=L(PM.pts[p].y)-4,rp=[];for(let i=0;i<=26;i++){const x=-30+i/26*(w+60);rp.push([x,ry+Math.sin(i*.7)*7+(i/26-.5)*16])}
+  const cp=k=>{for(let i=1;i<=z.N;i++)if(pInfo(z.p0+i-1).cross===k)return z.p0+i-1;return -1};
+  if(cp('river')>=0){const p=cp('river'),ry=L(PM.pts[p].y)-4,rp=[];for(let i=0;i<=26;i++){const x=-30+i/26*(w+60);rp.push([x,ry+Math.sin(i*.7)*7+(i/26-.5)*16])}
     const rs=(lw,c)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.beginPath();rp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
     rs(36,'rgba(10,25,15,.5)');rs(30,'#173f5a');rs(24,'#245f86');rs(11,'#3f88b2');g.strokeStyle='rgba(220,240,255,.45)';g.lineWidth=1.4;for(let i=2;i<rp.length-2;i+=3){g.beginPath();g.moveTo(rp[i][0]-8,rp[i][1]+2);g.quadraticCurveTo(rp[i][0],rp[i][1]-3,rp[i][0]+8,rp[i][1]+2);g.stroke()}cross.push(ry)}
-  if(z.a){const p=z.p0+3,gy=L(PM.pts[p].y),gp=[];for(let i=0;i<=30;i++)gp.push([-30+i/30*(w+60),gy+Math.sin(i*1.3)*5+(R()-.5)*6]);
+  if(cp('gorge')>=0){const p=cp('gorge'),gy=L(PM.pts[p].y),gp=[];for(let i=0;i<=30;i++)gp.push([-30+i/30*(w+60),gy+Math.sin(i*1.3)*5+(R()-.5)*6]);
     const gs=(lw,c)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();gp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
     if(z.k==='as'){gs(30,'rgba(0,0,0,.5)');gs(20,'#3a1208');gs(12,'#c2410c');gs(5,'#ffb347');for(let i=0;i<8;i++)glowHere(g,gp[i*4][0],gp[i*4][1],34,'255,110,40',.5)}else{gs(30,'rgba(15,8,4,.45)');gs(22,'#4a3a2c');gs(15,'#1c120a');gs(6,'#08040a')}cross.push(gy)}
   if(z.k==='as')for(let i=0;i<14;i++){let x=R()*w,y=R()*h;g.strokeStyle='rgba(255,120,40,.55)';g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++){x+=(R()-.5)*22;y+=(R()-.5)*10;g.lineTo(x,y)}g.stroke()}
@@ -8157,14 +8186,14 @@ function pPaintZone(zi){const z=PZ[zi],w=W,S=zi<PZ.length-1?170:0,h=Math.ceil(z.
   for(const cy of cross){let bx=null;for(let i=1;i<seg.length;i++)if((seg[i-1].y-cy)*(seg[i].y-cy)<=0){bx=seg[i].x;break}if(bx!==null)lmBridge(g,{x:bx,y:cy+2},.62)}
   // landmarks beside each road
   const lms=[];const LM=PLM[z.k],R2=mkRng(13+zi);
-  for(let i=1;i<=z.N;i++){const p=z.p0+i-1,q=PM.pts[p],fn=LM[i];if(!fn||(z.a&&i===4)||(z.k==='east'&&i===2))continue;const side=q.f<.5?1:-1,lx=X(q.f)+side*Math.min(96,PM.mw*.24),ly=L(q.y)-6;lms.push({x:lx,y:ly,fn,s:.78})}
+  for(let i=1;i<=z.N;i++){const p=z.p0+i-1,q=PM.pts[p],I=pInfo(p),fn=typeof I.lm==='function'?I.lm:I.lm?PLMS[I.lm]:LM[i];if(!fn||I.cross)continue;const side=q.f<.5?1:-1,lx=X(q.f)+side*Math.min(96,PM.mw*.24),ly=L(q.y)-6;lms.push({x:lx,y:ly,fn,s:.78})}
   if(zi===0)lms.push({x:X(.5),y:L(40)+6,fn:lmCamp,s:.9});
   // trees, kept off the road and the landmarks
   const trees=[];let tries=0;const want=Math.round(h*w/2300);
   while(trees.length<want&&tries++<want*30){const x=R()*w,y=S+10+R()*(h-S-14);if(seg.some(q=>Math.hypot(q.x-x,q.y-y)<26))continue;if(lms.some(l=>Math.hypot(l.x-x,(l.y-y)*1.4)<62))continue;if(cross.some(c=>Math.abs(c-y)<26))continue;
     if(PM.pts.some((q,p)=>PATH[p].z===zi&&Math.hypot(X(q.f)-x,L(q.y)-y)<46))continue;if(trees.some(t=>Math.hypot(t.x-x,t.y-y)<15))continue;trees.push({x,y,s:.7+R()*.3,fn:pTreeFn(z.k,R)})}
   const all=[...trees.map(t=>({y:t.y,d:()=>t.fn(g,t.x,t.y,t.s,R)})),...lms.map(l=>({y:l.y,d:()=>l.fn(g,{x:l.x,y:l.y},l.s,R2)}))];all.sort((a,b)=>a.y-b.y);for(const o of all)o.d();
-  if(z.k==='east'){const q=PM.pts[z.p0+1];drawReeds(g,X(q.f)-60,L(q.y)-18,.9,R2);drawReeds(g,X(q.f)+60,L(q.y)+12,.9,R2)}
+  if(cp('river')>=0){const q=PM.pts[cp('river')];drawReeds(g,X(q.f)-60,L(q.y)-18,.9,R2);drawReeds(g,X(q.f)+60,L(q.y)+12,.9,R2)}
   z.flies=[];if(z.fx==='flies')for(let i=0;i<18;i++){const t=trees[Math.floor(R()*trees.length)];if(t)z.flies.push({x:t.x,y:t.y-14,ph:R()*6,sp:.5+R()})}
   // dusk light
   g.save();g.globalCompositeOperation='multiply';g.fillStyle=zi===2?'rgba(150,165,215,.55)':zi===3?'rgba(150,95,105,.5)':'rgba(120,130,185,.45)';g.fillRect(0,0,w,h);g.restore();
