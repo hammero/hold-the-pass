@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.38';
+const VERSION='Beta 0.7.39';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6372,7 +6372,7 @@ function pixieUpdate(dt){
   p.cd-=dt;if(p.cd>0)return;
   let best=null;for(const e of G.en){if(e.dead||e.dying||e.ally||e.z<PXZ[PXT().reach]||(e.ty==='thrower'&&e.bear&&!e.bear[1].dead)||(e.ty==='witch'&&!e.vuln))continue;if(!best||e.z>best.z)best=e}
   if(!best){p.cd=.15;return}
-  const PT=PXT();p.cd=1/((.6+.12*lv)*(1+.2*PT.wings));const pd=Math.max(1,Math.round(dmg()*(.3+.08*lv+.15*PT.spark))),sh=best.ty==='shield';let net=sh?(best.shielding?1:2):Math.max(Math.ceil(pd*.25),pd-best.ar);
+  const PT=PXT();p.cd=1/((.6+.12*lv)*(1+.2*PT.wings));const pd=Math.max(1,Math.round(dmg()*(.3+.08*lv+.15*PT.spark))),sh=best.ty==='shield';let net=sh?(best.shielding?1:2):Math.max(Math.ceil(pd*.25),pd-best.ar);if(best.ty==='spling')net=Math.max(net,Math.ceil(best.hp));
   if(PT.reaper){if(best.hp<best.max*.25&&best.hp<=dmg())net=Math.ceil(best.hp);else if(!(sh&&best.shielding))net=Math.max(net,dmg())}
   best.hp-=net;best.flash=.1;const y=1.2*best.sz;pixieZap(p,best);burst(best.x,y,best.z,'#9ef0ff',5,90);ring2(best.x,y,best.z,'#9ef0ff',12,.25);txt(best.x+(rnd()-.5)*.4,y+.3,best.z,''+net,'#9ef0ff');snd(980,.05,'sine',.02,1400);
   if(best.hp<=0)kill(best,true)}
@@ -7173,6 +7173,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.39',['The little spiders stay inside the lanes now.','The pixie kills a little spider with a single zap.','When the spider’s web catches you, it breaks off a brood of little spiders straight away, while you are stuck and the pixie has to save you.']],
 ['Beta 0.7.38',['A new road 16, the Webbed Hollow: a huge spider waits past Gallows Hill. It breaks off little spiders that run for the camp, and every few moves it spits a web at you, so step out of the red ring or you are stuck for a moment. The more you hurt it, the closer it creeps, and below 40% it gets angry and breeds faster. Kill it to win the road.','Old Ulla stays closed until you win Gallows Hill. Then she gives you her pixie, just in time for the spiders, and opens her wares. The map shows the pixie waiting at Gallows Hill.','Roads 8 to 15 are a little gentler, with less health and fewer brutes and heavies.','The High Road now starts harder than Gallows Hill and climbs evenly from there to the Old Keep, so no road on it is easier than the one before.']],
 ['Beta 0.7.37',['Fixed erasing everything: old save updates no longer run again on the new save the next time you open the game, which moved stars onto the wrong roads.']],
 ['Beta 0.7.36',['Fixed roads staying locked between roads you had already won. Every road up to the furthest one you have won is open now.']],
@@ -7972,8 +7973,8 @@ function spPose(e,dt,t){const m=e.m;if(e.dying)return;
   m.mat.emissive.setRGB(e.flash>0?.55:e.rage?.18+Math.sin(t*8)*.06:0,e.flash>0?.55:0,e.flash>0?.55:0)}
 function spSpawnBoss(){const e=mkE('spider',3);e.x=0;e.z=SPAWNZ-1;e.hp=e.max=ET.spider.hp;e.ar=ET.spider.ar;e.st='enter';e.hold=-16;e.tx=0;e.tm=1.5;e.act=0;e.sac=7;e.vx=0;G.spB=e;
   toast('Something big crawls out of the webs','#e6c7ff');snd(70,.9,'sawtooth',.08,40);G.shake=Math.max(G.shake,.3)}
-function spBrood(e){const n=e.rage?4:3,ls=[0,1,2,3,4,5,6,7].sort(()=>rnd()-.5).slice(0,n);
-  for(const l of ls){const s=mkE('spling',l);s.hp=s.max=ET.spling.hp;s.ar=0;s.x=e.x+(rnd()-.5)*1.2;s.z=e.z+1.4;s.tx=laneX(l);s.v=ET.spling.v*(.9+rnd()*.25)}
+function spBrood(e){const nl=Math.round(LX0*2)+1,n=Math.min(nl,e.rage?4:3),ls=[...Array(nl).keys()].sort(()=>rnd()-.5).slice(0,n);
+  for(const l of ls){const s=mkE('spling',l);s.hp=s.max=ET.spling.hp;s.ar=0;s.x=clamp(e.x+(rnd()-.5)*1.2,-XM,XM);s.z=e.z+1.4;s.tx=laneX(l);s.v=ET.spling.v*(.9+rnd()*.25)}
   e.sac=Math.max(0,(e.sac??7)-n);burst(e.x,1.4,e.z,'#d9cfb6',22,150);snd(300,.25,'square',.05,600);snd(520,.2,'triangle',.04,900)}
 function spSpit(e){(G.spW||(G.spW=[])).push({x0:e.x,z0:e.z+1.2,tx:clamp(e.aimX,-XM,XM),t:0,T:.85});snd(240,.3,'sawtooth',.05,120)}
 function spiderAI(e,dt){const a=G.a;e.tm-=dt;if(e.st==='broodW'||e.st==='spitW')e.tw=(e.tw||0)+dt;else e.tw=0;
@@ -7982,14 +7983,14 @@ function spiderAI(e,dt){const a=G.a;e.tm-=dt;if(e.st==='broodW'||e.st==='spitW')
   e.hold=-16+7*(1-e.hp/e.max);const rs=e.rage?1.45:1;let px=e.x;
   switch(e.st){
     case'enter':e.z+=e.v*dt;if(e.z>=e.hold){e.st='roam';e.tm=1.2}break;
-    case'roam':{e.z+=clamp(e.hold-e.z,-1.2*dt,1.2*dt);const sp=1.5*rs;e.x+=clamp(e.tx-e.x,-sp*dt,sp*dt);if(Math.abs(e.tx-e.x)<.1){let x=e.x;for(let i=0;i<6;i++){x=(rnd()*2-1)*3.6;if(Math.abs(x-e.x)>1.4)break}e.tx=x}
+    case'roam':{e.z+=clamp(e.hold-e.z,-1.2*dt,1.2*dt);const sp=1.5*rs;e.x+=clamp(e.tx-e.x,-sp*dt,sp*dt);if(Math.abs(e.tx-e.x)<.1){let x=e.x;for(let i=0;i<6;i++){x=(rnd()*2-1)*(XM-.7);if(Math.abs(x-e.x)>1.4)break}e.tx=x}
       if(e.tm<=0){e.act++;if(e.act%3===0){e.st='spitW';e.tm=1.0;e.aimX=a.x}else{e.st='broodW';e.tm=.8}}break}
     case'broodW':if(e.tm<=0){spBrood(e);e.st='roam';e.tm=(e.rage?2.2:3.1)+rnd()*.5;if(e.sac<=0)setTimeout(()=>{if(G.spB===e&&!e.dead)e.sac=7},1500)}break;
     case'spitW':if(e.tm>.35)e.aimX=a.x;if(e.tm<=0){spSpit(e);e.st='roam';e.tm=(e.rage?1.6:2.2)+rnd()*.4}break}
   e.vx=(e.x-px)/Math.max(dt,1e-4)}
 function spUpdate(dt){const a=G.a;
   if(!G.spB&&G.t>=1.2)spSpawnBoss();
-  for(const w of G.spW||[]){w.t+=dt;if(w.t>=w.T&&!w.done){w.done=true;burst(w.tx,.3,0,'#f2efe6',16,120);if(Math.abs(a.x-w.tx)<.85&&a.inv<=0){G.webT=1.6;toast('Caught in a web!','#f2efe6');snd(200,.3,'triangle',.05,140)}}}
+  for(const w of G.spW||[]){w.t+=dt;if(w.t>=w.T&&!w.done){w.done=true;burst(w.tx,.3,0,'#f2efe6',16,120);if(Math.abs(a.x-w.tx)<.85&&a.inv<=0){G.webT=1.6;toast('Caught in a web!','#f2efe6');snd(200,.3,'triangle',.05,140);const B=G.spB;if(B&&!B.dead){spBrood(B);if(B.st==='roam')B.tm=Math.max(B.tm,2.4)}}}}
   if(G.spW)G.spW=G.spW.filter(w=>!w.done);
   if(G.webT>0)G.webT=Math.max(0,G.webT-dt);
   const B=G.spB;if(B&&B.dead&&!G.lvlEnd){G.lvlEnd=true;G.spW=[];G.webT=0;for(const e of G.en)if(!e.dead&&e.ty==='spling')kill(e,false);toast('The spider is dead','#f3d27a');G.shake=.6;burst(B.x,1,B.z,'#9b7ad8',40,220)}}
