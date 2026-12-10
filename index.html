@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.36';
+const VERSION='Beta 0.7.37';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6111,7 +6111,7 @@ const SAVE_KEY='htp_save_v1';
 let SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sham:{pix:0,bliss:0,alch:0},sigrid:0,cl:{},bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,kills:0,bestKills:0,totalGold:0};
 try{const r=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(r){SV=Object.assign(SV,r,{bow:Object.assign({dmg:0,spd:0,crit:0},r.bow||{}),heal:Object.assign({camp:0,heart:0,ally:0},r.heal||{}),sham:Object.assign({pix:0,bliss:0,alch:0},r.sham||{})});if(!SV.v3){SV.v3=1;SV.v2=1;SV.lvl=1;SV.l2wins=SV.l2wins||0}if(!SV.v4){SV.v4=1;SV.lvl=({1:1,2:2,3:6,4:7})[SV.lvl]||1;SV.cl=SV.cl||{};for(let w=1;w<SV.lvl&&w<=6;w++)SV.cl[w]=SV.cl[w]||1;if(SV.cl[2])SV.sigrid=1}}}catch(e){}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
-function resetSave(){SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sham:{pix:0,bliss:0,alch:0},sigrid:0,cl:{},v4:1,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,l2wins:0,kills:0,bestKills:0,totalGold:0,v2:1,v3:1};LOWQ=false;try{for(const k of ['htp_save_v1','htp_tut','htp_low'])localStorage.removeItem(k)}catch(e){}save()}
+function resetSave(){SV={ex:{},exu:1,gold:0,heal:{camp:0,heart:0,ally:0},sham:{pix:0,bliss:0,alch:0},sigrid:0,cl:{},v4:1,bow:{dmg:0,spd:0,crit:0},runs:0,wins:0,best:0,last:null,lvl:1,l1wins:0,l2wins:0,kills:0,bestKills:0,totalGold:0,v2:1,v3:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,v11:1,v12:1,pst:{},pth:0};LOWQ=false;try{for(const k of ['htp_save_v1','htp_tut','htp_low'])localStorage.removeItem(k)}catch(e){}save()}
 
 /* save code: copy it out, paste it back in */
 function codeHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
@@ -7170,6 +7170,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.37',['Fixed erasing everything: old save updates no longer run again on the new save the next time you open the game, which moved stars onto the wrong roads.']],
 ['Beta 0.7.36',['Fixed roads staying locked between roads you had already won. Every road up to the furthest one you have won is open now.']],
 ['Beta 0.7.35',['The six waves of Chapter 1 are harder. Bandits there have 30% more health on the first wave, rising to 50% more on the sixth, and they come a little more often. The endless wave, Chapter 2 and the roads are unchanged.']],
 ['Beta 0.7.34',['Every road pays less. Star rewards are a little over half of what they were and take until road 20 to reach full size, and kills on the roads pay about 20% less, with the four easy roads paying a third of that.']],
