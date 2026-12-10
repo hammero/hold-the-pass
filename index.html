@@ -5362,7 +5362,7 @@ try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getC
 if(typeof THREE==='undefined'){$('btnStart').textContent='Could not load the 3D engine';throw new Error('THREE missing')}
 const rnd=Math.random,rint=n=>Math.floor(rnd()*n),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const L=1.2,XMAX=4.45,SPAWNZ=-31,RIVERZ=1.9,RUN=300,BOSSOFF=[-.85,0,.85],ZERO=[0],AV=34,CAMPMAX=20,HPMAX=3,WALL0=70,WALLGAP=45,PAN=4.6;
-const VERSION='Beta 0.7.33';
+const VERSION='Beta 0.7.34';
 let XM=4.45,LX0=3.5;let CAMPG=null;const SKYO=[],EXV=[],NEXV=[],OGV=[],LDIV8=[],LDIV5=[];const laneX=l=>(l-LX0)*L;
 
 /* ---------- data ---------- */
@@ -6260,7 +6260,7 @@ function kill(e,rew){
   if(e.ty==='bomb')dropBomb(e);
   if(e.ally){burst(e.x,1,e.z,SP[e.role].c,10,110);toast(e.role==='build'?'You shot the builder':'You shot the healer','#ff8a5a');snd(140,.3,'triangle',.06,70);return}
   burst(e.x,e.sz,e.z,e.sp?SP[e.sp].c:'#c9a27a',e.ty==='boss'?40:10,110);{const p=scr(e.x,.1,e.z),n=e.ty==='boss'?16:7,w=e.ty==='boss'?60:18;for(let i=0;i<n;i++)G.fx.push({k:'puff',x:p.x+(rnd()-.5)*w,y:p.y+(rnd()-.5)*6,r:(e.ty==='boss'?14:6)+rnd()*8,vx:(rnd()-.5)*40,vy:-6-rnd()*14,l:.75,m:.75})}if(e.ty==='boss')ring2(e.x,1.6,e.z,'#ffd84a',140,.9);
-  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);if(G.asc>1)c=Math.round(c*(1+.25*(G.asc-1)));if((G.ex||G.og)&&c>0){const q=c*.9*(G.rd&&G.rd.noch?.5:1);c=Math.floor(q)+(rnd()<q%1?1:0)}const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
+  if(!rew)return;G.kills++;{let c=(G.replay?COINR:COIN)[e.ty]+(e.sp?COIN_UP:0);if(G.asc>1)c=Math.round(c*(1+.25*(G.asc-1)));if((G.ex||G.og)&&c>0){const q=c*.7*(G.rd&&G.rd.noch?.45:1);c=Math.floor(q)+(rnd()<q%1?1:0)}const al=c>0&&!G.tut&&rnd()<ALCH[(SV.sham||{}).alch||0];if(al)c*=2;if(c>0){G.gold+=c;txt(e.x+.4,1.1*e.sz,e.z,'+'+c+(al?' ✦':''),al?'#b8f5ff':'#ffd23f');const p=scr(e.x,1.1*e.sz,e.z),R0=$('goldP').getBoundingClientRect();for(let i=0;i<Math.min(c,6);i++)G.fx.push({k:'coin',x0:p.x+(rnd()-.5)*14,y0:p.y,x1:R0.left+16,y1:R0.top+R0.height/2,d:i*.07,l:.75+i*.07,m:.75+i*.07})}}snd(190,.12,'triangle',.05,90);
   if(e.sp){const s=SP[e.sp];if(s.ap()){G.got++;ring2(e.x,1.2*e.sz,e.z,s.c,60,.55);txt(e.x,2.2*e.sz,e.z,s.txt,s.c,1);toast(s.txt,s.c);snd(880,.14,'sine',.06,1320)}else{txt(e.x,2.2*e.sz,e.z,e.sp==='build'?'Camp already full':'Already full HP',s.c,1)}}
   if(e.ty==='chief'&&!e.gift)setTimeout(pickOrGold,400);
   if(e.ty==='boss'){G.shake=.6;G.bossDead=true;banner('Warlord down!','Finish off the rest of them')}}
@@ -7168,6 +7168,7 @@ function mapArcher(g,pos,walk,dir){
 let trStart=null;$('trBtn').onclick=()=>{if(!trStart)return;const f=trStart;trStart=null;snd(392,.15,'triangle',.05,523);f()};
 /* ---------- update log ---------- */
 const NEWS=[
+['Beta 0.7.34',['Every road pays less. Star rewards are a little over half of what they were and take until road 20 to reach full size, and kills on the roads pay about 20% less, with the four easy roads paying a third of that.']],
 ['Beta 0.7.33',['The first roads pay much less, since they are the start of the journey. Star rewards begin small on the Duck Pond and grow road by road until they are back to full at Gallows Hill, and the four easy roads pay half gold for kills. The High Road and everything after it pay the same as before.']],
 ['Beta 0.7.32',['The four easy roads now come first, before the Toll Road, and they are easier than it: the Duck Pond has only grunts, a few runners join on the next three, the bandits come a little slower, and the bandit champion stays away.']],
 ['Beta 0.7.31',['Roads pay about 10% less gold, both for the bandits you kill and for the star rewards.']],
@@ -8133,8 +8134,8 @@ function pStart(p){if(state!=='camp'||!pOpen(p))return;const s=PATH[p],z=PZ[s.z]
   fadeTo(()=>{$('campHud').hidden=true;CP.joy=null;if(z.k==='east'){const I=pInfo(p);newGame(false,I.tier,I.k)}else if(z.k==='og')newGame(false,2,1,0,s.i);else{const I=pInfo(p);newGame(false,I.tier,1,I.k)}})}
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // paid once per road, the first time you reach each star: one star is the first clear
-// the first roads are the intro: their star rewards start small and grow to full by Gallows Hill
-const starBonus=(p,k)=>{const b=Math.round(.9*(30+6*p)*Math.min(1,Math.max(.1,(p+1)/15)));return k>=3?2*b:b};
+// the first roads are the intro: their star rewards start small and grow to full by road 20
+const starBonus=(p,k)=>{const b=Math.round(.5*(30+6*p)*Math.min(1,Math.max(.05,(p+1)/20)));return k>=3?2*b:b};
 function pathEnd(why){state='over';const p=PRUN?PRUN.p:-1,s=PATH[p]||{z:0,i:G.ex||1},z=PZ[s.z],I=pInfo(Math.max(0,p)),first=!pDone(p),last=s.i===z.N;
   SV.runs++;SV.kills=(SV.kills||0)+G.kills;let T,rows=[];G.toMap=true;
   if(why==='win'){SV.wn=(SV.wn||0)+1;const st=G.camp>=G.cmax?3:G.camp>=G.cmax*.5?2:1,old=pStars(p);SV.pst=SV.pst||{};if(p>=0&&st>old)SV.pst[p]=st;if(p===(SV.pth||0))SV.pth=p+1;
